@@ -1890,9 +1890,23 @@ function renderResult() {
 }
 
 
+// A reverse matching board is heard rather than read, unless this device has no voice.
+function listeningBoard(stage = run.stages[run.index]) {
+  return stage.kind === 'matching' && stage.listen === true && !run.listenOff;
+}
+
+// A speaker card on a listening board: a speaker and its number. Once matched it can no
+// longer be played, so the speaker gives way to the written word.
+function soundCardLabel(entry, number, code, written = false) {
+  return `<span class="match-sound-label">${written ? '' : icon('volume', 'match-sound-icon')}<bdi aria-hidden="true">${h(fmt(number))}</bdi>
+    <span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(number)))}</span>${
+    written ? `<span class="match-sound-text">${phraseMarkup(entry, code, false)}</span>` : ''}</span>`;
+}
+
 function renderObjectiveReview() {
   const stage = run.stages[run.index];
   const matching = stage.kind === 'matching';
+  const listening = listeningBoard(stage);
   const next = run.index + 1 === run.stages.length ? 'results' : 'next';
   const choice = entry => `<button type="button" class="option" data-action="review-choice" data-id="${entry.id}">
     <span class="option-copy">${phraseMarkup(entry, stage.to, stage.to === state.target)}</span>
@@ -1900,24 +1914,29 @@ function renderObjectiveReview() {
   const pairCard = (entry, code, side) => `<button type="button" class="match-card" data-action="review-match"
     data-id="${entry.id}" data-side="${side}" aria-pressed="false"><span>${phraseMarkup(entry, code, false)}</span>
     <span class="match-mark" aria-hidden="true"></span></button>`;
+  const soundCard = (entry, index) => `<button type="button" class="match-card match-sound" data-action="review-match"
+    data-id="${entry.id}" data-side="source" aria-pressed="false">${soundCardLabel(entry, index + 1, stage.from)}
+    <span class="match-mark" aria-hidden="true"></span></button>`;
   const answerArea = matching
     ? `<div class="q-match">
         <div class="q-match-column" role="group" aria-label="${h(languages[stage.from].name)}">
-          ${stage.sources.map(entry => pairCard(entry, stage.from, 'source')).join('')}</div>
+          ${stage.sources.map((entry, index) => listening ? soundCard(entry, index) : pairCard(entry, stage.from, 'source')).join('')}</div>
         <div class="q-match-column" role="group" aria-label="${h(languages[stage.to].name)}">
           ${stage.targets.map(entry => pairCard(entry, stage.to, 'target')).join('')}</div>
        </div>`
     : `<div class="q-choices" role="group" aria-labelledby="review-focus">${stage.options.map(choice).join('')}</div>`;
-  const prompt = matching ? '' : promptPanel({
-    listen: stage.from === state.target ? listenPill(stage.entry, stage.from, { iconOnly: true }) : '',
-    body: promptText(stage.entry, stage.from)
-  });
+  const prompt = matching
+    ? stage.listen && run.listenOff ? `<p class="q-support q-audio-status" role="status">${h(t('reviewSoundFallback'))}</p>` : ''
+    : promptPanel({
+      listen: stage.from === state.target ? listenPill(stage.entry, stage.from, { iconOnly: true }) : '',
+      body: promptText(stage.entry, stage.from)
+    });
   main.innerHTML = `<div class="work-area">
     ${backButton('backVocabulary', 'go-vocabulary')}
     ${heading('', t('review'))}
     <section class="panel q-card">
-      ${questionHeader('vocabulary', { step: run.index + 1, total: run.stages.length, label: 'taskLabel', iconOnly: true })}
-      ${questionInstruction(t(matching ? 'objectiveMatchInstruction' : 'objectiveChoiceInstruction'), 'review-focus')}
+      ${questionHeader(listening ? 'listening' : 'vocabulary', { step: run.index + 1, total: run.stages.length, label: 'taskLabel', iconOnly: true })}
+      ${questionInstruction(t(listening ? 'objectiveListenMatchInstruction' : matching ? 'objectiveMatchInstruction' : 'objectiveChoiceInstruction'), 'review-focus')}
       ${prompt}
       ${answerArea}
       ${questionFooter({ primary: `<button type="button" id="objective-review-next" class="button primary" data-action="review-next" disabled>
@@ -1953,11 +1972,15 @@ function chooseObjectiveMatch(control) {
   const stage = run.stages[run.index];
   if (stage.kind !== 'matching' || run.matchRecorded || run.matchMatched.has(control.dataset.id)) return;
   const { id, side } = control.dataset;
+  const sound = listeningBoard(stage) && side === 'source';
   const previous = run.matchSelection;
   const paired = previous && previous.side !== side;
   const same = previous?.id === id && previous.side === side;
-  run.matchSelection = same || paired ? null : { id, side };
+  // Tapping a speaker plays it and selects it; tapping it again replays it and keeps it selected.
+  run.matchSelection = (same && !sound) || paired ? null : { id, side };
   run.matchError = null;
+  // Playback starts inside the tap, which keeps user activation on mobile browsers.
+  if (sound) playMatchSound(control, id, stage.from);
   if (paired) {
     const sourceId = side === 'source' ? id : previous.id;
     const targetId = side === 'target' ? id : previous.id;
@@ -1967,17 +1990,7 @@ function chooseObjectiveMatch(control) {
       run.matchError = { sourceId, targetId };
     }
   }
-  main.querySelectorAll('[data-action="review-match"]').forEach(button => {
-    const selected = button.dataset.side === run.matchSelection?.side && button.dataset.id === run.matchSelection?.id;
-    const matched = run.matchMatched.has(button.dataset.id);
-    button.setAttribute('aria-pressed', String(selected));
-    button.classList.toggle('match-wrong', run.matchError?.[button.dataset.side === 'source' ? 'sourceId' : 'targetId'] === button.dataset.id);
-    if (matched && button.getAttribute('aria-disabled') !== 'true') {
-      button.setAttribute('aria-disabled', 'true');
-      button.tabIndex = -1;
-      button.querySelector('.match-mark').innerHTML = icon('check');
-    }
-  });
+  paintObjectiveMatch();
   const feedback = main.querySelector('#answer-feedback');
   feedback.innerHTML = run.matchError ? icon('close') + h(t('matchMiss'))
     : run.matchMatched.has(id) ? `<span class="q-sr-only">${h(t('matchFound'))}</span>` : '';
@@ -1994,6 +2007,46 @@ function chooseObjectiveMatch(control) {
     main.querySelector('#objective-review-next').disabled = false;
     main.querySelector('#objective-review-next').focus({ preventScroll: true });
   }
+}
+
+// Shows the board's selection, mistakes and finished pairs. A finished speaker
+// card reveals its written word, so the sound is tied to its spelling.
+function paintObjectiveMatch() {
+  const stage = run.stages[run.index];
+  const listening = listeningBoard(stage);
+  main.querySelectorAll('[data-action="review-match"]').forEach(button => {
+    const selected = button.dataset.side === run.matchSelection?.side && button.dataset.id === run.matchSelection?.id;
+    const matched = run.matchMatched.has(button.dataset.id);
+    button.setAttribute('aria-pressed', String(selected));
+    button.classList.toggle('match-wrong', run.matchError?.[button.dataset.side === 'source' ? 'sourceId' : 'targetId'] === button.dataset.id);
+    if (matched && button.getAttribute('aria-disabled') !== 'true') {
+      button.setAttribute('aria-disabled', 'true');
+      button.tabIndex = -1;
+      button.querySelector('.match-mark').innerHTML = icon('check');
+      if (listening && button.dataset.side === 'source') {
+        const index = stage.sources.findIndex(entry => entry.id === button.dataset.id);
+        button.querySelector('.match-sound-label').outerHTML = soundCardLabel(stage.sources[index], index + 1, stage.from, true);
+      }
+    }
+  });
+}
+
+function playMatchSound(control, id, code) {
+  speak(id, code, matchSoundUnavailable, null, () => {
+    control.classList.add('is-playing');
+    return () => control.classList.remove('is-playing');
+  });
+}
+
+// Without a voice the rest of the round's listening boards show written words.
+// The current board keeps its finished pairs; it is still the reverse matching check.
+function matchSoundUnavailable() {
+  if (page !== 'vocab-review' || run.listenOff) return;
+  run.listenOff = true;
+  const stage = run.stages[run.index];
+  if (stage.kind !== 'matching' || !stage.listen || run.matchRecorded) return;
+  renderObjectiveReview();
+  paintObjectiveMatch();
 }
 
 function nextObjectiveReview() {
@@ -2019,6 +2072,7 @@ function nextObjectiveReview() {
     go('review-result', run);
     return;
   }
+  stopAudio();
   run.index++;
   run.choiceAnswer = null;
   run.matchMatched = new Set();

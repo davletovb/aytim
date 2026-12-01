@@ -54,6 +54,7 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
         options: stage.options.map(entry => ({id: entry.id, text:entry.text[stage.to]}))
       } : {
         kind: 'match', direction: stage.direction, from: stage.from, to: stage.to,
+        // Chat buttons cannot play sound, so listening boards are matched as written words.
         // Each *due* source is graded once; fillers are distractors only.
         sources: stage.sources.filter(entry => stage.gradedIds.includes(entry.id))
           .map(entry => ({id:entry.id,text:entry.text[stage.from]})),

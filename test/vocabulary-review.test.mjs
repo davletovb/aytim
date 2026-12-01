@@ -7,6 +7,7 @@ import { createReviewRound, reviewBatch, scoreReviewRound, ensureObjectiveReview
 import { introduceVocabulary, recordObjectiveVocabularyReview, vocabularyCoverage } from '../dist/vocabulary-progress.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
+import { readFileSync } from 'node:fs';
 
 const pool = [...words, ...phrases];
 const day = 86_400_000;
@@ -52,6 +53,8 @@ test('review choice and matching is bidirectional for all 30 language pairs', ()
         const displayed = board.sources.map(entry => entry.text[board.from]);
         assert.equal(new Set(displayed).size, displayed.length, 'ambiguous board ' + base + '>' + target);
       }
+      // Reverse boards are heard: target-language sounds on the left, meanings on the right.
+      for (const board of boards) assert.equal(board.listen, board.direction === 'reverse');
       for (const direction of ['forward', 'reverse']) {
         // Every reviewed entry is graded on exactly one board per direction.
         const graded = boards.filter(board => board.direction === direction).flatMap(board => board.gradedIds);
@@ -191,9 +194,37 @@ test('early successful tests do not accelerate spacing, but objective mistakes r
 
 test('objective-review UI copy exists in all six interface languages', () => {
   for (const language of codes) for (const key of [
-    'objectiveChoiceInstruction', 'objectiveMatchInstruction',
+    'objectiveChoiceInstruction', 'objectiveMatchInstruction', 'objectiveListenMatchInstruction',
+    'reviewSound', 'reviewSoundFallback',
     'objectiveReviewResult', 'objectiveReviewAllCorrect', 'vocabularyExposureStats'
   ]) assert.ok(copy[language][key]?.trim(), language + ' ' + key);
+});
+
+test('a listening board is still the reverse matching check, in scoring and saved evidence', () => {
+  const now = 1_700_000_000_000, current = newCourse(), items = words.slice(0, 5);
+  introduceVocabulary(current, items, now);
+  const round = createReviewRound(items, pool, 'en', 'de', seededRandom(21));
+  const listening = round.stages.filter(stage => stage.listen);
+  assert.equal(listening.length, 1);
+  assert.equal(listening[0].from, 'de');
+  assert.equal(listening[0].to, 'en');
+  const evaluations = evaluate(round);
+  assert.equal(scoreReviewRound(round.entries, evaluations).passed, 5);
+  recordObjectiveVocabularyReview(current, evaluations, now + day);
+  for (const item of items) {
+    assert.deepEqual(current.vocabProgress[item.id].reviewEvidence.reverseMatch, { attempts: 1, correct: 1, lastCorrect: true });
+  }
+  // The saved format is unchanged, so earlier app versions still accept synced progress.
+  assert.deepEqual(validateState({ base: 'en', target: 'de', courses: { 'en>de': current } }).courses['en>de'].vocabProgress, current.vocabProgress);
+});
+
+test('the review screen plays a speaker when tapped and falls back to written words', () => {
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const choose = app.slice(app.indexOf('function chooseObjectiveMatch'), app.indexOf('\nfunction ', app.indexOf('function chooseObjectiveMatch') + 10));
+  assert.match(choose, /if \(sound\) playMatchSound\(control, id, stage\.from\)/);
+  assert.match(choose, /\(same && !sound\) \|\| paired \? null/, 'a replayed speaker stays selected');
+  assert.match(app, /speak\(id, code, matchSoundUnavailable,/);
+  assert.match(app, /stage\.listen === true && !run\.listenOff/);
 });
 
 test('mixed vocabulary review rounds keep word and phrase distractors matched by entry kind', () => {

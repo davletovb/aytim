@@ -59,6 +59,9 @@ function boardGroups(entries, size = matchBoardSize) {
 // A returned round has 2 MC questions per selected entry, then the matching
 // boards for each direction. Every selected entry is on exactly one board per
 // direction, so it earns precisely four independently scored attempts.
+// Reverse boards are listening boards (`listen`): the learner hears each
+// target-language entry and matches it to its meaning. They are still the
+// reverse matching check; a client that cannot play audio shows the words.
 export function createReviewRound(queue, pool, base, target, random = Math.random) {
   const entries = reviewBatch(queue, base, target);
   if (!entries.length) throw new RangeError('No entries to review');
@@ -86,7 +89,7 @@ export function createReviewRound(queue, pool, base, target, random = Math.rando
       stages.push({
         kind: 'matching', direction: reviewDirection, format: 'match',
         from, to, sources: shuffled(board, random), targets: shuffled(board, random),
-        gradedIds: group.map(entry => entry.id)
+        gradedIds: group.map(entry => entry.id), listen: reviewDirection === 'reverse'
       });
     }
   }
