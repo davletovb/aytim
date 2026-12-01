@@ -252,6 +252,10 @@ test('the review screen plays speakers, never shows their words, and skips liste
   assert.match(body('chooseObjectiveMatch'), /\(same && !sound\) \|\| paired \? null/, 'a replayed speaker stays selected');
   assert.match(body('chooseObjectiveMatch'), /format: stage\.format/);
   assert.doesNotMatch(body('paintObjectiveMatch'), /phraseMarkup/, 'a matched speaker keeps its speaker');
+  // A speaker card shows only its icon; its number is for screen readers.
+  const card = app.slice(app.indexOf('const soundCard'), app.indexOf('const answerArea'));
+  assert.doesNotMatch(card, /<bdi|phraseMarkup/);
+  assert.match(card, /class="q-sr-only">\$\{h\(t\('reviewSound'\)/);
   assert.match(app, /speak\(id, code, matchSoundUnavailable,/);
   assert.match(body('matchSoundUnavailable'), /reviewListeningSkipped/);
   assert.match(body('nextReviewIndex'), /listeningSkipped\(run\.stages\[next\]\)/);

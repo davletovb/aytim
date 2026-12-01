@@ -1890,7 +1890,7 @@ function renderResult() {
 }
 
 
-// A listening board is matched by ear: numbered speakers, never the written words.
+// A listening board is matched by ear: speakers only, never the written words.
 // Once this device turns out to have no voice, the round's listening boards are skipped.
 function listeningSkipped(stage) {
   return stage.format === 'listen' && run.listenOff === true;
@@ -1915,7 +1915,7 @@ function renderObjectiveReview() {
     <span class="match-mark" aria-hidden="true"></span></button>`;
   const soundCard = (entry, index) => `<button type="button" class="match-card match-sound" data-action="review-match"
     data-id="${entry.id}" data-side="source" aria-pressed="false"><span class="match-sound-label">${icon('volume', 'match-sound-icon')}
-    <bdi aria-hidden="true">${h(fmt(index + 1))}</bdi><span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(index + 1)))}</span></span>
+    <span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(index + 1)))}</span></span>
     <span class="match-mark" aria-hidden="true"></span></button>`;
   const answerArea = matching
     ? `<div class="q-match">

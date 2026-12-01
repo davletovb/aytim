@@ -60,7 +60,7 @@ function boardGroups(entries, size = matchBoardSize) {
 // boards: written forward boards, listening boards, then written reverse boards.
 // Every selected entry is on exactly one board of each kind, so it earns five
 // independently scored checks. A listening board (format `listen`) plays each
-// target-language entry from a numbered speaker and is matched to its meaning.
+// target-language entry from a speaker card and is matched to its meaning.
 // The Telegram bot cannot play sound in its buttons and asks for
 // `{ listening: false }`: four checks.
 export function createReviewRound(queue, pool, base, target, random = Math.random, { listening = true } = {}) {
