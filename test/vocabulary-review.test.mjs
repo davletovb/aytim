@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { codes, phrases } from '../dist/content.mjs';
 import { words } from '../dist/words.mjs';
 import { newCourse, recordPractice, reviewQueue, saveReview, seededRandom } from '../dist/engine.mjs';
-import { createReviewRound, reviewBatch, scoreReviewRound, ensureObjectiveReview } from '../dist/vocabulary-review.mjs';
+import { createReviewRound, reviewBatch, scoreReviewRound, ensureObjectiveReview, reviewRoundSize, matchBoardSize } from '../dist/vocabulary-review.mjs';
 import { introduceVocabulary, recordObjectiveVocabularyReview, vocabularyCoverage } from '../dist/vocabulary-progress.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
@@ -20,12 +20,13 @@ function evaluate(round, correct = true) {
 
 test('review choice and matching is bidirectional for all 30 language pairs', () => {
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
-    for (const entries of [words.slice(0, 4), phrases.slice(0, 4), [words[0]]]) {
+    for (const entries of [words.slice(0, 10), phrases.slice(0, 10), words.slice(0, 7), words.slice(0, 4), [words[0]]]) {
       const round = createReviewRound(entries, pool, base, target, seededRandom(38));
       const ids = new Set(round.entries.map(entry => entry.id));
+      const boardCount = Math.ceil(entries.length / matchBoardSize);
       assert.equal(round.entries.length, entries.length);
       assert.equal(round.total, entries.length * 4);
-      assert.equal(round.stages.length, entries.length * 2 + 2);
+      assert.equal(round.stages.length, entries.length * 2 + boardCount * 2);
       const choiceStages = round.stages.filter(stage => stage.kind === 'choice');
       assert.equal(choiceStages.length, entries.length * 2);
       for (const stage of choiceStages) {
@@ -40,13 +41,22 @@ test('review choice and matching is bidirectional for all 30 language pairs', ()
         assert.equal(new Set(displayed).size, displayed.length, 'ambiguous choice ' + base + '>' + target);
       }
       const boards = round.stages.filter(stage => stage.kind === 'matching');
-      assert.deepEqual(boards.map(board => board.direction), ['forward', 'reverse']);
+      assert.deepEqual(boards.map(board => board.direction),
+        [...Array(boardCount).fill('forward'), ...Array(boardCount).fill('reverse')]);
       for (const board of boards) {
         assert.equal(board.from, board.direction === 'forward' ? base : target);
         assert.equal(board.to, board.direction === 'forward' ? target : base);
         assert.deepEqual(new Set(board.sources.map(entry => entry.id)), new Set(board.targets.map(entry => entry.id)));
-        assert.deepEqual(new Set(board.gradedIds), ids);
-        assert.ok(board.sources.length >= 2);
+        assert.ok(board.gradedIds.length <= matchBoardSize);
+        assert.ok(board.sources.length >= 2 && board.sources.length <= matchBoardSize);
+        const displayed = board.sources.map(entry => entry.text[board.from]);
+        assert.equal(new Set(displayed).size, displayed.length, 'ambiguous board ' + base + '>' + target);
+      }
+      for (const direction of ['forward', 'reverse']) {
+        // Every reviewed entry is graded on exactly one board per direction.
+        const graded = boards.filter(board => board.direction === direction).flatMap(board => board.gradedIds);
+        assert.equal(graded.length, ids.size);
+        assert.deepEqual(new Set(graded), ids);
       }
       const answers = evaluate(round);
       assert.equal(answers.length, round.total);
@@ -55,6 +65,28 @@ test('review choice and matching is bidirectional for all 30 language pairs', ()
         reviewed: round.entries.map(entry => ({ id: entry.id, correct: true }))
       });
     }
+  }
+});
+
+test('a round reviews up to ten due entries, split into matching boards of at most five', () => {
+  assert.equal(reviewRoundSize, 10);
+  assert.equal(reviewBatch(words.slice(0, 30), 'uz', 'en').length, 10);
+  const sizes = count => createReviewRound(words.slice(0, count), pool, 'uz', 'en', seededRandom(5)).stages
+    .filter(stage => stage.kind === 'matching' && stage.direction === 'forward')
+    .map(stage => stage.gradedIds.length);
+  assert.deepEqual(sizes(30), [5, 5]);
+  assert.deepEqual(sizes(9), [5, 4]);
+  assert.deepEqual(sizes(7), [4, 3]);
+  assert.deepEqual(sizes(6), [3, 3]);
+  assert.deepEqual(sizes(5), [5]);
+  // A board of fewer than four due entries is padded with distractors that are not reviewed elsewhere.
+  const round = createReviewRound(words.slice(0, 6), pool, 'uz', 'en', seededRandom(9));
+  const reviewed = new Set(round.entries.map(entry => entry.id));
+  for (const board of round.stages.filter(stage => stage.kind === 'matching')) {
+    assert.equal(board.sources.length, 4);
+    const fillers = board.sources.filter(entry => !board.gradedIds.includes(entry.id));
+    assert.equal(fillers.length, 1);
+    assert.ok(fillers.every(entry => !reviewed.has(entry.id)));
   }
 });
 

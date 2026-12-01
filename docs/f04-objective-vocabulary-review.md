@@ -7,9 +7,10 @@
 
 ## Learner experience
 
-- **One short round:** up to **four due entries** at a time. A review may be started from Lug‘at, the Home quick-review action, or the next-activity path.
+- **One round:** up to **ten due entries** at a time, most overdue first, in the Mini App and the Telegram bot. A review may be started from Lug‘at, the Home quick-review action, or the next-activity path. (Rounds held four entries until 2026-12-01.)
 - **Multiple choice in both directions:** e.g. **Uzbek → Arabic** *and* **Arabic → Uzbek*. Choosing an answer submits it immediately, shows the correct answer, then advances using the existing Next control.
-- **Pair matching in both directions:** select an item on the left and its translation on the right. The sides reverse for the other direction. Four pairs are shown whenever distinct distractors are available, even if only one entry is due.
+- **Pair matching in both directions:** select an item on the left and its translation on the right. The sides reverse for the other direction. Each direction splits the round's entries into boards of at most **five pairs**, as evenly as possible (10 → 5 + 5, 7 → 4 + 3), and each direction groups them afresh. A board shows at least four pairs whenever distinct distractors are available, even if only one entry is due. Every entry is graded on exactly one board per direction.
+- **Round length:** a full ten-entry round is 20 multiple-choice questions and 4 matching boards (24 screens, 40 scored checks).
 - **One result:** correct attempts / total attempts (four scored checks per reviewed entry). No disclosure of technical submetrics or subjective “I know it” buttons.
 - **Spaced repetition:** the learner must correctly complete **all four** checks (both directions × both formats) on the reviewed entry to advance that entry to its next review interval. Missed entries return later.
 - A learner may voluntarily test saved entries early. A **correct** answer does not accelerate an existing review schedule, while an objectively **incorrect** result resets that entry to a sooner retry.
@@ -43,7 +44,7 @@
 
 ## Verification and limitations
 
-Source-level tests exercise all **30 language directions**, four-entry batches, mixed phrase/word catalog, and single-entry reviews. They check forward/reverse choices, both matching boards, distinct answer options, correct scoring, failure handling, spaced scheduling, legacy migration, and saving four objective evidence counters.
+Source-level tests exercise all **30 language directions**, ten-, seven- and four-entry batches, board splitting, mixed phrase/word catalog, and single-entry reviews. They check forward/reverse choices, both matching boards, distinct answer options, correct scoring, failure handling, spaced scheduling, legacy migration, and saving four objective evidence counters.
 
 **Needs live verification:** full `npm test`, browser interactions on desktop/mobile (including RTL Arabic matching layout), accessible keyboard/focus behavior, Cloudflare deployment, and real TTS availability. None is claimed complete from a source-level check.
 

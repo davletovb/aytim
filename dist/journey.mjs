@@ -3,6 +3,7 @@ import { wordGroups } from './words.mjs';
 import { lessonTopics } from './lesson-words.mjs';
 import { stories, storyPassed } from './stories.mjs';
 import { completed, reviewQueue } from './engine.mjs';
+import { reviewRoundSize } from './vocabulary-review.mjs';
 
 const stepDescriptions = [
   localized('Salomlashish va o‘zingizni tanishtirishni mashq qilyapsiz.', 'You’re practicing greetings and introducing yourself.', 'Вы учитесь здороваться и представляться.', 'تتدرّب على إلقاء التحية والتعريف بنفسك.', 'Selamlaşmayı ve kendini tanıtmayı çalışıyorsun.', 'Du übst, jemanden zu begrüßen und dich vorzustellen.'),
@@ -193,7 +194,7 @@ export function dueForLevel(course, now = Date.now()) {
 export function nextActivity(course, now = Date.now()) {
   const journey = journeyFor(course);
   const due = dueForLevel(course, now);
-  if (due.length >= 3 && journey.lastActivity !== 'review') return { type: 'review', queue: due.slice(0, 4) };
+  if (due.length >= 3 && journey.lastActivity !== 'review') return { type: 'review', queue: due.slice(0, reviewRoundSize) };
   const step = path[journey.level - 1];
   const unit = step.units.find(item => !completed(item, course));
   if (unit) return { type: 'lesson', unit };

@@ -25,7 +25,12 @@ function uniqueEntries(entries, from, to, used = new Set()) {
   return kept;
 }
 
-export function reviewBatch(queue, base, target, limit = 4) {
+// A round reviews up to ten due entries. Matching is split into boards of at
+// most five pairs, so each board stays readable on a phone.
+export const reviewRoundSize = 10;
+export const matchBoardSize = 5;
+
+export function reviewBatch(queue, base, target, limit = reviewRoundSize) {
   if (base === target || !base || !target) throw new RangeError('Two distinct languages required');
   return uniqueEntries(queue, base, target).slice(0, limit);
 }
@@ -37,13 +42,26 @@ function fillers(entries, pool, base, target, count, random, reference = entries
   return uniqueEntries(ordered, base, target, new Set(entries)).slice(0, count);
 }
 
-// A returned round has 2 MC questions per selected entry + 2 matching boards.
-// Each selected entry earns precisely four independently scored attempts.
+// Splits entries into the fewest boards of at most `size`, as evenly as
+// possible: 10 → 5 + 5, 7 → 4 + 3, 6 → 3 + 3.
+function boardGroups(entries, size = matchBoardSize) {
+  const count = Math.ceil(entries.length / size);
+  const groups = [];
+  let start = 0;
+  for (let index = 0; index < count; index++) {
+    const length = Math.ceil((entries.length - start) / (count - index));
+    groups.push(entries.slice(start, start + length));
+    start += length;
+  }
+  return groups;
+}
+
+// A returned round has 2 MC questions per selected entry, then the matching
+// boards for each direction. Every selected entry is on exactly one board per
+// direction, so it earns precisely four independently scored attempts.
 export function createReviewRound(queue, pool, base, target, random = Math.random) {
   const entries = reviewBatch(queue, base, target);
   if (!entries.length) throw new RangeError('No entries to review');
-  const fullBoard = [...entries, ...fillers(entries, pool, base, target, Math.max(0, 4 - entries.length), random)];
-  if (fullBoard.length < 2) throw new RangeError('Not enough distinct vocabulary to match');
   const stages = [];
   for (const mode of ['forwardChoice', 'reverseChoice']) {
     const { from, to, direction: reviewDirection } = direction(mode, base, target);
@@ -59,11 +77,18 @@ export function createReviewRound(queue, pool, base, target, random = Math.rando
   }
   for (const mode of ['forwardMatch', 'reverseMatch']) {
     const { from, to, direction: reviewDirection } = direction(mode, base, target);
-    stages.push({
-      kind: 'matching', direction: reviewDirection, format: 'match',
-      from, to, sources: shuffled(fullBoard, random), targets: shuffled(fullBoard, random),
-      gradedIds: entries.map(entry => entry.id)
-    });
+    // Each direction groups the entries afresh, so boards are not memorized pairs.
+    for (const group of boardGroups(shuffled(entries, random))) {
+      // Fillers never repeat an entry reviewed elsewhere in this round. Four
+      // pairs are shown whenever distinct distractors are available.
+      const board = [...group, ...fillers(entries, pool, base, target, Math.max(0, 4 - group.length), random, group[0])];
+      if (board.length < 2) throw new RangeError('Not enough distinct vocabulary to match');
+      stages.push({
+        kind: 'matching', direction: reviewDirection, format: 'match',
+        from, to, sources: shuffled(board, random), targets: shuffled(board, random),
+        gradedIds: group.map(entry => entry.id)
+      });
+    }
   }
   return { entries, stages, total: entries.length * 4 };
 }

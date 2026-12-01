@@ -505,7 +505,9 @@ function renderHome(progress) {
   const topic = next.unit ?? next.story;
   const title = topic?.title[state.base] ?? t(next.type === 'checkpoint' ? 'levelTest' : next.type === 'review' ? 'quickReview' : 'mixedPractice');
   const minutes = count => t('aboutMinutes').replace('{n}', fmt(count));
-  const duration = minutes({ lesson: 3, checkpoint: 5, review: 1, story: 4, mixed: 2 }[next.type]);
+  // A review takes about a minute for every three words (four checks each).
+  const duration = minutes(next.type === 'review' ? Math.ceil(next.queue.length / 3)
+    : { lesson: 3, checkpoint: 5, story: 4, mixed: 2 }[next.type]);
   const reading = path[workingLevel(current, 'reading') - 1].stories;
   const story = reading.find(entry => !storyPassed(entry, current.storyBest?.[entry.id])) ?? reading[0];
   const date = homeDate(progress.date);
@@ -2929,7 +2931,7 @@ const actions = {
   study: button => startStudy(button.dataset.id),
   'go-home': () => go('home'),
   'go-progress': () => go('progress'),
-  'home-review': () => openReviewRound(reviewQueue(course()).slice(0, 4), true),
+  'home-review': () => openReviewRound(reviewQueue(course()), true),
   'next-bridge': () => {
     bridgeIndex = (bridgeIndex + 1) % bridgeEntries.length;
     main.querySelector('#bridge-words').innerHTML = bridgeWords();
