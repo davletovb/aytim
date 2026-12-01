@@ -846,7 +846,8 @@ dialog::backdrop { background: var(--backdrop); }
 .match-sound-label { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
 .match-sound-icon { flex: none; inline-size: 34px; block-size: 34px; padding: 7px; border: 1px solid var(--accent-border); border-radius: 999px; background: var(--paper); color: var(--accent); }
 .match-sound.is-playing .match-sound-icon { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.match-sound-text { min-inline-size: 0; overflow-wrap: break-word; hyphens: auto; }
+.match-card[aria-disabled="true"] .match-sound-icon { border-color: var(--accent-border); background: transparent; color: var(--correct-ink); }
+.match-card:disabled { opacity: 0.55; cursor: default; }
 
 @media (max-width: 1010px) {
   .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -1,9 +1,9 @@
 import { searchText, shuffled } from './engine.mjs';
+import { objectiveMode, objectiveModes, writtenModes } from './vocabulary-progress.mjs';
 
-// Every review round tests both directions, in both formats. Only due/saved
-// entries are scored; filler pairs supply plausible distractors without
-// silently changing their review schedules.
-export const reviewFormats = ['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch'];
+// Every review round tests both directions, in both formats, and listening.
+// Only due/saved entries are scored; filler pairs supply plausible distractors
+// without silently changing their review schedules.
 const direction = (mode, base, target) => mode.startsWith('forward')
   ? { from: base, to: target, direction: 'forward' }
   : { from: target, to: base, direction: 'reverse' };
@@ -57,12 +57,13 @@ function boardGroups(entries, size = matchBoardSize) {
 }
 
 // A returned round has 2 MC questions per selected entry, then the matching
-// boards for each direction. Every selected entry is on exactly one board per
-// direction, so it earns precisely four independently scored attempts.
-// Reverse boards are listening boards (`listen`): the learner hears each
-// target-language entry and matches it to its meaning. They are still the
-// reverse matching check; a client that cannot play audio shows the words.
-export function createReviewRound(queue, pool, base, target, random = Math.random) {
+// boards: written forward boards, listening boards, then written reverse boards.
+// Every selected entry is on exactly one board of each kind, so it earns five
+// independently scored checks. A listening board (format `listen`) plays each
+// target-language entry from a numbered speaker and is matched to its meaning.
+// The Telegram bot cannot play sound in its buttons and asks for
+// `{ listening: false }`: four checks.
+export function createReviewRound(queue, pool, base, target, random = Math.random, { listening = true } = {}) {
   const entries = reviewBatch(queue, base, target);
   if (!entries.length) throw new RangeError('No entries to review');
   const stages = [];
@@ -78,36 +79,41 @@ export function createReviewRound(queue, pool, base, target, random = Math.rando
       });
     }
   }
-  for (const mode of ['forwardMatch', 'reverseMatch']) {
+  for (const mode of ['forwardMatch', ...(listening ? ['listenMatch'] : []), 'reverseMatch']) {
     const { from, to, direction: reviewDirection } = direction(mode, base, target);
-    // Each direction groups the entries afresh, so boards are not memorized pairs.
+    // Each kind of board groups the entries afresh, so boards are not memorized pairs.
     for (const group of boardGroups(shuffled(entries, random))) {
       // Fillers never repeat an entry reviewed elsewhere in this round. Four
       // pairs are shown whenever distinct distractors are available.
       const board = [...group, ...fillers(entries, pool, base, target, Math.max(0, 4 - group.length), random, group[0])];
       if (board.length < 2) throw new RangeError('Not enough distinct vocabulary to match');
       stages.push({
-        kind: 'matching', direction: reviewDirection, format: 'match',
+        kind: 'matching', direction: reviewDirection, format: mode === 'listenMatch' ? 'listen' : 'match',
         from, to, sources: shuffled(board, random), targets: shuffled(board, random),
-        gradedIds: group.map(entry => entry.id), listen: reviewDirection === 'reverse'
+        gradedIds: group.map(entry => entry.id)
       });
     }
   }
-  return { entries, stages, total: entries.length * 4 };
+  return { entries, stages, total: entries.length * (listening ? 5 : 4) };
 }
 
+// Each written check is required exactly once. The listening check is required
+// too, except in a round without listening (the bot) or on a device that turned
+// out to have no voice: then that entry is scored on its four written checks.
 export function scoreReviewRound(entries, evaluations) {
   const reviewed = [];
+  let total = 0;
   for (const entry of entries) {
     const results = evaluations.filter(item => item.id === entry.id);
-    const names = results.map(item => item.direction + (item.format === 'choice' ? 'Choice' : 'Match'));
-    if (results.length !== 4 || new Set(names).size !== 4 ||
-        reviewFormats.some(mode => !names.includes(mode))) throw new RangeError('Incomplete review');
+    const names = results.map(objectiveMode);
+    if (new Set(names).size !== names.length || names.some(name => !objectiveModes.includes(name)) ||
+        writtenModes.some(mode => !names.includes(mode))) throw new RangeError('Incomplete review');
+    total += results.length;
     reviewed.push({ id: entry.id, correct: results.every(item => item.correct) });
   }
   return {
     correct: evaluations.filter(item => item.correct).length,
-    total: entries.length * 4,
+    total,
     passed: reviewed.filter(entry => entry.correct).length,
     reviewed
   };

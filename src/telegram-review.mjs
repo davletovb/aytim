@@ -41,7 +41,8 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
   // complete four-check round instead of being blocked until six words.
   for (let size = Math.min(reviewRoundSize, queue.length, pool.length-2); size >= 1; size--) {
     let round;
-    try { round = createReviewRound(queue.slice(0,size), pool, base, target, random); }
+    // Chat buttons cannot play sound, so a bot round has no listening boards: four checks.
+    try { round = createReviewRound(queue.slice(0,size), pool, base, target, random, { listening: false }); }
     catch (error) {
       if (error instanceof RangeError) continue;
       throw error;
@@ -54,7 +55,6 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
         options: stage.options.map(entry => ({id: entry.id, text:entry.text[stage.to]}))
       } : {
         kind: 'match', direction: stage.direction, from: stage.from, to: stage.to,
-        // Chat buttons cannot play sound, so listening boards are matched as written words.
         // Each *due* source is graded once; fillers are distractors only.
         sources: stage.sources.filter(entry => stage.gradedIds.includes(entry.id))
           .map(entry => ({id:entry.id,text:entry.text[stage.from]})),

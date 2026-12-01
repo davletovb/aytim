@@ -505,8 +505,8 @@ function renderHome(progress) {
   const topic = next.unit ?? next.story;
   const title = topic?.title[state.base] ?? t(next.type === 'checkpoint' ? 'levelTest' : next.type === 'review' ? 'quickReview' : 'mixedPractice');
   const minutes = count => t('aboutMinutes').replace('{n}', fmt(count));
-  // A review takes about a minute for every three words (four checks each).
-  const duration = minutes(next.type === 'review' ? Math.ceil(next.queue.length / 3)
+  // A review takes about a minute for every two words (five checks each).
+  const duration = minutes(next.type === 'review' ? Math.ceil(next.queue.length / 2)
     : { lesson: 3, checkpoint: 5, story: 4, mixed: 2 }[next.type]);
   const reading = path[workingLevel(current, 'reading') - 1].stories;
   const story = reading.find(entry => !storyPassed(entry, current.storyBest?.[entry.id])) ?? reading[0];
@@ -1890,24 +1890,23 @@ function renderResult() {
 }
 
 
-// A reverse matching board is heard rather than read, unless this device has no voice.
-function listeningBoard(stage = run.stages[run.index]) {
-  return stage.kind === 'matching' && stage.listen === true && !run.listenOff;
+// A listening board is matched by ear: numbered speakers, never the written words.
+// Once this device turns out to have no voice, the round's listening boards are skipped.
+function listeningSkipped(stage) {
+  return stage.format === 'listen' && run.listenOff === true;
 }
 
-// A speaker card on a listening board: a speaker and its number. Once matched it can no
-// longer be played, so the speaker gives way to the written word.
-function soundCardLabel(entry, number, code, written = false) {
-  return `<span class="match-sound-label">${written ? '' : icon('volume', 'match-sound-icon')}<bdi aria-hidden="true">${h(fmt(number))}</bdi>
-    <span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(number)))}</span>${
-    written ? `<span class="match-sound-text">${phraseMarkup(entry, code, false)}</span>` : ''}</span>`;
+function nextReviewIndex() {
+  let next = run.index + 1;
+  while (next < run.stages.length && listeningSkipped(run.stages[next])) next++;
+  return next;
 }
 
 function renderObjectiveReview() {
   const stage = run.stages[run.index];
   const matching = stage.kind === 'matching';
-  const listening = listeningBoard(stage);
-  const next = run.index + 1 === run.stages.length ? 'results' : 'next';
+  const listening = stage.format === 'listen';
+  const next = nextReviewIndex() === run.stages.length ? 'results' : 'next';
   const choice = entry => `<button type="button" class="option" data-action="review-choice" data-id="${entry.id}">
     <span class="option-copy">${phraseMarkup(entry, stage.to, stage.to === state.target)}</span>
     <span class="option-result" aria-hidden="true"></span></button>`;
@@ -1915,7 +1914,8 @@ function renderObjectiveReview() {
     data-id="${entry.id}" data-side="${side}" aria-pressed="false"><span>${phraseMarkup(entry, code, false)}</span>
     <span class="match-mark" aria-hidden="true"></span></button>`;
   const soundCard = (entry, index) => `<button type="button" class="match-card match-sound" data-action="review-match"
-    data-id="${entry.id}" data-side="source" aria-pressed="false">${soundCardLabel(entry, index + 1, stage.from)}
+    data-id="${entry.id}" data-side="source" aria-pressed="false"><span class="match-sound-label">${icon('volume', 'match-sound-icon')}
+    <bdi aria-hidden="true">${h(fmt(index + 1))}</bdi><span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(index + 1)))}</span></span>
     <span class="match-mark" aria-hidden="true"></span></button>`;
   const answerArea = matching
     ? `<div class="q-match">
@@ -1926,7 +1926,7 @@ function renderObjectiveReview() {
        </div>`
     : `<div class="q-choices" role="group" aria-labelledby="review-focus">${stage.options.map(choice).join('')}</div>`;
   const prompt = matching
-    ? stage.listen && run.listenOff ? `<p class="q-support q-audio-status" role="status">${h(t('reviewSoundFallback'))}</p>` : ''
+    ? listening ? '<p id="review-listen-status" class="q-support q-audio-status" role="status"></p>' : ''
     : promptPanel({
       listen: stage.from === state.target ? listenPill(stage.entry, stage.from, { iconOnly: true }) : '',
       body: promptText(stage.entry, stage.from)
@@ -1970,9 +1970,9 @@ function answerObjectiveChoice(id) {
 function chooseObjectiveMatch(control) {
   if (page !== 'vocab-review') return;
   const stage = run.stages[run.index];
-  if (stage.kind !== 'matching' || run.matchRecorded || run.matchMatched.has(control.dataset.id)) return;
+  if (stage.kind !== 'matching' || run.matchRecorded || listeningSkipped(stage) || run.matchMatched.has(control.dataset.id)) return;
   const { id, side } = control.dataset;
-  const sound = listeningBoard(stage) && side === 'source';
+  const sound = stage.format === 'listen' && side === 'source';
   const previous = run.matchSelection;
   const paired = previous && previous.side !== side;
   const same = previous?.id === id && previous.side === side;
@@ -1999,7 +1999,7 @@ function chooseObjectiveMatch(control) {
     const graded = new Set(stage.gradedIds);
     for (const entry of stage.sources) if (graded.has(entry.id)) {
       run.evaluations.push({
-        id: entry.id, direction: stage.direction, format: 'match',
+        id: entry.id, direction: stage.direction, format: stage.format,
         correct: !run.matchMissed.has(entry.id)
       });
     }
@@ -2010,10 +2010,8 @@ function chooseObjectiveMatch(control) {
 }
 
 // Shows the board's selection, mistakes and finished pairs. A finished speaker
-// card reveals its written word, so the sound is tied to its spelling.
+// card stays a speaker: the written word is not shown.
 function paintObjectiveMatch() {
-  const stage = run.stages[run.index];
-  const listening = listeningBoard(stage);
   main.querySelectorAll('[data-action="review-match"]').forEach(button => {
     const selected = button.dataset.side === run.matchSelection?.side && button.dataset.id === run.matchSelection?.id;
     const matched = run.matchMatched.has(button.dataset.id);
@@ -2023,10 +2021,6 @@ function paintObjectiveMatch() {
       button.setAttribute('aria-disabled', 'true');
       button.tabIndex = -1;
       button.querySelector('.match-mark').innerHTML = icon('check');
-      if (listening && button.dataset.side === 'source') {
-        const index = stage.sources.findIndex(entry => entry.id === button.dataset.id);
-        button.querySelector('.match-sound-label').outerHTML = soundCardLabel(stage.sources[index], index + 1, stage.from, true);
-      }
     }
   });
 }
@@ -2038,22 +2032,33 @@ function playMatchSound(control, id, code) {
   });
 }
 
-// Without a voice the rest of the round's listening boards show written words.
-// The current board keeps its finished pairs; it is still the reverse matching check.
+// Without a voice, listening cannot be tested: this board and the round's other
+// listening boards are skipped and not graded, and each word is scored on its
+// four written checks. A board already finished keeps its result.
 function matchSoundUnavailable() {
   if (page !== 'vocab-review' || run.listenOff) return;
   run.listenOff = true;
   const stage = run.stages[run.index];
-  if (stage.kind !== 'matching' || !stage.listen || run.matchRecorded) return;
-  renderObjectiveReview();
-  paintObjectiveMatch();
+  if (stage.format !== 'listen' || run.matchRecorded) return;
+  run.matchSelection = null;
+  main.querySelectorAll('[data-action="review-match"]').forEach(button => {
+    button.disabled = true;
+    button.setAttribute('aria-pressed', 'false');
+  });
+  main.querySelector('#review-listen-status').textContent = t('reviewListeningSkipped');
+  main.querySelector('#answer-feedback').innerHTML = '';
+  const next = main.querySelector('#objective-review-next');
+  next.innerHTML = h(t(nextReviewIndex() === run.stages.length ? 'results' : 'next')) + icon('arrow', 'directional');
+  next.disabled = false;
+  next.focus({ preventScroll: true });
 }
 
 function nextObjectiveReview() {
   if (page !== 'vocab-review') return;
   const stage = run.stages[run.index];
-  if (stage.kind === 'choice' ? !run.choiceAnswer : !run.matchRecorded) return;
-  if (run.index + 1 === run.stages.length) {
+  if (stage.kind === 'choice' ? !run.choiceAnswer : !run.matchRecorded && !listeningSkipped(stage)) return;
+  const nextIndex = nextReviewIndex();
+  if (nextIndex === run.stages.length) {
     const result = scoreReviewRound(run.entries, run.evaluations);
     const current = course(), now = Date.now();
     recordObjectiveVocabularyReview(current, run.evaluations, now);
@@ -2066,6 +2071,7 @@ function nextObjectiveReview() {
       }
     }
     run.score = result.correct;
+    run.total = result.total;
     run.passed = result.passed;
     finishActivity(current, now, { correct: result.correct, recalled: recalledWords(result.reviewed) });
     persist();
@@ -2073,7 +2079,7 @@ function nextObjectiveReview() {
     return;
   }
   stopAudio();
-  run.index++;
+  run.index = nextIndex;
   run.choiceAnswer = null;
   run.matchMatched = new Set();
   run.matchMissed = new Set();

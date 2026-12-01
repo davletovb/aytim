@@ -16,18 +16,18 @@ function evaluate(round, correct = true) {
   return round.stages.flatMap(stage => stage.kind === 'choice'
     ? [{ id: stage.entry.id, direction: stage.direction, format: 'choice', correct }]
     : stage.sources.filter(entry => stage.gradedIds.includes(entry.id))
-      .map(entry => ({ id: entry.id, direction: stage.direction, format: 'match', correct })));
+      .map(entry => ({ id: entry.id, direction: stage.direction, format: stage.format, correct })));
 }
 
-test('review choice and matching is bidirectional for all 30 language pairs', () => {
+test('review choice, matching and listening cover both directions for all 30 language pairs', () => {
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
     for (const entries of [words.slice(0, 10), phrases.slice(0, 10), words.slice(0, 7), words.slice(0, 4), [words[0]]]) {
       const round = createReviewRound(entries, pool, base, target, seededRandom(38));
       const ids = new Set(round.entries.map(entry => entry.id));
       const boardCount = Math.ceil(entries.length / matchBoardSize);
       assert.equal(round.entries.length, entries.length);
-      assert.equal(round.total, entries.length * 4);
-      assert.equal(round.stages.length, entries.length * 2 + boardCount * 2);
+      assert.equal(round.total, entries.length * 5);
+      assert.equal(round.stages.length, entries.length * 2 + boardCount * 3);
       const choiceStages = round.stages.filter(stage => stage.kind === 'choice');
       assert.equal(choiceStages.length, entries.length * 2);
       for (const stage of choiceStages) {
@@ -42,8 +42,11 @@ test('review choice and matching is bidirectional for all 30 language pairs', ()
         assert.equal(new Set(displayed).size, displayed.length, 'ambiguous choice ' + base + '>' + target);
       }
       const boards = round.stages.filter(stage => stage.kind === 'matching');
-      assert.deepEqual(boards.map(board => board.direction),
-        [...Array(boardCount).fill('forward'), ...Array(boardCount).fill('reverse')]);
+      // Written forward boards, listening boards, then written reverse boards: the
+      // listening boards are added, never in place of written matching.
+      assert.deepEqual(boards.map(board => board.format + ':' + board.direction), [
+        ...Array(boardCount).fill('match:forward'), ...Array(boardCount).fill('listen:reverse'),
+        ...Array(boardCount).fill('match:reverse')]);
       for (const board of boards) {
         assert.equal(board.from, board.direction === 'forward' ? base : target);
         assert.equal(board.to, board.direction === 'forward' ? target : base);
@@ -53,11 +56,9 @@ test('review choice and matching is bidirectional for all 30 language pairs', ()
         const displayed = board.sources.map(entry => entry.text[board.from]);
         assert.equal(new Set(displayed).size, displayed.length, 'ambiguous board ' + base + '>' + target);
       }
-      // Reverse boards are heard: target-language sounds on the left, meanings on the right.
-      for (const board of boards) assert.equal(board.listen, board.direction === 'reverse');
-      for (const direction of ['forward', 'reverse']) {
-        // Every reviewed entry is graded on exactly one board per direction.
-        const graded = boards.filter(board => board.direction === direction).flatMap(board => board.gradedIds);
+      for (const format of ['match:forward', 'listen:reverse', 'match:reverse']) {
+        // Every reviewed entry is graded on exactly one board of each kind.
+        const graded = boards.filter(board => board.format + ':' + board.direction === format).flatMap(board => board.gradedIds);
         assert.equal(graded.length, ids.size);
         assert.deepEqual(new Set(graded), ids);
       }
@@ -85,6 +86,7 @@ test('a round reviews up to ten due entries, split into matching boards of at mo
   // A board of fewer than four due entries is padded with distractors that are not reviewed elsewhere.
   const round = createReviewRound(words.slice(0, 6), pool, 'uz', 'en', seededRandom(9));
   const reviewed = new Set(round.entries.map(entry => entry.id));
+  assert.equal(round.stages.filter(stage => stage.kind === 'matching').length, 6);
   for (const board of round.stages.filter(stage => stage.kind === 'matching')) {
     assert.equal(board.sources.length, 4);
     const fillers = board.sources.filter(entry => !board.gradedIds.includes(entry.id));
@@ -99,7 +101,8 @@ test('a mistaken choice or matching pair prevents that entry advancing for the e
   const id = round.entries[0].id;
   evaluations.find(answer => answer.id === id && answer.direction === 'reverse' && answer.format === 'match').correct = false;
   const result = scoreReviewRound(round.entries, evaluations);
-  assert.equal(result.correct, 15);
+  assert.equal(result.correct, 19);
+  assert.equal(result.total, 20);
   assert.equal(result.passed, 3);
   assert.ok(result.reviewed.find(row => row.id === id && row.correct === false));
   assert.throws(() => scoreReviewRound(round.entries, evaluations.slice(0, -1)), RangeError);
@@ -112,6 +115,35 @@ test('a mistaken choice or matching pair prevents that entry advancing for the e
   assert.equal(current.cards[id].due, now + 600_000);
   assert.equal(result.reviewed.filter(item => current.cards[item.id].step === 3).length, 3);
   assert.equal(vocabularyCoverage(current, round.entries).bidirectional, 3);
+});
+
+test('a missed listening match holds the word back like any other check', () => {
+  const round = createReviewRound(words.slice(0, 4), pool, 'en', 'ru', seededRandom(8));
+  const evaluations = evaluate(round);
+  const id = round.entries[2].id;
+  evaluations.find(answer => answer.id === id && answer.format === 'listen').correct = false;
+  const result = scoreReviewRound(round.entries, evaluations);
+  assert.equal(result.passed, 3);
+  assert.equal(result.reviewed.find(row => row.id === id).correct, false);
+});
+
+test('the listening check may be absent (bot rounds, or no voice), but never repeated, and written checks never', () => {
+  const round = createReviewRound(words.slice(0, 4), pool, 'uz', 'tr', seededRandom(4));
+  const evaluations = evaluate(round);
+  const withoutListening = evaluations.filter(answer => answer.format !== 'listen');
+  assert.deepEqual(scoreReviewRound(round.entries, withoutListening),
+    { correct: 16, total: 16, passed: 4, reviewed: round.entries.map(entry => ({ id: entry.id, correct: true })) });
+  // Only some words heard: each is scored on the checks it had.
+  const partly = evaluations.filter(answer => answer.format !== 'listen' || answer.id === round.entries[0].id);
+  assert.equal(scoreReviewRound(round.entries, partly).total, 17);
+  const repeated = [...evaluations, evaluations.find(answer => answer.format === 'listen')];
+  assert.throws(() => scoreReviewRound(round.entries, repeated), RangeError);
+  const noReverseMatch = evaluations.filter(answer => !(answer.format === 'match' && answer.direction === 'reverse'));
+  assert.throws(() => scoreReviewRound(round.entries, noReverseMatch), RangeError);
+  // The bot asks for rounds without listening boards: four checks.
+  const bot = createReviewRound(words.slice(0, 4), pool, 'uz', 'tr', seededRandom(4), { listening: false });
+  assert.equal(bot.total, 16);
+  assert.ok(bot.stages.every(stage => stage.format !== 'listen'));
 });
 
 test('a mere lesson question cannot advance an overdue item: objective review is required', () => {
@@ -146,7 +178,7 @@ test('legacy self-rated cards are requeued, history retained but not counted as 
   assert.deepEqual(saved.courses['uz>ar'].cards, initial.cards);
 });
 
-test('every reviewed word collects all four objective evidence types and persists them', () => {
+test('every reviewed word collects all five objective evidence types and persists them', () => {
   const now = 1_700_000_000_000;
   const current = newCourse(), items = words.slice(0, 4);
   introduceVocabulary(current, items, now);
@@ -157,7 +189,7 @@ test('every reviewed word collects all four objective evidence types and persist
   assert.deepEqual(coverage, { total: 4, introduced: 4, tested: 4, bidirectional: 4, due: 4, retained: 0 });
   for (const item of items) {
     const evidence = current.vocabProgress[item.id].reviewEvidence;
-    for (const mode of ['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch']) {
+    for (const mode of ['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch', 'listenMatch']) {
       assert.deepEqual(evidence[mode], { attempts: 1, correct: 1, lastCorrect: true });
     }
   }
@@ -195,36 +227,34 @@ test('early successful tests do not accelerate spacing, but objective mistakes r
 test('objective-review UI copy exists in all six interface languages', () => {
   for (const language of codes) for (const key of [
     'objectiveChoiceInstruction', 'objectiveMatchInstruction', 'objectiveListenMatchInstruction',
-    'reviewSound', 'reviewSoundFallback',
+    'reviewSound', 'reviewListeningSkipped',
     'objectiveReviewResult', 'objectiveReviewAllCorrect', 'vocabularyExposureStats'
   ]) assert.ok(copy[language][key]?.trim(), language + ' ' + key);
 });
 
-test('a listening board is still the reverse matching check, in scoring and saved evidence', () => {
-  const now = 1_700_000_000_000, current = newCourse(), items = words.slice(0, 5);
-  introduceVocabulary(current, items, now);
-  const round = createReviewRound(items, pool, 'en', 'de', seededRandom(21));
-  const listening = round.stages.filter(stage => stage.listen);
-  assert.equal(listening.length, 1);
-  assert.equal(listening[0].from, 'de');
-  assert.equal(listening[0].to, 'en');
-  const evaluations = evaluate(round);
-  assert.equal(scoreReviewRound(round.entries, evaluations).passed, 5);
-  recordObjectiveVocabularyReview(current, evaluations, now + day);
-  for (const item of items) {
-    assert.deepEqual(current.vocabProgress[item.id].reviewEvidence.reverseMatch, { attempts: 1, correct: 1, lastCorrect: true });
-  }
-  // The saved format is unchanged, so earlier app versions still accept synced progress.
-  assert.deepEqual(validateState({ base: 'en', target: 'de', courses: { 'en>de': current } }).courses['en>de'].vocabProgress, current.vocabProgress);
+test('listening evidence is kept apart from "passed both directions"', () => {
+  const now = 1_700_000_000_000, current = newCourse(), word = words[0];
+  introduceVocabulary(current, [word], now);
+  for (const direction of ['forward', 'reverse']) for (const format of ['choice', 'match'])
+    recordObjectiveVocabularyReview(current, [{ id: word.id, direction, format, correct: true }], now + day);
+  recordObjectiveVocabularyReview(current, [{ id: word.id, direction: 'reverse', format: 'listen', correct: false }], now + day);
+  assert.equal(current.vocabProgress[word.id].reviewEvidence.listenMatch.lastCorrect, false);
+  assert.equal(current.vocabProgress[word.id].reviewEvidence.reverseMatch.attempts, 1);
+  assert.equal(vocabularyCoverage(current, [word]).bidirectional, 1);
+  assert.deepEqual(validateState({ base: 'uz', target: 'en', courses: { 'uz>en': current } })
+    .courses['uz>en'].vocabProgress, current.vocabProgress);
 });
 
-test('the review screen plays a speaker when tapped and falls back to written words', () => {
+test('the review screen plays speakers, never shows their words, and skips listening without a voice', () => {
   const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
-  const choose = app.slice(app.indexOf('function chooseObjectiveMatch'), app.indexOf('\nfunction ', app.indexOf('function chooseObjectiveMatch') + 10));
-  assert.match(choose, /if \(sound\) playMatchSound\(control, id, stage\.from\)/);
-  assert.match(choose, /\(same && !sound\) \|\| paired \? null/, 'a replayed speaker stays selected');
+  const body = name => app.slice(app.indexOf('function ' + name), app.indexOf('\nfunction ', app.indexOf('function ' + name) + 10));
+  assert.match(body('chooseObjectiveMatch'), /if \(sound\) playMatchSound\(control, id, stage\.from\)/);
+  assert.match(body('chooseObjectiveMatch'), /\(same && !sound\) \|\| paired \? null/, 'a replayed speaker stays selected');
+  assert.match(body('chooseObjectiveMatch'), /format: stage\.format/);
+  assert.doesNotMatch(body('paintObjectiveMatch'), /phraseMarkup/, 'a matched speaker keeps its speaker');
   assert.match(app, /speak\(id, code, matchSoundUnavailable,/);
-  assert.match(app, /stage\.listen === true && !run\.listenOff/);
+  assert.match(body('matchSoundUnavailable'), /reviewListeningSkipped/);
+  assert.match(body('nextReviewIndex'), /listeningSkipped\(run\.stages\[next\]\)/);
 });
 
 test('mixed vocabulary review rounds keep word and phrase distractors matched by entry kind', () => {
