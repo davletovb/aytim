@@ -26,7 +26,9 @@ function advance(row,action,index){
   Object.assign(row,result);
   return result;
 }
+// With miss, exactly one answer is wrong: the first pair of the first reverse board.
 function perfectReview(round,{miss=false}={}){
+  const missBoard=miss?round.stages.findIndex(e=>e.kind==='match'&&e.direction==='reverse'):-1;
   const row={id:'a'.repeat(20),round_json:JSON.stringify(round),
     cursor:0,matched_json:'[]',matches_json:'[]',evaluations_json:'[]',
     selected_source:null,committed_at:null};
@@ -43,7 +45,7 @@ function perfectReview(round,{miss=false}={}){
       const sourceIndex=stage.sources.findIndex(e=>e.id===source.id);
       advance(row,'s',sourceIndex);
       const answer=stage.targets.findIndex(e=>e.id===source.id);
-      const chosen=miss && stage.direction==='reverse' && source===stage.sources[0]
+      const chosen=row.cursor===missBoard && source===stage.sources[0]
         ? (answer+1)%stage.targets.length : answer;
       advance(row,'t',chosen);
       if(row.pending_feedback_json && row.cursor<round.stages.length)advance(row,'n',0);
@@ -54,13 +56,18 @@ function perfectReview(round,{miss=false}={}){
 test('complete bidirectional bot review uses the shared engine for all 30 pairs',()=>{
   for(const base of codes)for(const target of codes){
     if(base===target)continue;
-    const initial=state(base,target),round=buildChatRound(initial,seededRandom(13),Date.now());
+    const initial=state(base,target,14),round=buildChatRound(initial,seededRandom(13),Date.now());
     assert.ok(round,base+'>'+target);
-    assert.equal(round.entries.length,4);
-    assert.equal(round.total,16);
+    assert.equal(round.entries.length,10);
+    assert.equal(round.total,40);
     assert.deepEqual(round.stages.filter(e=>e.kind==='choice').map(e=>e.direction).sort().filter((_,i)=>i===0),
       ['forward']);
-    assert.equal(round.stages.filter(e=>e.kind==='match').length,2);
+    // Ten words are matched on two boards of five in each direction.
+    const boards=round.stages.filter(e=>e.kind==='match');
+    assert.deepEqual(boards.map(e=>e.direction),['forward','forward','reverse','reverse']);
+    assert.deepEqual(boards.map(e=>e.sources.length),[5,5,5,5]);
+    // Button data carries a one-digit index, so no screen may offer more than ten answers.
+    assert.ok(round.stages.every(e=>(e.kind==='choice'?e.options:e.targets).length<=10));
     assert.ok(round.stages.every(e=>e.from!==e.to));
     for(const s of round.stages){
       assert.ok([base,target].includes(s.from));
@@ -68,7 +75,7 @@ test('complete bidirectional bot review uses the shared engine for all 30 pairs'
     }
     const {row,summary}=perfectReview(round);
     assert.equal(row.cursor,round.stages.length);
-    assert.deepEqual(summary,{correct:16,total:16,passed:4,
+    assert.deepEqual(summary,{correct:40,total:40,passed:10,
       reviewed:round.entries.map(id=>({id,correct:true}))});
     const current=initial.courses[base+'>'+target],now=Date.now();
     recordObjectiveVocabularyReview(current,JSON.parse(row.evaluations_json),now);
@@ -83,10 +90,10 @@ test('complete bidirectional bot review uses the shared engine for all 30 pairs'
 });
 
 test('a wrong reverse matching answer stops that word advancing',()=>{
-  const initial=state(),round=buildChatRound(initial,seededRandom(5));
+  const initial=state('uz','ar',14),round=buildChatRound(initial,seededRandom(5));
   const {row,summary}=perfectReview(round,{miss:true});
-  assert.equal(summary.correct,15);
-  assert.equal(summary.passed,3);
+  assert.equal(summary.correct,39);
+  assert.equal(summary.passed,9);
   const now=Date.now(),course=initial.courses['uz>ar'];
   recordObjectiveVocabularyReview(course,JSON.parse(row.evaluations_json),now);
   for(const item of summary.reviewed)saveReview(course,item.id,item.correct,now);

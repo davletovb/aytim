@@ -42,14 +42,19 @@ export function recordVocabularyAttempts(course, answers, now = Date.now()) {
 }
 
 // Only answers selected in a multiple-choice or pair-matching task are
-// objective evidence. Track both formats/directions independently.
-const modes = ['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch'];
+// objective evidence. Track every format and direction independently: the four
+// written checks, and listening (a target-language sound matched to its meaning).
+export const writtenModes = ['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch'];
+export const objectiveModes = [...writtenModes, 'listenMatch'];
+export const objectiveMode = answer => answer.format === 'listen' ? 'listenMatch'
+  : answer.direction + (answer.format === 'choice' ? 'Choice' : 'Match');
+
 export function recordObjectiveVocabularyReview(course, evaluations, now = Date.now()) {
   course.vocabProgress ??= {};
   for (const answer of evaluations) {
     if (!knownWords.has(answer.id)) continue;
-    const mode = answer.direction + (answer.format === 'choice' ? 'Choice' : 'Match');
-    if (!modes.includes(mode) || typeof answer.correct !== 'boolean') throw new RangeError('Invalid objective word answer');
+    const mode = objectiveMode(answer);
+    if (!objectiveModes.includes(mode) || typeof answer.correct !== 'boolean') throw new RangeError('Invalid objective word answer');
     const progress = course.vocabProgress[answer.id] ??= empty(now);
     progress.reviewEvidence ??= {};
     const evidence = progress.reviewEvidence[mode] ??= { attempts: 0, correct: 0, lastCorrect: false };
@@ -70,7 +75,8 @@ export function vocabularyCoverage(course, entries = words, now = Date.now()) {
     if (!progress) continue;
     introduced++;
     if (progress.attempts) tested++;
-    const verified = modes.every(mode => progress.reviewEvidence?.[mode]?.lastCorrect === true);
+    // "Passed both directions" is the written checks; listening is tracked alongside.
+    const verified = writtenModes.every(mode => progress.reviewEvidence?.[mode]?.lastCorrect === true);
     if (verified) bidirectional++;
     const card = course.cards?.[word.id];
     if (card?.due <= now) due++;

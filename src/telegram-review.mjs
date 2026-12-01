@@ -1,6 +1,6 @@
 import { words } from '../dist/words.mjs';
 import { reviewQueue, pairKey, saveReview } from '../dist/engine.mjs';
-import { createReviewRound, scoreReviewRound, ensureObjectiveReview } from '../dist/vocabulary-review.mjs';
+import { createReviewRound, scoreReviewRound, ensureObjectiveReview, reviewRoundSize } from '../dist/vocabulary-review.mjs';
 import { recordObjectiveVocabularyReview } from '../dist/vocabulary-progress.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { recordJourney } from '../dist/journey.mjs';
@@ -12,7 +12,8 @@ import { deliverLearningCard, learningCard } from './telegram-rich.mjs';
 // Full, objectively graded word review uses the same four checks and spaced
 // review engine as the Mini App. The bot is authoritative, never the buttons.
 const catalog = new Map(words.map(word => [word.id, word]));
-const life = 30 * 60 * 1000;
+// A ten-word round is about a hundred taps in chat, so it stays open for an hour.
+const life = 60 * 60 * 1000;
 const parse = JSON.parse;
 const id = () => crypto.randomUUID().replace(/-/g, '').slice(0, 20);
 // A button names the screen it was drawn for (session, stage and version), so a tap
@@ -33,14 +34,15 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
   const pool = words.filter(entry => entry.level <= level && course.cards?.[entry.id] &&
     course.vocabProgress?.[entry.id] && entry.text[base] && entry.text[target]);
   const allowed = new Set(pool.map(entry => entry.id));
-  const queue = reviewQueue(course, false, now).filter(entry => allowed.has(entry.id)).slice(0, 4);
+  const queue = reviewQueue(course, false, now).filter(entry => allowed.has(entry.id)).slice(0, reviewRoundSize);
   if (!queue.length || pool.length < 3) return null;
   // Two distinct distractors must remain outside the assessed batch.
   // A beginner with only 3–5 introduced words still receives a smaller,
   // complete four-check round instead of being blocked until six words.
-  for (let size = Math.min(4, queue.length, pool.length-2); size >= 1; size--) {
+  for (let size = Math.min(reviewRoundSize, queue.length, pool.length-2); size >= 1; size--) {
     let round;
-    try { round = createReviewRound(queue.slice(0,size), pool, base, target, random); }
+    // Chat buttons cannot play sound, so a bot round has no listening boards: four checks.
+    try { round = createReviewRound(queue.slice(0,size), pool, base, target, random, { listening: false }); }
     catch (error) {
       if (error instanceof RangeError) continue;
       throw error;
@@ -216,7 +218,7 @@ export async function startGradedReview(env,call,telegramId,learner,onEmpty,fall
   // An expired, uncommitted session cannot monopolize the one-active lock.
   await env.DB.prepare('DELETE FROM bot_review_sessions WHERE telegram_id=? AND committed_at IS NULL AND expires_at<=?')
     .bind(telegramId,Date.now()).run();
-  // Resume unfinished work instead of sending a new 16-check review each tap.
+  // Resume unfinished work instead of sending a new 40-check review each tap.
   let existing=await env.DB.prepare(
     'SELECT * FROM bot_review_sessions WHERE telegram_id=? AND committed_at IS NULL AND expires_at>? ORDER BY created_at DESC LIMIT 1'
   ).bind(telegramId,Date.now()).first();
@@ -300,7 +302,7 @@ async function saveCompletedReview(env,telegramId,row,now=Date.now()){
     // Mirror the Mini App's finished-review activity and XP accounting.
     // Worker timestamps use UTC until a learner time-zone preference exists.
     recordActivity(course,{
-      seconds:Math.min(activeReviewSeconds(row.created_at,evaluation,now),1800),
+      seconds:Math.min(activeReviewSeconds(row.created_at,evaluation,now),life/1000),
       correct:result.correct,
       recalled:result.reviewed.filter(item=>item.correct).map(item=>item.id)
     },now);

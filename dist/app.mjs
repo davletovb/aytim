@@ -505,7 +505,9 @@ function renderHome(progress) {
   const topic = next.unit ?? next.story;
   const title = topic?.title[state.base] ?? t(next.type === 'checkpoint' ? 'levelTest' : next.type === 'review' ? 'quickReview' : 'mixedPractice');
   const minutes = count => t('aboutMinutes').replace('{n}', fmt(count));
-  const duration = minutes({ lesson: 3, checkpoint: 5, review: 1, story: 4, mixed: 2 }[next.type]);
+  // A review takes about a minute for every two words (five checks each).
+  const duration = minutes(next.type === 'review' ? Math.ceil(next.queue.length / 2)
+    : { lesson: 3, checkpoint: 5, story: 4, mixed: 2 }[next.type]);
   const reading = path[workingLevel(current, 'reading') - 1].stories;
   const story = reading.find(entry => !storyPassed(entry, current.storyBest?.[entry.id])) ?? reading[0];
   const date = homeDate(progress.date);
@@ -1888,34 +1890,53 @@ function renderResult() {
 }
 
 
+// A listening board is matched by ear: speakers only, never the written words.
+// Once this device turns out to have no voice, the round's listening boards are skipped.
+function listeningSkipped(stage) {
+  return stage.format === 'listen' && run.listenOff === true;
+}
+
+function nextReviewIndex() {
+  let next = run.index + 1;
+  while (next < run.stages.length && listeningSkipped(run.stages[next])) next++;
+  return next;
+}
+
 function renderObjectiveReview() {
   const stage = run.stages[run.index];
   const matching = stage.kind === 'matching';
-  const next = run.index + 1 === run.stages.length ? 'results' : 'next';
+  const listening = stage.format === 'listen';
+  const next = nextReviewIndex() === run.stages.length ? 'results' : 'next';
   const choice = entry => `<button type="button" class="option" data-action="review-choice" data-id="${entry.id}">
     <span class="option-copy">${phraseMarkup(entry, stage.to, stage.to === state.target)}</span>
     <span class="option-result" aria-hidden="true"></span></button>`;
   const pairCard = (entry, code, side) => `<button type="button" class="match-card" data-action="review-match"
     data-id="${entry.id}" data-side="${side}" aria-pressed="false"><span>${phraseMarkup(entry, code, false)}</span>
     <span class="match-mark" aria-hidden="true"></span></button>`;
+  const soundCard = (entry, index) => `<button type="button" class="match-card match-sound" data-action="review-match"
+    data-id="${entry.id}" data-side="source" aria-pressed="false"><span class="match-sound-label">${icon('volume', 'match-sound-icon')}
+    <span class="q-sr-only">${h(t('reviewSound').replace('{n}', fmt(index + 1)))}</span></span>
+    <span class="match-mark" aria-hidden="true"></span></button>`;
   const answerArea = matching
     ? `<div class="q-match">
         <div class="q-match-column" role="group" aria-label="${h(languages[stage.from].name)}">
-          ${stage.sources.map(entry => pairCard(entry, stage.from, 'source')).join('')}</div>
+          ${stage.sources.map((entry, index) => listening ? soundCard(entry, index) : pairCard(entry, stage.from, 'source')).join('')}</div>
         <div class="q-match-column" role="group" aria-label="${h(languages[stage.to].name)}">
           ${stage.targets.map(entry => pairCard(entry, stage.to, 'target')).join('')}</div>
        </div>`
     : `<div class="q-choices" role="group" aria-labelledby="review-focus">${stage.options.map(choice).join('')}</div>`;
-  const prompt = matching ? '' : promptPanel({
-    listen: stage.from === state.target ? listenPill(stage.entry, stage.from, { iconOnly: true }) : '',
-    body: promptText(stage.entry, stage.from)
-  });
+  const prompt = matching
+    ? listening ? '<p id="review-listen-status" class="q-support q-audio-status" role="status"></p>' : ''
+    : promptPanel({
+      listen: stage.from === state.target ? listenPill(stage.entry, stage.from, { iconOnly: true }) : '',
+      body: promptText(stage.entry, stage.from)
+    });
   main.innerHTML = `<div class="work-area">
     ${backButton('backVocabulary', 'go-vocabulary')}
     ${heading('', t('review'))}
     <section class="panel q-card">
-      ${questionHeader('vocabulary', { step: run.index + 1, total: run.stages.length, label: 'taskLabel', iconOnly: true })}
-      ${questionInstruction(t(matching ? 'objectiveMatchInstruction' : 'objectiveChoiceInstruction'), 'review-focus')}
+      ${questionHeader(listening ? 'listening' : 'vocabulary', { step: run.index + 1, total: run.stages.length, label: 'taskLabel', iconOnly: true })}
+      ${questionInstruction(t(listening ? 'objectiveListenMatchInstruction' : matching ? 'objectiveMatchInstruction' : 'objectiveChoiceInstruction'), 'review-focus')}
       ${prompt}
       ${answerArea}
       ${questionFooter({ primary: `<button type="button" id="objective-review-next" class="button primary" data-action="review-next" disabled>
@@ -1949,13 +1970,17 @@ function answerObjectiveChoice(id) {
 function chooseObjectiveMatch(control) {
   if (page !== 'vocab-review') return;
   const stage = run.stages[run.index];
-  if (stage.kind !== 'matching' || run.matchRecorded || run.matchMatched.has(control.dataset.id)) return;
+  if (stage.kind !== 'matching' || run.matchRecorded || listeningSkipped(stage) || run.matchMatched.has(control.dataset.id)) return;
   const { id, side } = control.dataset;
+  const sound = stage.format === 'listen' && side === 'source';
   const previous = run.matchSelection;
   const paired = previous && previous.side !== side;
   const same = previous?.id === id && previous.side === side;
-  run.matchSelection = same || paired ? null : { id, side };
+  // Tapping a speaker plays it and selects it; tapping it again replays it and keeps it selected.
+  run.matchSelection = (same && !sound) || paired ? null : { id, side };
   run.matchError = null;
+  // Playback starts inside the tap, which keeps user activation on mobile browsers.
+  if (sound) playMatchSound(control, id, stage.from);
   if (paired) {
     const sourceId = side === 'source' ? id : previous.id;
     const targetId = side === 'target' ? id : previous.id;
@@ -1965,6 +1990,28 @@ function chooseObjectiveMatch(control) {
       run.matchError = { sourceId, targetId };
     }
   }
+  paintObjectiveMatch();
+  const feedback = main.querySelector('#answer-feedback');
+  feedback.innerHTML = run.matchError ? icon('close') + h(t('matchMiss'))
+    : run.matchMatched.has(id) ? `<span class="q-sr-only">${h(t('matchFound'))}</span>` : '';
+  feedback.className = 'answer-feedback ' + (run.matchError ? 'incorrect' : 'correct');
+  if (run.matchMatched.size === stage.sources.length) {
+    const graded = new Set(stage.gradedIds);
+    for (const entry of stage.sources) if (graded.has(entry.id)) {
+      run.evaluations.push({
+        id: entry.id, direction: stage.direction, format: stage.format,
+        correct: !run.matchMissed.has(entry.id)
+      });
+    }
+    run.matchRecorded = true;
+    main.querySelector('#objective-review-next').disabled = false;
+    main.querySelector('#objective-review-next').focus({ preventScroll: true });
+  }
+}
+
+// Shows the board's selection, mistakes and finished pairs. A finished speaker
+// card stays a speaker: the written word is not shown.
+function paintObjectiveMatch() {
   main.querySelectorAll('[data-action="review-match"]').forEach(button => {
     const selected = button.dataset.side === run.matchSelection?.side && button.dataset.id === run.matchSelection?.id;
     const matched = run.matchMatched.has(button.dataset.id);
@@ -1976,29 +2023,42 @@ function chooseObjectiveMatch(control) {
       button.querySelector('.match-mark').innerHTML = icon('check');
     }
   });
-  const feedback = main.querySelector('#answer-feedback');
-  feedback.innerHTML = run.matchError ? icon('close') + h(t('matchMiss'))
-    : run.matchMatched.has(id) ? `<span class="q-sr-only">${h(t('matchFound'))}</span>` : '';
-  feedback.className = 'answer-feedback ' + (run.matchError ? 'incorrect' : 'correct');
-  if (run.matchMatched.size === stage.sources.length) {
-    const graded = new Set(stage.gradedIds);
-    for (const entry of stage.sources) if (graded.has(entry.id)) {
-      run.evaluations.push({
-        id: entry.id, direction: stage.direction, format: 'match',
-        correct: !run.matchMissed.has(entry.id)
-      });
-    }
-    run.matchRecorded = true;
-    main.querySelector('#objective-review-next').disabled = false;
-    main.querySelector('#objective-review-next').focus({ preventScroll: true });
-  }
+}
+
+function playMatchSound(control, id, code) {
+  speak(id, code, matchSoundUnavailable, null, () => {
+    control.classList.add('is-playing');
+    return () => control.classList.remove('is-playing');
+  });
+}
+
+// Without a voice, listening cannot be tested: this board and the round's other
+// listening boards are skipped and not graded, and each word is scored on its
+// four written checks. A board already finished keeps its result.
+function matchSoundUnavailable() {
+  if (page !== 'vocab-review' || run.listenOff) return;
+  run.listenOff = true;
+  const stage = run.stages[run.index];
+  if (stage.format !== 'listen' || run.matchRecorded) return;
+  run.matchSelection = null;
+  main.querySelectorAll('[data-action="review-match"]').forEach(button => {
+    button.disabled = true;
+    button.setAttribute('aria-pressed', 'false');
+  });
+  main.querySelector('#review-listen-status').textContent = t('reviewListeningSkipped');
+  main.querySelector('#answer-feedback').innerHTML = '';
+  const next = main.querySelector('#objective-review-next');
+  next.innerHTML = h(t(nextReviewIndex() === run.stages.length ? 'results' : 'next')) + icon('arrow', 'directional');
+  next.disabled = false;
+  next.focus({ preventScroll: true });
 }
 
 function nextObjectiveReview() {
   if (page !== 'vocab-review') return;
   const stage = run.stages[run.index];
-  if (stage.kind === 'choice' ? !run.choiceAnswer : !run.matchRecorded) return;
-  if (run.index + 1 === run.stages.length) {
+  if (stage.kind === 'choice' ? !run.choiceAnswer : !run.matchRecorded && !listeningSkipped(stage)) return;
+  const nextIndex = nextReviewIndex();
+  if (nextIndex === run.stages.length) {
     const result = scoreReviewRound(run.entries, run.evaluations);
     const current = course(), now = Date.now();
     recordObjectiveVocabularyReview(current, run.evaluations, now);
@@ -2011,13 +2071,15 @@ function nextObjectiveReview() {
       }
     }
     run.score = result.correct;
+    run.total = result.total;
     run.passed = result.passed;
     finishActivity(current, now, { correct: result.correct, recalled: recalledWords(result.reviewed) });
     persist();
     go('review-result', run);
     return;
   }
-  run.index++;
+  stopAudio();
+  run.index = nextIndex;
   run.choiceAnswer = null;
   run.matchMatched = new Set();
   run.matchMissed = new Set();
@@ -2929,7 +2991,7 @@ const actions = {
   study: button => startStudy(button.dataset.id),
   'go-home': () => go('home'),
   'go-progress': () => go('progress'),
-  'home-review': () => openReviewRound(reviewQueue(course()).slice(0, 4), true),
+  'home-review': () => openReviewRound(reviewQueue(course()), true),
   'next-bridge': () => {
     bridgeIndex = (bridgeIndex + 1) % bridgeEntries.length;
     main.querySelector('#bridge-words').innerHTML = bridgeWords();

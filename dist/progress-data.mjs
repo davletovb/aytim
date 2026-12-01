@@ -49,13 +49,13 @@ function course(value) {
     const recallAttempts = number(progress.recallAttempts ?? 0, 0, 100000);
     const recallCorrect = number(progress.recallCorrect ?? 0, 0, recallAttempts);
     const reviewEvidence = dictionary(progress.reviewEvidence ?? {}, (item, mode) => {
-      if (!['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch'].includes(mode)) throw new Error('Invalid review mode');
+      if (!['forwardChoice', 'reverseChoice', 'forwardMatch', 'reverseMatch', 'listenMatch'].includes(mode)) throw new Error('Invalid review mode');
       object(item);
       const attempts = number(item.attempts ?? 0, 0, 100000);
       const correct = number(item.correct ?? 0, 0, attempts);
       if (item.lastCorrect !== undefined && typeof item.lastCorrect !== 'boolean') throw new Error('Invalid review result');
       return { attempts, correct, lastCorrect: item.lastCorrect ?? false };
-    }, 4);
+    }, 5);
     return {
       introducedAt: number(progress.introducedAt),
       attempts, correct, lastAttemptAt: number(progress.lastAttemptAt ?? 0),

@@ -842,6 +842,13 @@ dialog::backdrop { background: var(--backdrop); }
 .match-card[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-deep); }
 .match-card.match-wrong { background: var(--wrong-soft); border-color: var(--wrong-border); color: var(--wrong-ink); }
 .match-card[aria-disabled="true"] { background: var(--correct-soft); border-color: var(--accent-border); color: var(--correct-ink); cursor: default; }
+/* Listening board: each source card is a numbered speaker until its pair is found. */
+/* The speaker is centered: the start padding balances the check mark and gap at the end. */
+.match-sound-label { display: flex; align-items: center; justify-content: center; min-inline-size: 0; padding-inline-start: 26px; }
+.match-sound-icon { flex: none; inline-size: 34px; block-size: 34px; padding: 7px; border: 1px solid var(--accent-border); border-radius: 999px; background: var(--paper); color: var(--accent); }
+.match-sound.is-playing .match-sound-icon { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.match-card[aria-disabled="true"] .match-sound-icon { border-color: var(--accent-border); background: transparent; color: var(--correct-ink); }
+.match-card:disabled { opacity: 0.55; cursor: default; }
 
 @media (max-width: 1010px) {
   .activity-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -884,6 +891,8 @@ dialog::backdrop { background: var(--backdrop); }
 
   .match-card { padding-inline: 10px; font-size: var(--q-support); }
   .match-mark, .match-mark .icon { inline-size: 16px; }
+  .match-sound-label { padding-inline-start: 22px; }
+  .match-sound-icon { inline-size: 30px; block-size: 30px; padding: 6px; }
 }
 
 .topbar-course { display: flex; align-items: center; gap: 6px; min-inline-size: 0; }

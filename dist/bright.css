@@ -461,6 +461,9 @@
 :root[data-theme="bright"] .match-card[aria-pressed="true"] { background: var(--select-soft); border-color: var(--select-border); box-shadow: 0 var(--lip) 0 var(--select-border); color: var(--select-ink); }
 :root[data-theme="bright"] .match-card.match-wrong { border-color: var(--red-border); box-shadow: 0 var(--lip) 0 var(--red-border); }
 :root[data-theme="bright"] .match-card[aria-disabled="true"] { border-color: var(--green-border); box-shadow: none; }
+:root[data-theme="bright"] .match-sound-icon { border: 0; background: var(--audio); color: var(--audio-on); box-shadow: 0 3px 0 var(--audio-lip); stroke-width: 2.4; }
+:root[data-theme="bright"] .match-sound.is-playing .match-sound-icon { background: var(--blue-hover); box-shadow: none; transform: translateY(3px); }
+:root[data-theme="bright"] .match-card[aria-disabled="true"] .match-sound-icon { background: transparent; color: var(--correct-ink); box-shadow: none; }
 
 /* Lists, results and review */
 :root[data-theme="bright"] .phrase-row { border: var(--line) solid var(--edge); border-radius: 16px; background: var(--paper); }
