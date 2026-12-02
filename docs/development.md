@@ -50,10 +50,15 @@ Open <http://localhost:8080>. This static-only mode keeps local progress and JSO
 
 ## Loading
 
-`dist/index.html` lists every module `app.mjs` imports as a `modulepreload`
-hint. Without them the browser only discovers a module after parsing the one
-that imports it, so the thirty-seven arrive in three waves and each wave costs
-a round trip; with them they arrive in one. `dist/_headers` keeps the scripts
+`dist/index.html` lists every module `app.mjs` imports, directly or through
+another module, as a `modulepreload` hint. Without them the browser only
+discovers a module after parsing the one that imports it, so the modules
+arrive in waves and each wave costs a round trip; with them they arrive in
+one. `test/loading.test.mjs` fails when the list and the imports drift apart,
+so a new module needs its hint. Until the first screen replaces it, `<main>`
+shows the mark (`.boot`), and the inline script at the top of the page
+preloads the Nunito subsets the learner's languages need (see
+[Interface and appearance](interface.md)). `dist/_headers` keeps the scripts
 and styles revalidating, because neither carries a content hash, and lets the
 artwork and fonts be held for a day.
 

@@ -24,7 +24,7 @@ import { alphabets, letterExample, letterExampleIndex } from './alphabet.mjs';
 import { arabicAddressContext, arabicUsageHint } from './arabic-address.mjs';
 import { languageNotes } from './language-notes.mjs';
 import { applySpeakerForms, feminineForms } from './speaker-forms.mjs';
-import { applyTheme, markFiles, themeOf, themes } from './theme.mjs';
+import { applyTheme, markFiles, rememberFonts, themeOf, themes } from './theme.mjs';
 import { audioRequestUrl, nativeTelegramApp, recognitionLocale, speechText, startSpeechCheck } from './browser-speech.mjs';
 import { microphoneOutcome, recognizeClip, releaseMicrophone, speechCaptureSupported, startSpeechCapture } from './speech-capture.mjs';
 import {
@@ -158,6 +158,8 @@ const navPages = ['home', 'practice', 'stories', 'vocabulary', 'progress', 'sett
 const mobileMenuPages = ['progress', 'settings'];
 const reviewable = [...phrases, ...words, ...dialogueReviewEntries];
 const timedPages = new Set(['quiz', 'reading', 'vocab-review', 'match', 'skill']);
+// Screens built around a question card. On a phone they hide the tab bar (styles.css).
+const exercisePages = new Set(['quiz', 'vocab-review', 'match', 'skill']);
 const bridgeEntries = words.filter(entry => entry.level === 1).slice(0, 4);
 const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples].map(entry => [entry.id, entry]));
 
@@ -201,8 +203,18 @@ function tn(key, count) {
   return pluralText(state.base, copy[state.base][key], count).replace('{n}', fmt(count));
 }
 
+// Building an Intl formatter costs far more than using one, and a render formats dozens
+// of numbers, so each language and set of options builds one, kept for the session.
+const formatters = new Map();
+function formatter(Format, options = {}) {
+  const key = Format.name + ' ' + state.base + ' ' + JSON.stringify(options);
+  let format = formatters.get(key);
+  if (!format) formatters.set(key, format = new Format(state.base, options));
+  return format;
+}
+
 function fmt(value) {
-  return new Intl.NumberFormat(state.base).format(value);
+  return formatter(Intl.NumberFormat).format(value);
 }
 
 function h(value) {
@@ -317,6 +329,7 @@ function renderShell(progress) {
   document.querySelector('.skip-link').textContent = t('skip');
   document.querySelector('#tagline').textContent = t('tagline');
   document.body.classList.toggle('is-welcome', page === 'welcome');
+  document.body.classList.toggle('is-exercise', exercisePages.has(page));
 
   let section = 'home';
   if (navPages.includes(page)) section = page;
@@ -342,6 +355,7 @@ function renderShell(progress) {
     <div class="topbar-stats">${topbarStats(progress)}</div>`;
   // The saved look, reapplied on every render so a choice synced from another device shows at once.
   applyTheme(themeOf(state));
+  rememberFonts([state.base, state.target]);
   renderFooter();
   updateVocabularyReview();
 }
@@ -375,7 +389,7 @@ const uzMonths = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'a
 
 function measure(value, unit) {
   if (state.base === 'uz') return fmt(value) + (unit === 'minute' ? ' daqiqa' : ' kun');
-  return new Intl.NumberFormat(state.base, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
+  return formatter(Intl.NumberFormat, { style: 'unit', unit, unitDisplay: 'long' }).format(value);
 }
 
 function topbarStats({ streak, xp }) {
@@ -390,7 +404,7 @@ function homeDate(date) {
   if (state.base === 'uz') {
     return fmt(date.getDate()) + '-' + uzMonths[date.getMonth()] + ', ' + uzWeekdays[date.getDay()];
   }
-  return new Intl.DateTimeFormat(state.base, { weekday: 'long', month: 'long', day: 'numeric' }).format(date);
+  return formatter(Intl.DateTimeFormat, { weekday: 'long', month: 'long', day: 'numeric' }).format(date);
 }
 
 function homeLink(label, action) {
@@ -445,7 +459,7 @@ function homeGoal({ today, week }) {
   const minutes = Math.floor(today.seconds / 60);
   const goal = measure(goals.minutes, 'minute');
   const fill = Math.min(today.seconds / (goals.minutes * 60), 1);
-  const weekday = new Intl.DateTimeFormat(state.base, { weekday: 'narrow' });
+  const weekday = formatter(Intl.DateTimeFormat, { weekday: 'narrow' });
   return `<section class="panel home-panel home-goal" aria-labelledby="home-goal-title">
     <div class="home-panel-head"><h2 id="home-goal-title">${h(t('homeGoal'))}</h2><span class="home-pill">${h(goal)}</span></div>
     <div class="home-goal-body">
@@ -577,7 +591,7 @@ function renderHome(progress) {
 }
 
 function progressWeek(week) {
-  const weekday = new Intl.DateTimeFormat(state.base, { weekday: 'narrow' });
+  const weekday = formatter(Intl.DateTimeFormat, { weekday: 'narrow' });
   const counts = week.map(({ activity }) => activity?.sessions ?? 0);
   const total = counts.reduce((sum, count) => sum + count, 0);
   const max = Math.max(1, ...counts);
@@ -612,7 +626,7 @@ function renderProgress({ xp, streak, today, week, wins }) {
     { label: 'progressWords', value: fmt(wordCount) + ' / ' + fmt(words.filter(word => word.level <= accessibleLevel(current)).length), icon: 'vocabulary', tone: 'lilac' }
   ];
   const levelProgress = t(level.next ? 'levelProgress' : 'finalLevelProgress');
-  const percent = new Intl.NumberFormat(state.base, { style: 'percent' }).format(level.fill);
+  const percent = formatter(Intl.NumberFormat, { style: 'percent' }).format(level.fill);
   main.innerHTML = `
     ${heading(t('progressEyebrow'), t('progressTitle'), t('progressLead'))}
     <section class="progress-stats" aria-label="${h(t('progress'))}">
@@ -2685,6 +2699,13 @@ function restoreLesson() {
 function startStudy(id) {
   const unit = units.find(candidate => candidate.id === id);
   if (!unit || !lessonUnlocked(course(), unit)) return;
+  // A lesson left part-way in this tab (by its back link, Back or a reload) carries on
+  // where it stopped, so "continue" on the home page and the path keep their promise.
+  const resumed = restoreLesson();
+  if (resumed?.unit.id === unit.id) {
+    go('quiz', resumed);
+    return;
+  }
   const seed = Math.floor(Math.random() * 2 ** 31);
   const questions = buildLessonActivities(unit, course(), state.base, state.target, seededRandom(seed));
   forgetLesson();
@@ -3081,8 +3102,16 @@ document.addEventListener('change', async event => {
   }
 });
 
+// Filtering redraws every matching card, so it waits for a pause in typing (which also
+// announces the count once rather than after every key). The query is kept at once.
+let lexiconSearchTimer;
 document.addEventListener('input', event => {
-  if (event.target.id === 'lexicon-search') renderLexiconResults();
+  if (event.target.id !== 'lexicon-search') return;
+  lexiconFilters[vocabTab].query = event.target.value;
+  clearTimeout(lexiconSearchTimer);
+  lexiconSearchTimer = setTimeout(() => {
+    if (main.querySelector('#lexicon-search')) renderLexiconResults();
+  }, 150);
 });
 
 document.addEventListener('visibilitychange', () => {
@@ -3241,11 +3270,9 @@ if (requestedMiniAppRoute && linkedAccount) {
   if (!run && !dialog.open && page === 'home' && screenDepth === startingDepth && sync?.ready &&
       linkedAccount === authClient.user?.telegramId) {
     const route = resolveMiniAppRoute(requestedMiniAppRoute, state);
-    if (route?.page === 'study') {
-      const resumed = restoreLesson();
-      if (resumed?.unit.id === route.id) go('quiz', resumed);
-      else startStudy(route.id);
-    } else if (route?.page === 'story') openStory(route.id);
+    // startStudy resumes this tab's interrupted lesson when the link names it.
+    if (route?.page === 'study') startStudy(route.id);
+    else if (route?.page === 'story') openStory(route.id);
     else if (route) go(route.page);
   }
 }

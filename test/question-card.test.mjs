@@ -41,6 +41,22 @@ test('old one-off question layouts are gone', () => {
   }
 });
 
+test('a card keeps its footer in view, and a phone tab bar steps aside for every card', () => {
+  // The footer, with the feedback and the button that moves on, sticks to the bottom of a tall card.
+  assert.match(css, /\.q-foot \{ position: sticky; inset-block-end: 0;/);
+  // Every screen that draws a question card is an exercise page, and only those are.
+  const views = [...app.match(/const views = \{([\s\S]*?)\};/)[1].matchAll(/'?([\w-]+)'?: (render\w+)/g)];
+  const exercisePages = new Set([...app.match(/const exercisePages = new Set\(\[([^\]]*)\]\)/)[1].matchAll(/'([\w-]+)'/g)].map(([, page]) => page));
+  assert.ok(views.length > 10);
+  for (const [, page, render] of views) {
+    const start = app.indexOf(`function ${render}(`);
+    const body = app.slice(start, app.indexOf('\nfunction ', start + 10));
+    assert.equal(exercisePages.has(page), body.includes('q-card'), `${page} (${render})`);
+  }
+  assert.ok(app.includes("document.body.classList.toggle('is-exercise', exercisePages.has(page))"));
+  assert.match(css, /@media \(max-width: 725px\) \{\s*body\.is-exercise \{ padding-block-end: 0; \}\s*body\.is-exercise \.sidebar \{ display: none; \}/);
+});
+
 test('vocabulary review asks scored questions instead of subjective flashcard ratings', () => {
   assert.ok(app.includes('function renderObjectiveReview()'));
   assert.ok(app.includes('function answerObjectiveChoice('));

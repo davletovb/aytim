@@ -188,6 +188,7 @@
 :root[data-theme="bright"] .sidebar { border-inline-end: var(--line) solid var(--edge); }
 :root[data-theme="bright"] .brand strong { color: var(--green); font-size: 22px; font-weight: 900; letter-spacing: -.01em; }
 :root[data-theme="bright"] .brand small { font-weight: 750; }
+:root[data-theme="bright"] .boot-mark { background-image: url(./mark-bright.svg); }
 :root[data-theme="bright"] .nav-item {
   border: var(--line) solid transparent;
   border-radius: 14px;

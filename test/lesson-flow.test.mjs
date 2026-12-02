@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { codes, units } from '../dist/content.mjs';
 import { path, lessonUnlocked, accessibleLevel, lessonVocabulary, lessonVocabularyGroups } from '../dist/journey.mjs';
 import { newCourse, saveLesson, completed, recordPractice, seededRandom } from '../dist/engine.mjs';
@@ -470,6 +471,18 @@ test('replaySavedLesson resumes unaffected lessons (including recovery cards) an
     answers: buildAnswers(politeEnSeq, politeAsked).answers
   };
   assert.ok(replaySavedLesson(politeEnSaved, politeEnSeq));
+});
+
+test('opening an interrupted lesson again resumes it instead of starting it over', () => {
+  // The home page's continue button and the path both start lessons through startStudy.
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const start = app.indexOf('function startStudy(');
+  const body = app.slice(start, app.indexOf('\nfunction ', start + 10));
+  const resume = body.indexOf('restoreLesson()');
+  assert.ok(resume > 0, 'the saved run is tried first');
+  assert.ok(resume < body.indexOf('forgetLesson()'), 'before a new run discards it');
+  assert.match(body, /resumed\?\.unit\.id === unit\.id/, 'only for the lesson being opened');
+  assert.match(app, /if \(route\?\.page === 'study'\) startStudy\(route\.id\);/, 'Mini App links resume the same way');
 });
 
 test('German plural pronoun "they" carries sentence context in scored questions', async () => {

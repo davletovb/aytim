@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0c1920" media="(prefers-color-scheme: dark)">
-  <meta name="aytim-release" content="bright-default-1">
+  <meta name="aytim-release" content="pinned-footer-1">
   <meta name="description" content="Learn Uzbek, English, Russian, Arabic, Turkish, and German through mixed-skill lessons, stories, vocabulary, listening, writing, speaking, and level tests.">
   <meta property="og:title" content="Aytim">
   <meta property="og:description" content="Six languages with adaptive lessons and real-world practice.">
@@ -13,14 +13,34 @@
   <link rel="icon" href="./mark-bright.svg" type="image/svg+xml">
   <!-- Bright is the default look. A Calm choice (Settings > Appearance) is remembered
        here as well as in the progress save, so it applies before anything is drawn
-       (dist/theme.mjs). -->
-  <script>try { if (localStorage.getItem('aytim.theme') === 'calm') document.documentElement.removeAttribute('data-theme'); } catch {}</script>
-  <link rel="stylesheet" href="./styles.css?v=bright-theme-1">
+       (dist/theme.mjs). Bright sets text in Nunito, cut into subsets by script: the
+       ones the learner's languages need (remembered by dist/theme.mjs; a first visit
+       goes by the browser's language) are fetched now rather than once their text is
+       laid out, so it does not first appear in a fallback font and then reflow. -->
+  <script>try {
+    if (localStorage.getItem('aytim.theme') === 'calm') document.documentElement.removeAttribute('data-theme');
+    else {
+      const hint = localStorage.getItem('aytim.fonts');
+      const spoken = [].concat(navigator.languages || navigator.language || [])
+        .map(tag => String(tag).toLowerCase().split(/[-_]/)[0]).find(code => /^(uz|en|ru|ar|tr|de)$/.test(code));
+      const fonts = hint !== null ? hint.split(' ') : ['latin', { ru: 'cyrillic', tr: 'latin-ext' }[spoken]];
+      for (const font of fonts) if (/^(latin|latin-ext|cyrillic)$/.test(font)) {
+        const link = document.createElement('link');
+        link.rel = 'preload'; link.as = 'font'; link.type = 'font/woff2'; link.crossOrigin = 'anonymous';
+        link.href = './fonts/nunito-' + font + '.woff2';
+        document.head.append(link);
+      }
+    }
+  } catch {}</script>
+  <link rel="stylesheet" href="./styles.css?v=pinned-footer-1">
   <link rel="stylesheet" href="./home.css?v=compact-intro">
-  <link rel="stylesheet" href="./bright.css?v=bright-default-1">
+  <link rel="stylesheet" href="./bright.css?v=pinned-footer-1">
+  <!-- After the stylesheets, so it wins over .boot there. -->
+  <noscript><style>.boot { display: none; }</style></noscript>
   <title>Aytim</title>
   <!-- app.mjs imports these, and without the hints the browser only discovers
-       each one after parsing the module that imports it, so they arrive in waves. -->
+       each one after parsing the module that imports it, so they arrive in waves.
+       test/loading.test.mjs fails when one is missing. -->
   <link rel="modulepreload" href="./account-data.mjs">
   <link rel="modulepreload" href="./alphabet.mjs">
   <link rel="modulepreload" href="./auth-copy.mjs">
@@ -36,6 +56,7 @@
   <link rel="modulepreload" href="./dialogues.mjs">
   <link rel="modulepreload" href="./engine.mjs">
   <link rel="modulepreload" href="./expansion-copy.mjs">
+  <link rel="modulepreload" href="./extended-stories.mjs">
   <link rel="modulepreload" href="./extra-lessons.mjs">
   <link rel="modulepreload" href="./home-copy.mjs">
   <link rel="modulepreload" href="./home-progress.mjs">
@@ -47,6 +68,7 @@
   <link rel="modulepreload" href="./lesson-copy.mjs">
   <link rel="modulepreload" href="./lesson-flow.mjs">
   <link rel="modulepreload" href="./lesson-path.mjs">
+  <link rel="modulepreload" href="./mini-app-links.mjs">
   <link rel="modulepreload" href="./more-lessons.mjs">
   <link rel="modulepreload" href="./more-stories.mjs">
   <link rel="modulepreload" href="./more-words.mjs">
@@ -61,13 +83,16 @@
   <link rel="modulepreload" href="./skills-copy.mjs">
   <link rel="modulepreload" href="./speaker-forms.mjs">
   <link rel="modulepreload" href="./stories.mjs">
+  <link rel="modulepreload" href="./swipe-back.mjs">
   <link rel="modulepreload" href="./theme.mjs">
   <link rel="modulepreload" href="./vocabulary-copy.mjs">
+  <link rel="modulepreload" href="./vocabulary-progress.mjs">
+  <link rel="modulepreload" href="./vocabulary-review.mjs">
   <link rel="modulepreload" href="./vocabulary.mjs">
   <link rel="modulepreload" href="./word-bank.mjs">
   <link rel="modulepreload" href="./word-orders.mjs">
   <link rel="modulepreload" href="./words.mjs">
-  <script type="module" src="./app.mjs?v=bright-default-1"></script>
+  <script type="module" src="./app.mjs?v=pinned-footer-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Asosiy qismga o‘tish</a>
@@ -82,6 +107,8 @@
   <div class="workspace">
     <header class="topbar"><div class="topbar-inner" id="topbar"></div></header>
     <main id="main" tabindex="-1">
+      <!-- Something to look at while the modules load; the first screen replaces it. -->
+      <div class="boot" aria-hidden="true"><span class="boot-mark"></span></div>
       <noscript>Aytim uchun JavaScript’ni yoqing. Enable JavaScript to use Aytim.</noscript>
     </main>
   </div>
