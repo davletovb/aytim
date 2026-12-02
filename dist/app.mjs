@@ -101,6 +101,9 @@ const tabStorage = {
   removeItem: key => sessionStorage.removeItem(key)
 };
 let storageKey = guestKeys.progress;
+// Whose progress is on screen: the local store openAccount chose. Unlike storageKey it is not
+// cleared when another tab changes the account. An interrupted lesson resumes only for it.
+let learnerKey = guestKeys.progress;
 let storageAvailable = true;
 let sync;
 let authClient;
@@ -2287,9 +2290,18 @@ function renderLexiconResults() {
   const total = lexiconGroups().reduce((n, group) => n + group.entries.length, 0);
   const hidden = lexiconHidden();
   main.querySelector('#lexicon-count').textContent = pluralText(state.base, t('vocabCount'), total).replace('{shown}', fmt(cards.length)).replace('{total}', fmt(total));
+  const results = main.querySelector('#lexicon-results');
+  // Redrawing replaces every card, so a focused control (reached while the search waited for
+  // a pause, say) gets the focus back on its new copy; if its card is gone, the search has it.
+  const focused = results.contains(document.activeElement) ? document.activeElement.closest('button[data-action]') : null;
   // Nothing revealed yet: say where the words will come from, not that none match.
-  main.querySelector('#lexicon-results').innerHTML = cards.join('')
+  results.innerHTML = cards.join('')
     || '<p class="empty">' + h(t(!total && hidden ? 'vocabLocked' : vocabTab === 'words' ? 'noWords' : 'noPhrases')) + '</p>';
+  if (focused) {
+    const same = [...results.querySelectorAll('button[data-action]')].find(control => control.dataset.action === focused.dataset.action &&
+      control.dataset.id === focused.dataset.id && control.dataset.lang === focused.dataset.lang);
+    (same ?? main.querySelector('#lexicon-search')).focus({ preventScroll: true });
+  }
 }
 
 // A first look at a script the learner may not read yet. Nothing here is
@@ -2660,7 +2672,7 @@ function rememberLesson() {
   if (run?.kind !== 'lesson' || !run.unit || run.seed === undefined || !run.signature) return;
   try {
     tabStorage.setItem(lessonSessionKey, JSON.stringify({
-      pair: pairKey(state.base, state.target), unitId: run.unit.id,
+      learner: learnerKey, pair: pairKey(state.base, state.target), unitId: run.unit.id,
       seed: run.seed, signature: run.signature, answers: run.answers
     }));
   } catch { /* Without storage the lesson simply does not survive a reload. */ }
@@ -2681,7 +2693,9 @@ function restoreLesson() {
   try { tabStorage.removeItem('aytim.lesson.v1'); } catch { /* Best-effort cleanup of retired v1 key. */ }
   let saved;
   try { saved = JSON.parse(tabStorage.getItem(lessonSessionKey) ?? 'null'); } catch { forgetLesson(); return null; }
-  if (!saved || saved.pair !== pairKey(state.base, state.target)) return null;
+  // A draft belongs to the learner who left it: after a sign-in or sign-out in this tab, its
+  // answers must not count toward someone else's progress. Drafts that name no learner predate this.
+  if (!saved || saved.learner !== learnerKey || saved.pair !== pairKey(state.base, state.target)) return null;
   const unit = units.find(candidate => candidate.id === saved.unitId);
   if (!unit || !lessonUnlocked(course(), unit) || !Number.isSafeInteger(saved.seed)) {
     forgetLesson();
@@ -2703,7 +2717,18 @@ function startStudy(id) {
   // where it stopped, so "continue" on the home page and the path keep their promise.
   const resumed = restoreLesson();
   if (resumed?.unit.id === unit.id) {
-    go('quiz', resumed);
+    // Left by its back link, the attempt's own run is still in this tab's screen history. Carry
+    // on in that run rather than a rebuilt copy, so going Back to its screen shows the answers
+    // given since and cannot rewind the draft. It opens at the first unanswered card, and its
+    // clock restarts now rather than counting the time away.
+    const open = [...screens.values()].map(screen => screen.run).find(other => other?.kind === 'lesson' &&
+      other.unit.id === unit.id && other.seed === resumed.seed &&
+      JSON.stringify(other.answers) === JSON.stringify(resumed.answers));
+    if (open) {
+      open.index = open.answers.length;
+      if (open.clock) open.clock.since = document.hidden ? null : performance.now();
+    }
+    go('quiz', open ?? resumed);
     return;
   }
   const seed = Math.floor(Math.random() * 2 ** 31);
@@ -3163,6 +3188,7 @@ function openAccount(data) {
   const saved = loadAccountProgress(browserStorage, data, startingPair);
   state = saved.state;
   storageKey = saved.keys.progress;
+  learnerKey = saved.keys.progress;
   storageAvailable = saved.storageAvailable;
   pendingGuestState = saved.guestState;
   signOutWarning = false;

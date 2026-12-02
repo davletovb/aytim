@@ -25,11 +25,14 @@ language as the new base swaps the pair. Each language pair keeps its own progre
 Every screen adds one history entry, so the browser's Back button, Android's,
 and Telegram's Mini App back button all step back one screen and leave a lesson
 rather than the site. Questions inside a lesson do not add entries of their own.
-A lesson left part-way resumes where it stopped when it is opened again in the
-same tab: after a reload, from the home page's continue button, or from the
-path. It is rebuilt from its saved seed and answers (`restoreLesson` in
-`dist/app.mjs`), restarting cleanly whenever that lesson's activity sequence
-changes (for example after a release or when its adaptive question changes).
+A lesson left part-way resumes where it stopped when the same learner opens it
+again in the same tab: after a reload, from the home page's continue button, or
+from the path. It is rebuilt from its saved seed and answers (`restoreLesson` in
+`dist/app.mjs`), or carried on in the run its earlier screen still holds, so
+Back never brings an older copy of it. The saved run names the learner's
+progress store, so after signing in or out it does not resume for someone else.
+It restarts cleanly whenever that lesson's activity sequence changes (for
+example after a release or when its adaptive question changes).
 
 English course text uses American spelling and vocabulary, consistent with the
 `en-US` speech locale.
@@ -77,8 +80,9 @@ untouched. Nunito is self-hosted under the SIL Open Font License
 and Cyrillic) only while Bright is on and the page uses it, and Arabic keeps the
 system font. `index.html` preloads the subsets the learner's two languages need,
 from a hint the app keeps under `aytim.fonts` (a first visit goes by the
-browser's language), so their text does not first appear in a fallback font and
-then reflow; any other subset still loads once text in it appears. Primary
+language the app opens in: Telegram's inside a Mini App, otherwise the
+browser's), so their text does not first appear in a fallback font and then
+reflow; any other subset still loads once text in it appears. Primary
 buttons carry dark green labels on the bright green (6.6:1), and icons on a
 colored fill use that color's deep shade.
 `test/theme.test.mjs` checks that every text color keeps WCAG AA contrast in

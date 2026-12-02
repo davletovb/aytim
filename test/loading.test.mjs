@@ -4,6 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { codes } from '../dist/content.mjs';
 import { preferredPair } from '../dist/engine.mjs';
+import { launchLanguage, miniAppData } from '../dist/auth.mjs';
 import { fontHintKey, fontSubsets, rememberFonts, themeHintKey } from '../dist/theme.mjs';
 
 const root = new URL('../dist/', import.meta.url);
@@ -43,17 +44,30 @@ test('the page shows the mark while the modules load, and nothing of it without 
 
 // Runs the inline script at the top of index.html against a stand-in browser.
 const headScript = html.match(/<script>([\s\S]*?)<\/script>/)[1];
-function runHeadScript({ stored = {}, languages = ['en-US'], blocked = false } = {}) {
+// A Telegram client has a native bridge (or embeds the page in a frame) and puts launch data in the hash.
+function runtime({ bridge = false, frame = false } = {}) {
+  const window = bridge ? { TelegramWebviewProxy: { postEvent() {} } } : {};
+  window.parent = frame ? {} : window;
+  return window;
+}
+const launchHash = user => '#tgWebAppData=' + encodeURIComponent('user=' + encodeURIComponent(JSON.stringify(user)) + '&auth_date=1&hash=x');
+
+function runHeadScript({ stored = {}, languages = ['en-US'], blocked = false, telegram = {}, hash = '' } = {}) {
   const links = [];
   const attributes = { 'data-theme': 'bright' };
-  const sandbox = {
+  const sandbox = runtime(telegram);
+  if (sandbox.parent === sandbox) sandbox.parent = sandbox;
+  Object.assign(sandbox, {
+    location: { hash },
+    URLSearchParams, // a browser API, missing from a bare vm context
     navigator: { languages, language: languages[0] },
     document: {
       documentElement: { removeAttribute: name => { delete attributes[name]; } },
       createElement: () => ({}),
       head: { append: link => links.push(link) }
     }
-  };
+  });
+  sandbox.window = sandbox;
   Object.defineProperty(sandbox, 'localStorage', { get() {
     if (blocked) throw new Error('SecurityError');
     return { getItem: key => stored[key] ?? null };
@@ -87,4 +101,23 @@ test('Bright preloads the Nunito subsets the learner\'s languages need', () => {
     assert.deepEqual(runHeadScript({ languages }).fonts, fontSubsets([base, target]), languages.join(','));
   }
   assert.deepEqual(runHeadScript({ stored: { [fontHintKey]: 'latin ../../evil cyrillic' } }).fonts, ['latin', 'cyrillic'], 'only known subsets');
+});
+
+test('a first Mini App launch preloads the fonts for Telegram\'s language, as the app starts in it', () => {
+  const cases = [
+    { label: 'native app, Russian Telegram, English WebView', telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'ru' }), languages: ['en-US'] },
+    { label: 'Telegram Web frame, Turkish', telegram: { frame: true }, hash: launchHash({ id: 7, language_code: 'tr' }), languages: ['en-US'] },
+    { label: 'a crafted link outside Telegram is ignored', telegram: {}, hash: launchHash({ id: 7, language_code: 'ru' }), languages: ['en-US'] },
+    { label: 'no language in the launch data', telegram: { bridge: true }, hash: launchHash({ id: 7 }), languages: ['ru-RU'] },
+    { label: 'malformed launch data', telegram: { bridge: true }, hash: '#tgWebAppData=user%3D%7Bnot-json', languages: ['tr'] },
+    { label: 'unsupported Telegram language', telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'fr' }), languages: ['ru'] }
+  ];
+  for (const { label, telegram, hash, languages } of cases) {
+    // What app.mjs computes for startingPair, from the same functions.
+    const { base, target } = preferredPair([launchLanguage(miniAppData({ hash }, undefined, runtime(telegram))), ...languages]);
+    assert.deepEqual(runHeadScript({ telegram, hash, languages }).fonts, fontSubsets([base, target]), label);
+  }
+  assert.deepEqual(runHeadScript({ telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'ru' }) }).fonts, ['latin', 'cyrillic']);
+  assert.deepEqual(runHeadScript({ telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'ru' }), stored: { [fontHintKey]: 'latin' } }).fonts, ['latin'],
+    'a remembered pair still wins, as the saved choice does in the app');
 });

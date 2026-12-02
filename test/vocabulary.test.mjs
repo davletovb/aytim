@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { codes, units, phrases } from '../dist/content.mjs';
 import { wordGroups, words } from '../dist/words.mjs';
 import { copy } from '../dist/copy.mjs';
@@ -94,4 +95,15 @@ test('merged vocabulary and review controls are translated in all six interface 
       assert.doesNotMatch(form, /undefined|TODO|\uFFFD/);
     }
   }
+});
+
+test('redrawing the vocabulary list keeps keyboard focus on the same control', () => {
+  // The search redraws after a pause in typing, so focus can reach a card before the redraw replaces it.
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const start = app.indexOf('function renderLexiconResults(');
+  const body = app.slice(start, app.indexOf('\nfunction ', start + 10));
+  const before = body.indexOf("results.contains(document.activeElement)");
+  assert.ok(before > 0 && before < body.indexOf('results.innerHTML ='), 'the focused control is noted before the cards are replaced');
+  assert.match(body, /control\.dataset\.action === focused\.dataset\.action &&\s*control\.dataset\.id === focused\.dataset\.id && control\.dataset\.lang === focused\.dataset\.lang/);
+  assert.match(body, /\(same \?\? main\.querySelector\('#lexicon-search'\)\)\.focus\(\{ preventScroll: true \}\)/, 'or the search, if its card is gone');
 });

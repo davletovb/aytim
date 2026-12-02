@@ -15,13 +15,22 @@
        here as well as in the progress save, so it applies before anything is drawn
        (dist/theme.mjs). Bright sets text in Nunito, cut into subsets by script: the
        ones the learner's languages need (remembered by dist/theme.mjs; a first visit
-       goes by the browser's language) are fetched now rather than once their text is
-       laid out, so it does not first appear in a fallback font and then reflow. -->
+       goes by the language the app opens in) are fetched now rather than once their
+       text is laid out, so it does not first appear in a fallback font and then reflow. -->
   <script>try {
     if (localStorage.getItem('aytim.theme') === 'calm') document.documentElement.removeAttribute('data-theme');
     else {
       const hint = localStorage.getItem('aytim.fonts');
-      const spoken = [].concat(navigator.languages || navigator.language || [])
+      // As startingPair in app.mjs: Telegram's launch language inside a Mini App
+      // (insideTelegram, miniAppData and launchLanguage in auth.mjs), then the browser's.
+      let launch = '';
+      try {
+        if (window.TelegramWebviewProxy !== undefined || (typeof window.external === 'object' && window.external !== null &&
+            'notify' in window.external) || (window.parent != null && window.parent !== window)) {
+          launch = JSON.parse(new URLSearchParams(new URLSearchParams(location.hash.slice(1)).get('tgWebAppData') || '').get('user'))?.language_code;
+        }
+      } catch {}
+      const spoken = [].concat(launch || [], navigator.languages || navigator.language || [])
         .map(tag => String(tag).toLowerCase().split(/[-_]/)[0]).find(code => /^(uz|en|ru|ar|tr|de)$/.test(code));
       const fonts = hint !== null ? hint.split(' ') : ['latin', { ru: 'cyrillic', tr: 'latin-ext' }[spoken]];
       for (const font of fonts) if (/^(latin|latin-ext|cyrillic)$/.test(font)) {
