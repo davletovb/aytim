@@ -79,6 +79,9 @@ test('the service worker keeps the shell for offline use and never caches the AP
   assert.deepEqual(shell.slice(0, 3), ['./', `./${script}`, `./${sheet}`]);
   for (const entry of shell.slice(1)) assert.ok(existsSync(join(out, entry)), entry);
   assert.match(worker, /url\.pathname\.startsWith\('\/api\/'\)\) return;/);
+  // Kept-copy-first only for artwork, fonts and the manifest; modules and anything else go to the network.
+  assert.match(worker, /else if \(\/\\\.\(svg\|png\|jpg\|woff2\|webmanifest\)\$\/\.test\(url\.pathname\)\) event\.respondWith\(cachedThenRefreshed/);
+  assert.doesNotMatch(worker, /\n {2}else event\.respondWith/);
   assert.match(worker, /const version = '[0-9a-f]{12}';/);
 });
 

@@ -96,7 +96,9 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     if (url.pathname === '/') event.respondWith(page(request));
   } else if (/^\\/app\\.[\\w-]+\\.(js|css)$/.test(url.pathname)) event.respondWith(hashed(request));
-  else event.respondWith(cachedThenRefreshed(request, event));
+  // Only artwork, fonts and the manifest: anything else (such as dist/'s modules under npm run dev,
+  // should this worker still control localhost from npm run preview) always comes from the network.
+  else if (/\\.(svg|png|jpg|woff2|webmanifest)$/.test(url.pathname)) event.respondWith(cachedThenRefreshed(request, event));
 });
 
 // The page comes from the network, so a deploy shows at once. Offline, or with no answer
