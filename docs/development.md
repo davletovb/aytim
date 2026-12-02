@@ -4,7 +4,7 @@ All source paths and commands below are relative to the repository root.
 
 ## Run locally
 
-The complete browser app, including all learning content, lives in `dist/`. It uses native JavaScript modules and has no build step or browser package dependencies. `src/worker.mjs` provides a same-origin API backed by Cloudflare D1 (SQLite). Node.js 22 or newer runs the development tools and tests.
+The complete browser app, including all learning content, lives in `dist/` as native JavaScript modules, with no browser package dependencies: edit them in place and reload. Deploys serve a built copy (see Loading below), but `npm run dev` and static servers use `dist/` as it is. `src/worker.mjs` provides a same-origin API backed by Cloudflare D1 (SQLite). Node.js 22 or newer runs the development tools and tests.
 
 To run with Cloudflare's local server:
 
@@ -14,7 +14,7 @@ npm test
 npm run dev
 ```
 
-Open the local URL printed by Wrangler, normally <http://localhost:8787>. `dev` applies pending migrations to a local SQLite database before starting. Local development never uses the production database.
+Open the local URL printed by Wrangler, normally <http://localhost:8787>. `dev` applies pending migrations to a local SQLite database before starting, then serves `dist/` directly. Local development never uses the production database. `npm run preview` builds first and serves `build/`, as production does, service worker included.
 
 For a simple static server without installing Node.js dependencies, run the following from the repository root:
 
@@ -62,11 +62,33 @@ preloads the Nunito subsets the learner's languages need (see
 and styles revalidating, because neither carries a content hash, and lets the
 artwork and fonts be held for a day.
 
-About 300 KiB reaches the browser once Cloudflare has compressed it. Roughly
-half of that is the catalog, which carries all six languages in one file even
-though a learner reads two. Cutting that further means either a build step or
-splitting the catalog per language, and both trade away the property this
-project set out with: plain modules, no build, editable in place. The Bright
-stylesheet adds about 8 KiB; its fonts load only while Bright is on.
+### The deployed build
+
+`npm run deploy` (and so Cloudflare's Git builds, with no change to their
+settings) first runs `npm run build`, and Wrangler serves the result, `build/`
+(git-ignored). `scripts/build.mjs` makes it from `dist/` with esbuild:
+
+- `app.mjs` and every module it imports become one minified script, and the
+  three stylesheets one stylesheet, each named by a hash of its content
+  (`app.<hash>.js`). The page loads two files instead of 55, and
+  `build/_headers` lets browsers keep them for a year; a change ships under a
+  new name. The script has a source map naming the `dist/` modules.
+- `index.html` is rewritten to load them. The build stops with an error if the
+  markup it rewrites has moved.
+- `sw.js`, a service worker registered after the page loads, keeps the app
+  usable offline. A first visit stores the page, the script, the stylesheet,
+  the Latin font and the marks; artwork and the other fonts are kept once used.
+  The page itself always comes from the network, so a deploy shows at once; the
+  stored copy opens when the network fails or has not answered in 3 seconds.
+  The API is never cached. A new deploy's worker takes over on the next visit
+  and deletes the previous version's files. To retire the worker, deploy an
+  `sw.js` that calls `self.registration.unregister()`.
+
+The script is about 308 KiB once Cloudflare has compressed it (the 52 separate
+modules were about 405 KiB), and the stylesheet about 18 KiB. Roughly half of
+the script is the catalog, which carries all six languages even though a
+learner reads two; splitting it per language would mean loading languages
+asynchronously wherever the app switches them. `test/build.test.mjs` runs the
+build and checks its output.
 
 For deployment, see [Cloudflare deployment](deployment.md). For the appearance implementation, see [interface and appearance](interface.md).

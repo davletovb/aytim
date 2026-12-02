@@ -8,9 +8,11 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "wrangler d1 migrations apply aytim-db --local && wrangler dev",
-    "deploy": "wrangler d1 migrations apply aytim-db --remote && wrangler deploy",
-    "deploy:check": "wrangler deploy --dry-run",
+    "build": "node scripts/build.mjs",
+    "dev": "wrangler d1 migrations apply aytim-db --local && wrangler dev --assets ./dist",
+    "preview": "npm run build && wrangler d1 migrations apply aytim-db --local && wrangler dev",
+    "deploy": "npm run build && wrangler d1 migrations apply aytim-db --remote && wrangler deploy",
+    "deploy:check": "npm run build && wrangler deploy --dry-run",
     "db:create": "wrangler d1 create aytim-db --binding DB --update-config",
     "db:migrate:local": "wrangler d1 migrations apply aytim-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply aytim-db --remote",
