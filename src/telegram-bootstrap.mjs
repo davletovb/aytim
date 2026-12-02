@@ -1,4 +1,3 @@
-import { miniAppUrl, miniAppMenuPayload, botCommandMenus } from './telegram-navigation.mjs';
 
 const expectedUpdates = ['message', 'callback_query', 'widget_query'];
 
@@ -32,6 +31,9 @@ async function call(env, method, payload = {}) {
 // Never hijack a webhook already configured for a different service/deployment.
 export async function connectTelegramBot(env) {
   if (!env.TELEGRAM_BOT_TOKEN) return 'missing-token';
+  // The menus come from the learning catalog, loaded here rather than with this module: the
+  // sign-in check that triggers activation answers without building it.
+  const { miniAppUrl, miniAppMenuPayload, botCommandMenus } = await import('./telegram-navigation.mjs');
   const origin = miniAppUrl(env);
   if (!origin) return 'invalid-app-origin';
   const url = origin + 'api/telegram/webhook';

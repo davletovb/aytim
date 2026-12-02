@@ -4,6 +4,11 @@ import { progressEpoch, progressEpochHeader } from './learning-reset.mjs';
 
 const serialize = state => JSON.stringify(validateState(state));
 
+async function sha256(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
 // The local save stays authoritative until a versioned write succeeds. When another
 // device saved first, its copy is merged with this one (see progress-merge.mjs), so
 // every device of an account ends up with the same progress and nothing is lost.
@@ -84,10 +89,31 @@ export class CloudSync {
     return this.busy;
   }
 
+  // Names the copy this device holds (its last saved or adopted snapshot), so the Worker can
+  // answer "unchanged" instead of sending the whole save back: every refresh, every minute.
+  async knownCopy() {
+    const { profileId, revision, snapshot } = this.metadata;
+    if (!profileId || !Number.isSafeInteger(revision) || !snapshot || !globalThis.crypto?.subtle) return '';
+    try {
+      if (this.snapshotDigest?.snapshot !== snapshot) this.snapshotDigest = { snapshot, value: await sha256(snapshot) };
+    } catch { return ''; }
+    return '?' + new URLSearchParams({ profile: profileId, revision, sha256: this.snapshotDigest.value });
+  }
+
   // Brings this device up to date with the cloud copy. Changes this device has not
   // saved yet are merged with it rather than overwritten. An open exercise holds the
   // current progress, so while one runs nothing is applied: returns false to wait.
   reconcile(data) {
+    if (data.unchanged) {
+      // The cloud holds exactly the snapshot this device named, so there is nothing to adopt:
+      // only edits made here since then are left to save.
+      this.profileId = data.profileId;
+      this.revision = data.revision;
+      this.updatedAt = data.updatedAt;
+      this.ready = true;
+      this.dirty = serialize(this.getState()) !== this.metadata.snapshot;
+      return true;
+    }
     const local = serialize(this.getState());
     const cloud = data.state === null ? null : serialize(validateState(data.state));
     const changedHere = this.dirty || (this.hasLocal && local !== this.metadata.snapshot);
@@ -123,7 +149,7 @@ export class CloudSync {
   connect({ quiet = false } = {}) {
     return this.run(async () => {
       if (!quiet) this.setStatus('connecting');
-      this.settle(this.reconcile(await this.request('progress')));
+      this.settle(this.reconcile(await this.request('progress' + await this.knownCopy())));
     });
   }
 
