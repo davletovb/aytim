@@ -600,6 +600,9 @@ select, .search-field {
 .account-footer { display: block; margin-block-start: 8px; font-weight: 700; color: var(--accent); }
 .guest-progress, .sign-out-warning { margin-block: 15px; padding: 14px; border: 1px solid var(--edge); border-radius: 10px; }
 .topbar { padding-block-start: var(--tg-content-safe-area-inset-top, 0px); }
+/* The bottom edge to keep clear of the home indicator: the browser's inset, or the one Telegram
+   reports for its Mini App sheet (--tg-safe-area-inset-bottom, set by its SDK). */
+:root { --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px)); }
 
 dialog { width: min(472px, calc(100% - 26px)); max-block-size: calc(100dvh - 26px); padding: 0; color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: 19px; box-shadow: var(--dialog-shadow); }
 dialog::backdrop { background: var(--backdrop); }
@@ -616,13 +619,13 @@ dialog::backdrop { background: var(--backdrop); }
 }
 
 @media (max-width: 725px) {
-  body { display: block; padding-block-end: calc(68px + env(safe-area-inset-bottom)); }
+  body { display: block; padding-block-end: calc(68px + var(--safe-bottom)); }
   .sidebar {
     position: fixed;
     inset: auto 0 0;
     height: auto;
     overflow: visible;
-    padding: 5px 5px calc(5px + env(safe-area-inset-bottom));
+    padding: 5px 5px calc(5px + var(--safe-bottom));
     border-inline-end: 0;
     border-block-start: 1px solid var(--edge);
   }
@@ -639,7 +642,7 @@ dialog::backdrop { background: var(--backdrop); }
   .topbar-inner .topbar-stats { display: none; }
   #main { padding: 23px 15px 29px; }
   .page-intro { margin-block-end: 18px; }
-  .toast { inset-block-end: calc(72px + env(safe-area-inset-bottom)); }
+  .toast { inset-block-end: calc(72px + var(--safe-bottom)); }
 }
 
 @media (max-width: 520px) {
@@ -1122,7 +1125,7 @@ dialog::backdrop { background: var(--backdrop); }
    screen keeps it in view: it sticks to the bottom edge, taking the card's bottom padding
    along, and looks the same as before wherever the whole card fits. */
 .q-foot { position: sticky; inset-block-end: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-  min-block-size: calc(62px + var(--q-pad)); margin-block-end: calc(-1 * var(--q-pad)); padding-block: 16px var(--q-pad);
+  min-block-size: calc(62px + var(--q-pad)); margin-block-end: calc(-1 * var(--q-pad)); padding-block: 16px calc(var(--q-pad) + var(--q-foot-inset, 0px));
   border-block-start: 1px solid var(--edge); background: var(--paper); }
 .q-foot-start { display: flex; align-items: center; min-inline-size: 0; flex: 1 1 auto; }
 .q-foot-end { display: flex; gap: 8px; flex: none; }
@@ -1181,7 +1184,7 @@ body.is-welcome .sidebar, body.is-welcome .topbar { display: none; }
    and a stray tap on it would end the exercise. The back link, Back and Telegram's back
    button still leave. Notices move to the top, clear of the pinned footer. */
 @media (max-width: 725px) {
-  body.is-exercise { padding-block-end: 0; }
+  body.is-exercise { --q-foot-inset: var(--safe-bottom); padding-block-end: 0; }
   body.is-exercise .sidebar { display: none; }
 }
 body.is-exercise .toast { inset-block: calc(76px + var(--tg-content-safe-area-inset-top, 0px)) auto; }

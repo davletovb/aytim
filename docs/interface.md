@@ -34,6 +34,25 @@ progress store, so after signing in or out it does not resume for someone else.
 It restarts cleanly whenever that lesson's activity sequence changes (for
 example after a release or when its adaptive question changes).
 
+In a Telegram Mini App, `index.html` starts loading Telegram's SDK as the page
+opens rather than after the app's modules, so the app can tell Telegram it is
+ready (which removes Telegram's loading placeholder) right after the first
+screen. The app then expands to full height, and Telegram's header, background
+and bottom bar take the page's own colors, light or dark as the page draws them
+and following the theme. The tab bar and the pinned question footer keep clear
+of the home indicator, using the inset Telegram reports
+(`--tg-safe-area-inset-bottom`) as well as the browser's.
+
+Each screen names itself in the browser tab and history list ("Lug‘at · Aytim"):
+the main screens by their navigation label, lessons, stories and quizzes by
+their heading. A learner who has not practiced in the course yet sees "Start
+learning" on the home page instead of "Continue learning".
+
+The page can be installed as an app (`dist/manifest.webmanifest`, with icons
+and an iOS home-screen icon), and links to it preview with `dist/og-image.jpg`.
+`scripts/render-images.mjs` renders those images from the mark and the journey
+art.
+
 English course text uses American spelling and vocabulary, consistent with the
 `en-US` speech locale.
 

@@ -54,7 +54,11 @@ test('a card keeps its footer in view, and a phone tab bar steps aside for every
     assert.equal(exercisePages.has(page), body.includes('q-card'), `${page} (${render})`);
   }
   assert.ok(app.includes("document.body.classList.toggle('is-exercise', exercisePages.has(page))"));
-  assert.match(css, /@media \(max-width: 725px\) \{\s*body\.is-exercise \{ padding-block-end: 0; \}\s*body\.is-exercise \.sidebar \{ display: none; \}/);
+  assert.match(css, /@media \(max-width: 725px\) \{\s*body\.is-exercise \{ --q-foot-inset: var\(--safe-bottom\); padding-block-end: 0; \}\s*body\.is-exercise \.sidebar \{ display: none; \}/);
+  // Taking the tab bar's place at the bottom edge, the footer keeps clear of the home indicator,
+  // including the one Telegram reports for its Mini App sheet.
+  assert.match(css, /:root \{ --safe-bottom: max\(env\(safe-area-inset-bottom, 0px\), var\(--tg-safe-area-inset-bottom, 0px\)\); \}/);
+  assert.match(css, /\.q-foot \{[^}]*padding-block: 16px calc\(var\(--q-pad\) \+ var\(--q-foot-inset, 0px\)\);/);
 });
 
 test('vocabulary review asks scored questions instead of subjective flashcard ratings', () => {

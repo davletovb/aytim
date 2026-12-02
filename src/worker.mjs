@@ -1,18 +1,21 @@
 import { keepStoredSettings, maxSaveBytes, validateState } from '../dist/progress-data.mjs';
 import { auth } from './auth.mjs';
-import { botWebhook, sendScheduledReminders } from './telegram-bot.mjs';
 import { activateTelegramBot } from './telegram-bootstrap.mjs';
-import { body, cookie, json, requireSameOrigin } from './http.mjs';
-import { guest, guestSessionDays, progress, session } from './sessions.mjs';
-import { audio } from './speech.mjs';
+import { body, cookie, hash, json, requireSameOrigin } from './http.mjs';
+import { guest, guestSessionDays, progress, publicUser, session } from './sessions.mjs';
 import { recognize } from './recognition.mjs';
 import { ensureProgressReset } from './progress-reset.mjs';
 import { progressEpoch, progressEpochHeader } from '../dist/learning-reset.mjs';
 
+// Audio and the Telegram bot need the whole learning catalog. They load it on first use, so an
+// isolate that only syncs progress or checks a sign-in never builds it.
+const speech = () => import('./speech.mjs');
+const bot = () => import('./telegram-bot.mjs');
+
 async function api(request, env, ctx) {
   const url = new URL(request.url);
-  if (url.pathname === '/api/audio') return audio(request, env, ctx);
-  if (url.pathname === '/api/telegram/webhook') return botWebhook(request, env, ctx);
+  if (url.pathname === '/api/audio') return (await speech()).audio(request, env, ctx);
+  if (url.pathname === '/api/telegram/webhook') return (await bot()).botWebhook(request, env, ctx);
   if (url.pathname === '/api/speech') return recognize(request, env);
   if (url.pathname.startsWith('/api/auth/')) return auth(request, env);
   requireSameOrigin(request);
@@ -30,7 +33,17 @@ async function api(request, env, ctx) {
     return json({ error: 'Sign in again to sync progress', reason: 'account' }, 401);
   }
   if (request.method === 'GET') {
-    if (learner) return json(progress(learner));
+    if (learner) {
+      // A device that names the copy it already holds (profile, revision and a SHA-256 of that JSON)
+      // is told it is unchanged instead of being sent the whole save again. Only a byte-identical
+      // stored copy counts, so anything the server changed on its side is still sent.
+      const known = url.searchParams;
+      if (learner.state_json && known.get('profile') === learner.id && known.get('revision') === String(learner.revision) &&
+          known.get('sha256') === await hash(learner.state_json)) {
+        return json({ profileId: learner.id, revision: learner.revision, updatedAt: learner.updated_at, user: publicUser(learner), unchanged: true });
+      }
+      return json(progress(learner));
+    }
     const { learner: fresh, secret } = await guest(env.DB);
     return json(progress(fresh), 200, { 'Set-Cookie': cookie(request, secret, { seconds: guestSessionDays * 24 * 60 * 60 }) });
   }
@@ -67,7 +80,7 @@ export default {
   async scheduled(_event, env) {
     if (!env.DB || !env.TELEGRAM_BOT_TOKEN) return;
     await ensureProgressReset(env.DB);
-    await sendScheduledReminders(env);
+    await (await bot()).sendScheduledReminders(env);
   },
   async fetch(request, env, ctx) {
     const pathname = new URL(request.url).pathname;
@@ -76,7 +89,8 @@ export default {
       // The regular Aytim app session check initiates one idempotent, server-side
       // Telegram webhook setup; the response is not blocked by Telegram network I/O.
       if (pathname === '/api/auth/session') activateTelegramBot(env, ctx);
-      if (env.DB) await ensureProgressReset(env.DB);
+      // Audio and speech checks never read or write learning progress, so they do not wait for it.
+      if (env.DB && !['/api/audio', '/api/speech'].includes(pathname)) await ensureProgressReset(env.DB);
       return await api(request, env, ctx);
     }
     catch (error) {

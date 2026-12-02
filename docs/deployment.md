@@ -4,7 +4,7 @@ For local development, see [Development](development.md). Configure [Telegram au
 
 ## Deploy to Cloudflare Workers
 
-`wrangler.jsonc` serves `dist/` through Workers Static Assets and routes `/api` and `/api/*` to the Worker. Only API requests invoke the Worker. The `DB` binding connects it to the `aytim-db` D1 database.
+`wrangler.jsonc` serves `build/` through Workers Static Assets and routes `/api` and `/api/*` to the Worker. `build/` is made from `dist/` by `npm run build`, which `npm run deploy` and `npm run deploy:check` run first (see [the deployed build](development.md#the-deployed-build)). Only API requests invoke the Worker. The `DB` binding connects it to the `aytim-db` D1 database.
 
 ### Database setup
 
@@ -45,7 +45,7 @@ npx wrangler login
 npm run deploy
 ```
 
-`deploy:check` bundles the Worker and validates asset and binding configuration without publishing, applying remote migrations, or requiring a Cloudflare login. The actual deploy requires your Cloudflare account, the database created above, and prints the live URL. If you have access to multiple Cloudflare accounts, select the intended account when prompted or set `CLOUDFLARE_ACCOUNT_ID` in your local environment.
+`deploy:check` builds `build/`, bundles the Worker and validates asset and binding configuration without publishing, applying remote migrations, or requiring a Cloudflare login. The actual deploy requires your Cloudflare account, the database created above, and prints the live URL. If you have access to multiple Cloudflare accounts, select the intended account when prompted or set `CLOUDFLARE_ACCOUNT_ID` in your local environment.
 
 The production Worker name must match `name` in `wrangler.jsonc`. Add a custom domain through the Worker's **Settings > Domains & Routes** after deploying.
 
@@ -76,7 +76,7 @@ Never bind a branch preview to the production database. If enabling Cloudflare b
 
 ## Cloudflare Pages alternative
 
-The same `dist/` files also work as a static-only Cloudflare Pages site, with browser saves and JSON backups. D1 online saving and Telegram accounts use the Worker deployment above; this repository does not include Pages Functions. For static-only Pages, use these settings:
+The same `dist/` files also work, unbuilt, as a static-only Cloudflare Pages site, with browser saves and JSON backups (and without the service worker). D1 online saving and Telegram accounts use the Worker deployment above; this repository does not include Pages Functions. For static-only Pages, use these settings:
 
 | Setting | Value |
 | --- | --- |

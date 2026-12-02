@@ -265,6 +265,83 @@ test('a clean browser adopts newer cloud data; practice saved offline is merged 
   assert.equal(Object.values(saved.courses['uz>en'].activityDays)[0].sessions, 3);
 });
 
+async function sha256(text) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+test('a device naming the exact copy it holds is told it is unchanged, without the save', async () => {
+  const actor = browser();
+  const first = client(actor);
+  await first.sync.connect(); await first.sync.flush();
+  const full = await actor.get();
+  const known = state => new URLSearchParams({ profile: full.profileId, revision: full.revision, sha256: state }).toString();
+  const same = await (await actor.fetch('/api/progress?' + known(await sha256(JSON.stringify(full.state))))).json();
+  assert.deepEqual(same, { profileId: full.profileId, revision: full.revision, updatedAt: full.updatedAt, user: null, unchanged: true });
+  // Anything but a byte-identical stored copy still gets the whole save.
+  for (const query of [
+    known(await sha256(JSON.stringify({ ...full.state, theme: 'calm' }))),
+    new URLSearchParams({ profile: full.profileId, revision: full.revision - 1, sha256: await sha256(JSON.stringify(full.state)) }).toString(),
+    new URLSearchParams({ profile: crypto.randomUUID(), revision: full.revision, sha256: await sha256(JSON.stringify(full.state)) }).toString(),
+    'profile=' + full.profileId
+  ]) {
+    const answer = await (await actor.fetch('/api/progress?' + query)).json();
+    assert.equal(answer.unchanged, undefined, query);
+    assert.deepEqual(answer.state, full.state, query);
+  }
+});
+
+test('refreshing a synced device transfers no save, and edits made since are still saved', async () => {
+  const actor = browser();
+  const bodies = [];
+  const fetcher = async (path, options) => {
+    const response = await actor.fetch(path, options);
+    if (!options?.method) bodies.push(await response.clone().json());
+    return response;
+  };
+  const first = client(actor, save(), { fetcher });
+  await first.sync.connect(); await first.sync.flush();
+  const before = structuredClone(first.local.state);
+  await first.sync.refresh();
+  assert.equal(bodies.at(-1).unchanged, true, 'the refresh named its copy');
+  assert.equal('state' in bodies.at(-1), false);
+  assert.equal(first.sync.status, 'saved');
+  assert.deepEqual(first.local.state, before);
+  // Practice since the last save is found on an unchanged refresh and saved.
+  first.local.state = practice(first.local.state, units[1]);
+  await first.sync.refresh();
+  assert.equal(bodies.at(-1).unchanged, true);
+  assert.equal(first.sync.dirty, true);
+  await first.sync.flush();
+  assert.equal(first.sync.status, 'saved');
+  assert.ok((await actor.get()).state.courses['uz>en'].best[units[1].id] > 0);
+  // Once another device saves, the next refresh brings its copy in full.
+  const cloud = await actor.get();
+  await actor.put(cloud, practice(cloud.state, units[2]));
+  await first.sync.refresh();
+  assert.equal(bodies.at(-1).unchanged, undefined);
+  assert.ok(first.local.state.courses['uz>en'].best[units[2].id] > 0);
+});
+
+test('a device whose local save was lost restores the cloud copy instead of overwriting it', async () => {
+  const actor = browser();
+  const storage = memoryStorage();
+  const first = client(actor, save(), { storage });
+  await first.sync.connect(); await first.sync.flush();
+  first.sync.stop();
+  const cloud = await actor.get();
+  // The progress entry is gone or damaged (so the app starts empty, hasLocal false), but the sync
+  // metadata with its snapshot survived in the same browser.
+  const requests = [];
+  const fetcher = async (path, options) => { requests.push(`${options?.method ?? 'GET'} ${path}`); return actor.fetch(path, options); };
+  const second = client(actor, { base: 'uz', target: 'en', transliterate: true, courses: {} }, { storage, hasLocal: false, fetcher });
+  await second.sync.connect(); await second.sync.flush();
+  assert.deepEqual(requests.filter(request => request.startsWith('PUT')), [], 'nothing is written over the cloud copy');
+  assert.ok(!requests[0].includes('sha256='), 'without a local save there is no copy to name');
+  assert.deepEqual(second.local.state, cloud.state);
+  assert.deepEqual((await actor.get()).state, cloud.state);
+});
+
 test('two devices that practice in turn end up with the same progress, without asking', async () => {
   const actor = browser();
   const desktop = client(actor, save(5));

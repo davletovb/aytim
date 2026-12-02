@@ -24,7 +24,7 @@ import { alphabets, letterExample, letterExampleIndex } from './alphabet.mjs';
 import { arabicAddressContext, arabicUsageHint } from './arabic-address.mjs';
 import { languageNotes } from './language-notes.mjs';
 import { applySpeakerForms, feminineForms } from './speaker-forms.mjs';
-import { applyTheme, markFiles, rememberFonts, themeOf, themes } from './theme.mjs';
+import { applyTheme, markFiles, rememberFonts, themeColors, themeOf, themes } from './theme.mjs';
 import { audioRequestUrl, nativeTelegramApp, recognitionLocale, speechText, startSpeechCheck } from './browser-speech.mjs';
 import { microphoneOutcome, recognizeClip, releaseMicrophone, speechCaptureSupported, startSpeechCapture } from './speech-capture.mjs';
 import {
@@ -104,6 +104,8 @@ let storageKey = guestKeys.progress;
 // Whose progress is on screen: the local store openAccount chose. Unlike storageKey it is not
 // cleared when another tab changes the account. An interrupted lesson resumes only for it.
 let learnerKey = guestKeys.progress;
+// Telegram.WebApp once its SDK has loaded inside a Telegram client; null everywhere else.
+let telegramApp = null;
 let storageAvailable = true;
 let sync;
 let authClient;
@@ -246,10 +248,11 @@ function pairNames(base = state.base, target = state.target) {
   return `<span class="pair-names">${languageName(base)}${icon('arrow', 'directional')}${languageName(target)}</span>`;
 }
 
+// Named by its content, so the visible language is part of the name: the hidden prefix gives
+// the context, and the decorative mark is left out.
 function targetButton() {
-  return `<button class="target-button" type="button" data-action="pick-target"
-    aria-haspopup="dialog" aria-label="${h(t('target'))} · ${h(languages[state.target].name)}">
-    ${mark(state.target)}${languageName(state.target)}${icon('down')}
+  return `<button class="target-button" type="button" data-action="pick-target" aria-haspopup="dialog">
+    <span class="q-sr-only">${h(t('target'))} · </span>${mark(state.target)}${languageName(state.target)}${icon('down')}
   </button>`;
 }
 
@@ -358,6 +361,7 @@ function renderShell(progress) {
     <div class="topbar-stats">${topbarStats(progress)}</div>`;
   // The saved look, reapplied on every render so a choice synced from another device shows at once.
   applyTheme(themeOf(state));
+  matchTelegramColors();
   rememberFonts([state.base, state.target]);
   renderFooter();
   updateVocabularyReview();
@@ -425,8 +429,11 @@ function pathStops(step, current, highlightNext) {
     const { row, column } = stopPosition(index);
     return `style="--stop-row:${row};--stop-column:${column}"`;
   };
-  const testState = testDone ? t('complete') : testNext ? t('recommended') : '';
-  const testLabel = [t('levelTest'), levelLabel(step.level), testState, tn('questionsLabel', checkpointQuestionCount), checkpointScore(step.level, current)].filter(Boolean).join(' · ');
+  // The accessible name repeats the visible text first, in its order, so voice control users can say
+  // what they see ("Take test"); the level and a recommendation follow.
+  const testSummary = testDone ? t('complete') : tn('questionsLabel', checkpointQuestionCount) + (testLocked ? '' : ' · ' + t('takeLevelTestNow'));
+  const testScore = best === undefined ? '' : checkpointScore(step.level, current);
+  const testLabel = [t('levelTest'), testSummary, testScore, levelLabel(step.level), testNext ? t('recommended') : ''].filter(Boolean).join(' · ');
   return `<div class="lesson-path" data-lesson-path>
     <svg class="path-connections" aria-hidden="true" focusable="false"></svg>
     <ol class="path-stops" role="list">${step.units.map((unit, index) => {
@@ -445,8 +452,8 @@ function pathStops(step, current, highlightNext) {
           data-action="start-checkpoint" data-id="${step.level}" ${testLocked ? 'disabled aria-disabled="true"' : ''} aria-label="${h(testLabel)}" ${testNext ? 'aria-current="step"' : ''}>
         <span class="path-stop-dot">${icon(testLocked ? 'lock' : testDone ? 'check' : 'flag')}</span>
         <span class="path-stop-label">${h(t('levelTest'))}
-          <small>${h(testDone ? t('complete') : tn('questionsLabel', checkpointQuestionCount) + (testLocked ? '' : ' · ' + t('takeLevelTestNow')))}</small>
-          ${best === undefined ? '' : '<small class="path-stop-score">' + h(checkpointScore(step.level, current)) + '</small>'}
+          <small>${h(testSummary)}</small>
+          ${testScore ? '<small class="path-stop-score">' + h(testScore) + '</small>' : ''}
         </span>
       </button></li>
     </ol>
@@ -510,6 +517,13 @@ function weeklyWins(wins, linkToProgress = false) {
   </section>`;
 }
 
+// Whether there is anything to continue: practice recorded in this course, or this tab's
+// interrupted run of the lesson the home page offers next.
+function courseStarted(current, next) {
+  if (Object.values(current.best).some(Boolean) || Object.values(current.activityDays ?? {}).some(day => day.sessions)) return true;
+  return next.type === 'lesson' && savedLessonId() === next.unit.id;
+}
+
 function renderHome(progress) {
   const showIntro = false; // Set to true to restore the home page greeting and date.
   // Enable these individually to bring a home page section back.
@@ -541,7 +555,7 @@ function renderHome(progress) {
             <${heroHeading} id="home-hero-title">${h(t('homeRoots'))}<span>${h(t('homeHorizons'))}</span></${heroHeading}>
             <p class="journey-next">${h(t('homeNext'))} · <strong>${h(title)}</strong></p>
             <div class="journey-actions">
-              ${button('continueLearning', 'continue-learning', { symbol: 'arrow' })}
+              ${button(courseStarted(current, next) ? 'continueLearning' : 'startLearning', 'continue-learning', { symbol: 'arrow' })}
               <span class="journey-time">${icon('clock')}${h(duration)}</span>
             </div>
           </div>
@@ -2656,10 +2670,20 @@ function render(destination, exercise = null) {
   applySpeakerForms(state.speaker);
   renderShell(progress);
   views[page](progress);
+  document.title = screenTitle();
   disconnectLessonPaths = connectLessonPaths(main);
   updateTelegramBack();
   main.focus({ preventScroll: true });
   window.scrollTo(0, 0);
+}
+
+// The tab, the history list and a screen reader name the screen: the main screens by their
+// navigation label (their headings are slogans), the others by their visible heading.
+function screenTitle() {
+  if (page === 'welcome') return 'Aytim';
+  const name = navPages.includes(page) ? t(page === 'home' ? 'learn' : page)
+    : [...main.querySelectorAll('h1')].find(heading => !heading.closest('[hidden]'))?.textContent.replace(/\s+/g, ' ').trim();
+  return name ? name + ' · Aytim' : 'Aytim';
 }
 
 // A lesson in progress outlives a reload. Only the seed it was built from, its
@@ -2676,6 +2700,14 @@ function rememberLesson() {
       seed: run.seed, signature: run.signature, answers: run.answers
     }));
   } catch { /* Without storage the lesson simply does not survive a reload. */ }
+}
+
+// The lesson this tab's saved run belongs to, when it is the learner's on screen and their pair.
+function savedLessonId() {
+  try {
+    const saved = JSON.parse(tabStorage.getItem(lessonSessionKey) ?? 'null');
+    return saved?.learner === learnerKey && saved.pair === pairKey(state.base, state.target) ? saved.unitId : null;
+  } catch { return null; }
 }
 
 function forgetLesson() {
@@ -3018,6 +3050,8 @@ const actions = {
     if (!themes.includes(theme) || theme === themeOf(state)) return;
     state.theme = theme;
     applyTheme(theme);
+    // Applied in place, without a render: Telegram's header and background follow here too.
+    matchTelegramColors();
     persist();
     main.querySelectorAll('[data-action="set-theme"]').forEach(option => option.setAttribute('aria-pressed', String(option.dataset.id === theme)));
   },
@@ -3230,20 +3264,51 @@ async function bootstrapAccount(data, failed = false) {
 }
 
 // Only Telegram clients need the SDK, so other browsers never wait for telegram.org to start the app.
+// index.html starts it as the page opens and marks it data-done once it loads or fails; a page
+// without that early start (an embedded copy, say) fetches it here.
+const telegramSdk = 'https://telegram.org/js/telegram-web-app.js?64';
 async function telegramWebApp() {
   if (!insideTelegram(window)) return undefined;
-  if (!window.Telegram?.WebApp) {
+  let script = document.getElementById('telegram-web-app');
+  if (!window.Telegram?.WebApp && !script?.hasAttribute('data-done')) {
     await new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = 'https://telegram.org/js/telegram-web-app.js?64';
+      if (!script) {
+        script = Object.assign(document.createElement('script'), { id: 'telegram-web-app', src: telegramSdk });
+        document.head.append(script);
+      }
       script.addEventListener('load', resolve);
       script.addEventListener('error', resolve);
       setTimeout(resolve, 4000);
-      document.head.append(script);
     });
   }
   return window.Telegram?.WebApp;
 }
+
+// Telegram draws its header, background and bottom bar around the page. They take the page's own
+// colors, light or dark as the page draws them (the device's setting, which can differ from
+// Telegram's theme), and change with the theme. Colors are read only when either changes.
+const darkScheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+let telegramColorKey = '';
+function hexColor(element) {
+  const [r, g, b, a = 1] = (getComputedStyle(element).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+  return a > 0 && Number.isFinite(b) ? '#' + [r, g, b].map(part => Math.round(part).toString(16).padStart(2, '0')).join('') : null;
+}
+function matchTelegramColors() {
+  if (!telegramApp) return; // Also keeps renders before this point from reaching the bindings below.
+  const scheme = darkScheme?.matches ? 'dark' : 'light';
+  const key = themeOf(state) + ' ' + scheme;
+  if (key === telegramColorKey) return;
+  telegramColorKey = key;
+  const page = hexColor(document.body) ?? hexColor(document.documentElement) ?? themeColors[themeOf(state)][scheme];
+  const header = hexColor(document.querySelector('.topbar')) ?? page;
+  try {
+    // Hex header colors arrived in Bot API 6.9, background colors in 6.1 and the bottom bar in 7.10.
+    if (telegramApp.isVersionAtLeast?.('6.9')) telegramApp.setHeaderColor(header);
+    if (telegramApp.isVersionAtLeast?.('6.1')) telegramApp.setBackgroundColor(page);
+    if (telegramApp.isVersionAtLeast?.('7.10')) telegramApp.setBottomBarColor(page);
+  } catch { /* An older client keeps its own colors. */ }
+}
+darkScheme?.addEventListener?.('change', matchTelegramColors);
 
 // Render the last verified account's local copy (or the guest copy) at once. The sign-in check below only
 // decides how it syncs; a failed or unreachable check is not a sign-out.
@@ -3257,6 +3322,10 @@ const webApp = await telegramWebApp();
 // Telegram 7.7 added control over the swipe that minimizes the Mini App.
 if (webApp?.isVersionAtLeast?.('7.7')) webApp.disableVerticalSwipes?.();
 webApp?.ready();
+// Lessons need the whole screen; a Mini App opened from a button can start at half height.
+try { webApp?.expand?.(); } catch { /* Older clients open at full height. */ }
+telegramApp = webApp ?? null;
+matchTelegramColors();
 connectTelegramBack(webApp);
 const initData = miniAppData(window.location, webApp, window);
 if (initData !== authClient.initData) {
