@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { applyTheme, defaultTheme, markFiles, themeColors, themeHintKey, themeOf, themes } from '../dist/theme.mjs';
+import { applyTheme, defaultTheme, fontHintKey, markFiles, rememberFonts, themeColors, themeHintKey, themeOf, themes } from '../dist/theme.mjs';
 import { keepStoredSettings, validateState } from '../dist/progress-data.mjs';
 import { mergeProgress } from '../dist/progress-merge.mjs';
 import { codes } from '../dist/content.mjs';
@@ -86,6 +86,21 @@ test('applying a theme sets the page attribute, browser colors, logos, favicon a
   assert.equal(page.saved.has(themeHintKey), false);
   const blocked = { setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } };
   assert.doesNotThrow(() => applyTheme('bright', page.doc, blocked));
+});
+
+test('the font hint follows the languages on screen and is written only when it changes', () => {
+  const saved = new Map();
+  let writes = 0;
+  const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { writes++; saved.set(key, value); } };
+  rememberFonts(['uz', 'en'], storage);
+  assert.equal(saved.get(fontHintKey), 'latin');
+  rememberFonts(['uz', 'en'], storage);
+  assert.equal(writes, 1, 'every render checks it, but an unchanged pair is not written again');
+  rememberFonts(['ru', 'tr'], storage);
+  assert.equal(saved.get(fontHintKey), 'latin latin-ext cyrillic');
+  rememberFonts(['ar', 'de'], storage);
+  assert.equal(saved.get(fontHintKey), 'latin', 'Arabic keeps the system font');
+  assert.doesNotThrow(() => rememberFonts(['ru', 'en'], { getItem() { throw new Error('blocked'); } }));
 });
 
 test('a browser that blocks storage still gets its theme applied', () => {

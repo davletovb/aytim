@@ -24,17 +24,23 @@ export function connectLessonPaths(root) {
   if (!paths.length) return () => {};
   const view = root.ownerDocument.defaultView;
 
-  function draw(path) {
+  // Only reads layout. Every path is measured before any is drawn, because drawing
+  // changes the page and the next read would then force a fresh layout for each path.
+  function measure(path) {
     const bounds = path.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return; // A collapsed level has no layout yet.
+    if (!bounds.width || !bounds.height) return null; // A collapsed level has no layout yet.
     const route = path.querySelector('.path-stops');
-    const svg = path.querySelector('.path-connections');
     const columns = Number(view.getComputedStyle(route).getPropertyValue('--path-columns'));
     const points = [...route.querySelectorAll('.path-stop')].map(button => {
       const dot = button.querySelector('.path-stop-dot').getBoundingClientRect();
       return { x: dot.left - bounds.left + dot.width / 2, y: dot.top - bounds.top + dot.height / 2,
         complete: button.classList.contains('is-complete') };
     });
+    return { path, bounds, columns, points };
+  }
+
+  function draw({ path, bounds, columns, points }) {
+    const svg = path.querySelector('.path-connections');
     svg.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
     const segments = points.slice(0, -1).map((point, index) => {
       const next = points[index + 1];
@@ -46,8 +52,10 @@ export function connectLessonPaths(root) {
     svg.replaceChildren(...segments);
   }
 
-  paths.forEach(draw);
-  const observer = new view.ResizeObserver(entries => entries.forEach(entry => draw(entry.target)));
+  // The observer reports each path once it starts watching (after the browser lays the new
+  // screen out, before it paints it) and again whenever a path resizes or a level opens,
+  // so the connections are drawn once, from the browser's own layout.
+  const observer = new view.ResizeObserver(entries => entries.map(entry => measure(entry.target)).filter(Boolean).forEach(draw));
   paths.forEach(path => observer.observe(path));
   return () => observer.disconnect();
 }

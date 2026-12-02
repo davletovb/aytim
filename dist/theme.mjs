@@ -18,6 +18,27 @@ export const themeColors = {
 
 export const markFiles = { calm: './mark.svg', bright: './mark-bright.svg' };
 
+// Bright sets its text in Nunito, cut into subsets by script (bright.css), so a page
+// downloads only what it shows. index.html preloads the subsets this device's learner
+// needs, read from this hint, instead of finding them once their text is laid out,
+// which first shows it in a fallback font and then reflows it. Every page shows Latin.
+export const fontHintKey = 'aytim.fonts';
+const scriptFonts = { ru: 'cyrillic', tr: 'latin-ext' };
+
+export function fontSubsets(languages) {
+  return ['latin', 'latin-ext', 'cyrillic'].filter(font =>
+    font === 'latin' || languages.some(code => scriptFonts[code] === font));
+}
+
+// Called on every render with the pair on screen; writes only when it changes.
+export function rememberFonts(languages, storage) {
+  try {
+    const store = storage === undefined ? globalThis.localStorage : storage;
+    const fonts = fontSubsets(languages).join(' ');
+    if (store && store.getItem(fontHintKey) !== fonts) store.setItem(fontHintKey, fonts);
+  } catch { /* Without storage, the next visit fetches each subset as its text appears. */ }
+}
+
 export function themeOf(state) {
   return themes.includes(state?.theme) ? state.theme : defaultTheme;
 }

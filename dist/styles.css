@@ -164,6 +164,14 @@ h1, h2, h3, p { margin: 0; }
 :dir(rtl) .directional { transform: scaleX(-1); }
 .skip-link { position: fixed; z-index: 10; inset-inline-start: 1rem; inset-block-start: -100px; background: var(--paper); padding: 0.8rem 1rem; border-radius: 8px; }
 .skip-link:focus { inset-block-start: 1rem; }
+/* index.html shows the mark while the modules load (and nothing without JavaScript), from
+   the first paint: a mark faded in from transparent would leave the screen blank meanwhile.
+   It pulses once loading takes a moment. */
+.boot { display: grid; place-items: center; min-block-size: min(60vh, 480px); }
+.boot-mark { inline-size: 64px; block-size: 64px; background: url(./mark.svg) center / contain no-repeat;
+  animation: boot-pulse 1.1s ease-in-out .6s infinite alternate; }
+@keyframes boot-pulse { to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .boot-mark { animation: none; } }
 
 .sidebar {
   position: sticky;
@@ -713,6 +721,10 @@ dialog::backdrop { background: var(--backdrop); }
   gap: 14px;
   min-block-size: 144px;
   padding: clamp(14px, 1.5vw, 20px);
+  /* A long vocabulary holds hundreds of cards: the browser skips laying out and painting
+     those off screen, holding their place at the usual card height until they scroll in. */
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 144px;
 }
 .lexicon-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .lexicon-target { display: block; font-size: clamp(17px, 1.65vw, 23px); font-weight: 760; line-height: 1.3; }
@@ -1020,7 +1032,7 @@ dialog::backdrop { background: var(--backdrop); }
    Five text sizes only: prompt 26 (21 long), instruction 18, answers 17,
    support/feedback/actions 15, chips/counters/labels 13 (12 caps). */
 :root { --q-prompt: 26px; --q-prompt-long: 21px; --q-instruction: 18px; --q-answer: 17px; --q-support: 15px; --q-meta: 13px; }
-.q-card { display: grid; gap: 16px; align-content: start; padding: 24px; }
+.q-card { --q-pad: 24px; display: grid; gap: 16px; align-content: start; padding: var(--q-pad); }
 .q-head { display: grid; gap: 10px; }
 .q-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .q-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; padding-inline-start: 8px; border-radius: 999px; font-size: var(--q-meta); font-weight: 700; }
@@ -1106,7 +1118,12 @@ dialog::backdrop { background: var(--backdrop); }
 .q-reveal { display: grid; place-items: center; min-block-size: 76px; padding: 14px 16px; border: 1.5px dashed var(--accent-border); border-radius: 12px; color: var(--muted); font-size: var(--q-support); }
 .q-reveal.is-open { place-items: start; gap: 6px; border-style: solid; background: var(--paper); color: var(--ink); }
 
-.q-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-block-size: 62px; padding-block-start: 16px; border-block-start: 1px solid var(--edge); }
+/* The footer holds the feedback and the button that moves on, so a card taller than the
+   screen keeps it in view: it sticks to the bottom edge, taking the card's bottom padding
+   along, and looks the same as before wherever the whole card fits. */
+.q-foot { position: sticky; inset-block-end: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  min-block-size: calc(62px + var(--q-pad)); margin-block-end: calc(-1 * var(--q-pad)); padding-block: 16px var(--q-pad);
+  border-block-start: 1px solid var(--edge); background: var(--paper); }
 .q-foot-start { display: flex; align-items: center; min-inline-size: 0; flex: 1 1 auto; }
 .q-foot-end { display: flex; gap: 8px; flex: none; }
 .q-foot-end .button, .q-foot-end .rating-actions { flex: none; }
@@ -1123,7 +1140,7 @@ dialog::backdrop { background: var(--backdrop); }
 
 @media (max-width: 560px) {
   :root { --q-prompt: 22px; --q-prompt-long: 19px; }
-  .q-card { padding: 16px; gap: 14px; }
+  .q-card { --q-pad: 16px; gap: 14px; }
   .q-prompt { padding: 14px; }
   .q-foot { flex-direction: column; align-items: stretch; }
   .q-foot-start { justify-content: center; }
@@ -1135,6 +1152,7 @@ dialog::backdrop { background: var(--backdrop); }
 /* First-visit onboarding: one focused panel, without the sidebar or top bar. */
 body.is-welcome { grid-template-columns: minmax(0, 1fr); }
 body.is-welcome .sidebar, body.is-welcome .topbar { display: none; }
+
 .welcome { min-block-size: 100vh; display: grid; place-items: center; padding-block: clamp(20px, 6vh, 64px); }
 .welcome-panel { inline-size: min(100%, 580px); display: grid; gap: 14px; padding: clamp(20px, 4vw, 36px); }
 .welcome-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
@@ -1158,3 +1176,14 @@ body.is-welcome .sidebar, body.is-welcome .topbar { display: none; }
 .welcome-choice small { display: block; margin-block-start: 3px; color: var(--muted); font-size: 14px; font-weight: 500; line-height: 1.45; }
 .welcome-back { justify-self: start; }
 @media (max-width: 520px) { .welcome-options { grid-template-columns: minmax(0, 1fr); } }
+
+/* An exercise has a phone's screen to itself: the tab bar would cover the card's footer,
+   and a stray tap on it would end the exercise. The back link, Back and Telegram's back
+   button still leave. Notices move to the top, clear of the pinned footer. */
+@media (max-width: 725px) {
+  body.is-exercise { padding-block-end: 0; }
+  body.is-exercise .sidebar { display: none; }
+}
+body.is-exercise .toast { inset-block: calc(76px + var(--tg-content-safe-area-inset-top, 0px)) auto; }
+/* Keyboard focus scrolled into view stays clear of the pinned footer. */
+html:has(> body.is-exercise) { scroll-padding-block-end: 160px; }

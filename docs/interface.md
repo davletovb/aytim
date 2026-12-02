@@ -25,10 +25,14 @@ language as the new base swaps the pair. Each language pair keeps its own progre
 Every screen adds one history entry, so the browser's Back button, Android's,
 and Telegram's Mini App back button all step back one screen and leave a lesson
 rather than the site. Questions inside a lesson do not add entries of their own.
-Reloading in the same tab resumes a lesson in progress from its saved seed and
-answers (`restoreLesson` in `dist/app.mjs`), restarting cleanly whenever that
-lesson's activity sequence changes (for example after a release or when its
-adaptive question changes).
+A lesson left part-way resumes where it stopped when the same learner opens it
+again in the same tab: after a reload, from the home page's continue button, or
+from the path. It is rebuilt from its saved seed and answers (`restoreLesson` in
+`dist/app.mjs`), or carried on in the run its earlier screen still holds, so
+Back never brings an older copy of it. The saved run names the learner's
+progress store, so after signing in or out it does not resume for someone else.
+It restarts cleanly whenever that lesson's activity sequence changes (for
+example after a release or when its adaptive question changes).
 
 English course text uses American spelling and vocabulary, consistent with the
 `en-US` speech locale.
@@ -74,8 +78,13 @@ Every rule in `dist/bright.css` is scoped to `[data-theme="bright"]`, so Calm is
 untouched. Nunito is self-hosted under the SIL Open Font License
 (`dist/fonts/OFL.txt`): a browser downloads a subset (20–39 KB each, for Latin
 and Cyrillic) only while Bright is on and the page uses it, and Arabic keeps the
-system font. Primary buttons carry dark green labels on the bright green
-(6.6:1), and icons on a colored fill use that color's deep shade.
+system font. `index.html` preloads the subsets the learner's two languages need,
+from a hint the app keeps under `aytim.fonts` (a first visit goes by the
+language the app opens in: Telegram's inside a Mini App, otherwise the
+browser's), so their text does not first appear in a fallback font and then
+reflow; any other subset still loads once text in it appears. Primary
+buttons carry dark green labels on the bright green (6.6:1), and icons on a
+colored fill use that color's deep shade.
 `test/theme.test.mjs` checks that every text color keeps WCAG AA contrast in
 light and dark mode, and that the stylesheet stays scoped and free of CSS
 nesting, which older Safari versions ignore.
@@ -90,5 +99,11 @@ secondary action or the feedback, plus one primary button. Text uses one scale
 (prompt 26, instruction 18, answers 17, support 15, labels 13). See
 [the question design](question-design.md) and its
 [visual reference](question-design.html).
+
+A card taller than the screen keeps its footer pinned to the bottom edge, so the
+feedback and the button that moves on are always in view. On a phone, the tab
+bar steps aside while a question card is open (`is-exercise` on `<body>`): it
+would otherwise cover that footer, and a stray tap on it would end the exercise.
+The back link, Back and Telegram's back button still leave.
 
 See [Development](development.md) for source layout and loading behavior.

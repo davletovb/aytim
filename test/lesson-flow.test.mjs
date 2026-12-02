@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { codes, units } from '../dist/content.mjs';
 import { path, lessonUnlocked, accessibleLevel, lessonVocabulary, lessonVocabularyGroups } from '../dist/journey.mjs';
 import { newCourse, saveLesson, completed, recordPractice, seededRandom } from '../dist/engine.mjs';
@@ -470,6 +471,35 @@ test('replaySavedLesson resumes unaffected lessons (including recovery cards) an
     answers: buildAnswers(politeEnSeq, politeAsked).answers
   };
   assert.ok(replaySavedLesson(politeEnSaved, politeEnSeq));
+});
+
+test('opening an interrupted lesson again resumes it instead of starting it over', () => {
+  // The home page's continue button and the path both start lessons through startStudy.
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const start = app.indexOf('function startStudy(');
+  const body = app.slice(start, app.indexOf('\nfunction ', start + 10));
+  const resume = body.indexOf('restoreLesson()');
+  assert.ok(resume > 0, 'the saved run is tried first');
+  assert.ok(resume < body.indexOf('forgetLesson()'), 'before a new run discards it');
+  assert.match(body, /resumed\?\.unit\.id === unit\.id/, 'only for the lesson being opened');
+  assert.match(app, /if \(route\?\.page === 'study'\) startStudy\(route\.id\);/, 'Mini App links resume the same way');
+  // The run still held by the attempt's earlier screen is the one that carries on, so Back cannot
+  // bring back an older copy of it and rewind the draft.
+  assert.match(body, /\[\.\.\.screens\.values\(\)\]\.map\(screen => screen\.run\)\.find\(other => other\?\.kind === 'lesson' &&\s*other\.unit\.id === unit\.id && other\.seed === resumed\.seed &&\s*JSON\.stringify\(other\.answers\) === JSON\.stringify\(resumed\.answers\)\)/);
+  assert.match(body, /open\.index = open\.answers\.length;/, 'it opens at the first unanswered card');
+  assert.match(body, /go\('quiz', open \?\? resumed\);/);
+});
+
+test('an interrupted lesson resumes only for the learner who left it', () => {
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  const section = name => { const start = app.indexOf(`function ${name}(`); return app.slice(start, app.indexOf('\nfunction ', start + 10)); };
+  // The draft names the progress store it was answered in, the one openAccount put on screen.
+  assert.match(section('openAccount'), /learnerKey = saved\.keys\.progress;/);
+  assert.match(section('rememberLesson'), /learner: learnerKey, pair: pairKey\(state\.base, state\.target\)/);
+  // A draft from another learner, or from before drafts named one, is not replayed.
+  assert.match(section('restoreLesson'), /if \(!saved \|\| saved\.learner !== learnerKey \|\| saved\.pair !== pairKey\(state\.base, state\.target\)\) return null;/);
+  // storageKey is cleared when another tab changes the account; the draft's owner must not be.
+  assert.doesNotMatch(app, /learnerKey = null/);
 });
 
 test('German plural pronoun "they" carries sentence context in scored questions', async () => {
