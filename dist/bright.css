@@ -406,7 +406,7 @@
 :root[data-theme="bright"] .q-foot { border-block-start-width: var(--line); }
 :root[data-theme="bright"] .q-foot:has(.answer-feedback:is(.correct, .incorrect):not(:empty)) {
   margin: 4px calc(-1 * var(--q-pad)) calc(-1 * var(--q-pad));
-  padding: 18px var(--q-pad) var(--q-pad);
+  padding: 18px var(--q-pad) calc(var(--q-pad) + var(--q-foot-inset, 0px));
   border-block-start-color: transparent;
   border-radius: 0 0 calc(var(--radius) - var(--line)) calc(var(--radius) - var(--line));
 }

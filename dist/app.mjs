@@ -24,7 +24,7 @@ import { alphabets, letterExample, letterExampleIndex } from './alphabet.mjs';
 import { arabicAddressContext, arabicUsageHint } from './arabic-address.mjs';
 import { languageNotes } from './language-notes.mjs';
 import { applySpeakerForms, feminineForms } from './speaker-forms.mjs';
-import { applyTheme, markFiles, rememberFonts, themeOf, themes } from './theme.mjs';
+import { applyTheme, markFiles, rememberFonts, themeColors, themeOf, themes } from './theme.mjs';
 import { audioRequestUrl, nativeTelegramApp, recognitionLocale, speechText, startSpeechCheck } from './browser-speech.mjs';
 import { microphoneOutcome, recognizeClip, releaseMicrophone, speechCaptureSupported, startSpeechCapture } from './speech-capture.mjs';
 import {
@@ -104,6 +104,8 @@ let storageKey = guestKeys.progress;
 // Whose progress is on screen: the local store openAccount chose. Unlike storageKey it is not
 // cleared when another tab changes the account. An interrupted lesson resumes only for it.
 let learnerKey = guestKeys.progress;
+// Telegram.WebApp once its SDK has loaded inside a Telegram client; null everywhere else.
+let telegramApp = null;
 let storageAvailable = true;
 let sync;
 let authClient;
@@ -359,6 +361,7 @@ function renderShell(progress) {
     <div class="topbar-stats">${topbarStats(progress)}</div>`;
   // The saved look, reapplied on every render so a choice synced from another device shows at once.
   applyTheme(themeOf(state));
+  matchTelegramColors();
   rememberFonts([state.base, state.target]);
   renderFooter();
   updateVocabularyReview();
@@ -3259,20 +3262,51 @@ async function bootstrapAccount(data, failed = false) {
 }
 
 // Only Telegram clients need the SDK, so other browsers never wait for telegram.org to start the app.
+// index.html starts it as the page opens and marks it data-done once it loads or fails; a page
+// without that early start (an embedded copy, say) fetches it here.
+const telegramSdk = 'https://telegram.org/js/telegram-web-app.js?64';
 async function telegramWebApp() {
   if (!insideTelegram(window)) return undefined;
-  if (!window.Telegram?.WebApp) {
+  let script = document.getElementById('telegram-web-app');
+  if (!window.Telegram?.WebApp && !script?.hasAttribute('data-done')) {
     await new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = 'https://telegram.org/js/telegram-web-app.js?64';
+      if (!script) {
+        script = Object.assign(document.createElement('script'), { id: 'telegram-web-app', src: telegramSdk });
+        document.head.append(script);
+      }
       script.addEventListener('load', resolve);
       script.addEventListener('error', resolve);
       setTimeout(resolve, 4000);
-      document.head.append(script);
     });
   }
   return window.Telegram?.WebApp;
 }
+
+// Telegram draws its header, background and bottom bar around the page. They take the page's own
+// colors, light or dark as the page draws them (the device's setting, which can differ from
+// Telegram's theme), and change with the theme. Colors are read only when either changes.
+const darkScheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+let telegramColorKey = '';
+function hexColor(element) {
+  const [r, g, b, a = 1] = (getComputedStyle(element).backgroundColor.match(/[\d.]+/g) ?? []).map(Number);
+  return a > 0 && Number.isFinite(b) ? '#' + [r, g, b].map(part => Math.round(part).toString(16).padStart(2, '0')).join('') : null;
+}
+function matchTelegramColors() {
+  if (!telegramApp) return; // Also keeps renders before this point from reaching the bindings below.
+  const scheme = darkScheme?.matches ? 'dark' : 'light';
+  const key = themeOf(state) + ' ' + scheme;
+  if (key === telegramColorKey) return;
+  telegramColorKey = key;
+  const page = hexColor(document.body) ?? hexColor(document.documentElement) ?? themeColors[themeOf(state)][scheme];
+  const header = hexColor(document.querySelector('.topbar')) ?? page;
+  try {
+    // Hex header colors arrived in Bot API 6.9, background colors in 6.1 and the bottom bar in 7.10.
+    if (telegramApp.isVersionAtLeast?.('6.9')) telegramApp.setHeaderColor(header);
+    if (telegramApp.isVersionAtLeast?.('6.1')) telegramApp.setBackgroundColor(page);
+    if (telegramApp.isVersionAtLeast?.('7.10')) telegramApp.setBottomBarColor(page);
+  } catch { /* An older client keeps its own colors. */ }
+}
+darkScheme?.addEventListener?.('change', matchTelegramColors);
 
 // Render the last verified account's local copy (or the guest copy) at once. The sign-in check below only
 // decides how it syncs; a failed or unreachable check is not a sign-out.
@@ -3286,6 +3320,10 @@ const webApp = await telegramWebApp();
 // Telegram 7.7 added control over the swipe that minimizes the Mini App.
 if (webApp?.isVersionAtLeast?.('7.7')) webApp.disableVerticalSwipes?.();
 webApp?.ready();
+// Lessons need the whole screen; a Mini App opened from a button can start at half height.
+try { webApp?.expand?.(); } catch { /* Older clients open at full height. */ }
+telegramApp = webApp ?? null;
+matchTelegramColors();
 connectTelegramBack(webApp);
 const initData = miniAppData(window.location, webApp, window);
 if (initData !== authClient.initData) {

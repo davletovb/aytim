@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { codes } from '../dist/content.mjs';
 import { preferredPair } from '../dist/engine.mjs';
-import { launchLanguage, miniAppData } from '../dist/auth.mjs';
+import { insideTelegram, launchLanguage, miniAppData } from '../dist/auth.mjs';
 import { fontHintKey, fontSubsets, rememberFonts, themeHintKey } from '../dist/theme.mjs';
 
 const root = new URL('../dist/', import.meta.url);
@@ -73,13 +73,15 @@ function runHeadScript({ stored = {}, languages = ['en-US'], blocked = false, te
     return { getItem: key => stored[key] ?? null };
   } });
   vm.runInNewContext(headScript, sandbox);
-  return { theme: attributes['data-theme'] ?? null, links, fonts: links.map(link => link.href.match(/nunito-([\w-]+)\.woff2$/)[1]) };
+  const preloads = links.filter(link => link.rel === 'preload');
+  const scripts = links.filter(link => link.src);
+  return { theme: attributes['data-theme'] ?? null, links: preloads, scripts, fonts: preloads.map(link => link.href.match(/nunito-([\w-]+)\.woff2$/)[1]) };
 }
 
 test('a Calm choice and blocked storage are honored before the first paint', () => {
   assert.ok(headScript.includes(`localStorage.getItem('${themeHintKey}')`));
-  assert.deepEqual(runHeadScript({ stored: { [themeHintKey]: 'calm' } }), { theme: null, links: [], fonts: [] }, 'Calm draws no Nunito');
-  assert.deepEqual(runHeadScript({ blocked: true }), { theme: 'bright', links: [], fonts: [] });
+  assert.deepEqual(runHeadScript({ stored: { [themeHintKey]: 'calm' } }), { theme: null, links: [], scripts: [], fonts: [] }, 'Calm draws no Nunito');
+  assert.deepEqual(runHeadScript({ blocked: true }), { theme: 'bright', links: [], scripts: [], fonts: [] });
 });
 
 test('Bright preloads the Nunito subsets the learner\'s languages need', () => {
@@ -120,4 +122,23 @@ test('a first Mini App launch preloads the fonts for Telegram\'s language, as th
   assert.deepEqual(runHeadScript({ telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'ru' }) }).fonts, ['latin', 'cyrillic']);
   assert.deepEqual(runHeadScript({ telegram: { bridge: true }, hash: launchHash({ id: 7, language_code: 'ru' }), stored: { [fontHintKey]: 'latin' } }).fonts, ['latin'],
     'a remembered pair still wins, as the saved choice does in the app');
+});
+
+test('inside Telegram the SDK starts loading with the page, wherever the app would load it', () => {
+  for (const telegram of [{ bridge: true }, { frame: true }, {}]) {
+    const { scripts } = runHeadScript({ telegram, stored: { [themeHintKey]: 'calm' } });
+    assert.equal(scripts.length, Number(insideTelegram(runtime(telegram))), JSON.stringify(telegram));
+    for (const script of scripts) {
+      assert.equal(script.id, 'telegram-web-app');
+      assert.equal(script.async, true);
+      assert.equal(typeof script.onerror, 'function', 'it marks itself done, so the app does not wait for a failed load');
+    }
+  }
+  // Even where storage is blocked, the SDK still starts.
+  assert.equal(runHeadScript({ telegram: { bridge: true }, blocked: true }).scripts.length, 1);
+  // The app waits on that same script and loads the same file when it is missing.
+  const app = read('app.mjs');
+  const src = runHeadScript({ telegram: { bridge: true } }).scripts[0].src;
+  assert.ok(app.includes(`const telegramSdk = '${src}';`), src);
+  assert.match(app, /document\.getElementById\('telegram-web-app'\)/);
 });
