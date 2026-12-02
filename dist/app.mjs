@@ -3050,6 +3050,8 @@ const actions = {
     if (!themes.includes(theme) || theme === themeOf(state)) return;
     state.theme = theme;
     applyTheme(theme);
+    // Applied in place, without a render: Telegram's header and background follow here too.
+    matchTelegramColors();
     persist();
     main.querySelectorAll('[data-action="set-theme"]').forEach(option => option.setAttribute('aria-pressed', String(option.dataset.id === theme)));
   },

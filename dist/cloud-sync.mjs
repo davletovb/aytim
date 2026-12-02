@@ -91,9 +91,11 @@ export class CloudSync {
 
   // Names the copy this device holds (its last saved or adopted snapshot), so the Worker can
   // answer "unchanged" instead of sending the whole save back: every refresh, every minute.
+  // Only with a local save: when it is missing or damaged while the metadata survived, the
+  // snapshot is not what this device shows, and the full save must come back to restore it.
   async knownCopy() {
     const { profileId, revision, snapshot } = this.metadata;
-    if (!profileId || !Number.isSafeInteger(revision) || !snapshot || !globalThis.crypto?.subtle) return '';
+    if (!this.hasLocal || !profileId || !Number.isSafeInteger(revision) || !snapshot || !globalThis.crypto?.subtle) return '';
     try {
       if (this.snapshotDigest?.snapshot !== snapshot) this.snapshotDigest = { snapshot, value: await sha256(snapshot) };
     } catch { return ''; }

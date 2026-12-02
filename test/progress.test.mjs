@@ -323,6 +323,25 @@ test('refreshing a synced device transfers no save, and edits made since are sti
   assert.ok(first.local.state.courses['uz>en'].best[units[2].id] > 0);
 });
 
+test('a device whose local save was lost restores the cloud copy instead of overwriting it', async () => {
+  const actor = browser();
+  const storage = memoryStorage();
+  const first = client(actor, save(), { storage });
+  await first.sync.connect(); await first.sync.flush();
+  first.sync.stop();
+  const cloud = await actor.get();
+  // The progress entry is gone or damaged (so the app starts empty, hasLocal false), but the sync
+  // metadata with its snapshot survived in the same browser.
+  const requests = [];
+  const fetcher = async (path, options) => { requests.push(`${options?.method ?? 'GET'} ${path}`); return actor.fetch(path, options); };
+  const second = client(actor, { base: 'uz', target: 'en', transliterate: true, courses: {} }, { storage, hasLocal: false, fetcher });
+  await second.sync.connect(); await second.sync.flush();
+  assert.deepEqual(requests.filter(request => request.startsWith('PUT')), [], 'nothing is written over the cloud copy');
+  assert.ok(!requests[0].includes('sha256='), 'without a local save there is no copy to name');
+  assert.deepEqual(second.local.state, cloud.state);
+  assert.deepEqual((await actor.get()).state, cloud.state);
+});
+
 test('two devices that practice in turn end up with the same progress, without asking', async () => {
   const actor = browser();
   const desktop = client(actor, save(5));

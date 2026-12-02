@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -83,6 +83,50 @@ test('the service worker keeps the shell for offline use and never caches the AP
   assert.match(worker, /else if \(\/\\\.\(svg\|png\|jpg\|woff2\|webmanifest\)\$\/\.test\(url\.pathname\)\) event\.respondWith\(cachedThenRefreshed/);
   assert.doesNotMatch(worker, /\n {2}else event\.respondWith/);
   assert.match(worker, /const version = '[0-9a-f]{12}';/);
+  // The offline page always matches the files stored with it: kept only at install, after its
+  // script and stylesheet, and only if it loads them; navigations never replace it.
+  const install = worker.slice(worker.indexOf("addEventListener('install'"), worker.indexOf("addEventListener('activate'"));
+  assert.match(install, /shell\.slice\(1, 3\)\.every\(file => html\.includes\('"' \+ file \+ '"'\)\)/);
+  assert.ok(install.indexOf('cache.addAll(shell.slice(1))') < install.indexOf("cache.put('./', response)"), 'its files before the page');
+  const page = worker.slice(worker.indexOf('async function page('), worker.indexOf('async function hashed('));
+  assert.doesNotMatch(page, /\.put\(/);
+  assert.match(page, /caches\.open\(pages\)\)\.match\('\.\/', match\)/);
+});
+
+test('the worker\'s version changes with its own code, not only with the page', () => {
+  const script = readFileSync(join(root, 'scripts/build.mjs'), 'utf8');
+  assert.match(script, /createHash\('sha256'\)\.update\(html\)\.update\(shell\.join\(\)\)\.update\(worker\)/);
+  // The code that is hashed is the code that is written.
+  assert.match(script, /writeFileSync\(join\(out, 'sw\.js'\), `[^`]*const version = '\$\{version\}';\\n` \+ worker\);/);
+});
+
+test('the build only clears its own output, never the source or unrelated files', () => {
+  // A copy of the repository layout, so a guard that failed could only delete copies.
+  const sandbox = join(scratch, 'sandbox');
+  mkdirSync(join(sandbox, 'scripts'), { recursive: true });
+  cpSync(join(root, 'scripts/build.mjs'), join(sandbox, 'scripts/build.mjs'));
+  cpSync(dist, join(sandbox, 'dist'), { recursive: true });
+  symlinkSync(join(root, 'node_modules'), join(sandbox, 'node_modules'), 'dir');
+  const source = files(join(sandbox, 'dist')).sort();
+  const attempt = target => {
+    try { execFileSync(process.execPath, [join(sandbox, 'scripts/build.mjs'), target], { stdio: 'pipe' }); return 'built'; }
+    catch (error) { return String(error.stderr); }
+  };
+  for (const target of [join(sandbox, 'dist'), join(sandbox, 'dist/build'), sandbox, scratch]) {
+    assert.match(attempt(target), /overlaps the source/, target);
+  }
+  const notes = join(sandbox, 'notes');
+  mkdirSync(notes);
+  writeFileSync(join(notes, 'keep.txt'), 'mine');
+  assert.match(attempt(notes), /not an earlier build/);
+  assert.equal(readFileSync(join(notes, 'keep.txt'), 'utf8'), 'mine');
+  writeFileSync(join(sandbox, 'a-file'), 'mine');
+  assert.match(attempt(join(sandbox, 'a-file')), /not an earlier build/);
+  assert.deepEqual(files(join(sandbox, 'dist')).sort(), source, 'the source is untouched');
+  // A new or empty directory, and an earlier build, are fine.
+  mkdirSync(join(sandbox, 'empty'));
+  for (const target of [join(sandbox, 'fresh'), join(sandbox, 'empty'), join(sandbox, 'fresh')]) assert.equal(attempt(target), 'built', target);
+  assert.ok(existsSync(join(sandbox, 'fresh/sw.js')));
 });
 
 test('deploys serve the build, and development serves dist as it is', () => {

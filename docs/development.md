@@ -80,8 +80,13 @@ settings) first runs `npm run build`, and Wrangler serves the result, `build/`
   the Latin font and the marks; artwork and the other fonts are kept once used.
   The page itself always comes from the network, so a deploy shows at once; the
   stored copy opens when the network fails or has not answered in 3 seconds.
-  The API is never cached. A new deploy's worker takes over on the next visit
-  and deletes the previous version's files. To retire the worker, deploy an
+  That copy is the worker's own: stored at install, after the script and
+  stylesheet it loads, and only if it loads them (a deploy landing mid-install
+  fails the install, which the browser retries). Pages fetched later are never
+  stored, so the offline copy cannot name files that were not kept. The API is
+  never cached. A new deploy's worker takes over on the next visit and deletes
+  the previous version's files; its version changes with the page, the stored
+  files or its own code. To retire the worker, deploy an
   `sw.js` that calls `self.registration.unregister()`.
 
 The script is about 308 KiB once Cloudflare has compressed it (the 52 separate
@@ -89,6 +94,8 @@ modules were about 405 KiB), and the stylesheet about 18 KiB. Roughly half of
 the script is the catalog, which carries all six languages even though a
 learner reads two; splitting it per language would mean loading languages
 asynchronously wherever the app switches them. `test/build.test.mjs` runs the
-build and checks its output.
+build and checks its output. It builds only into a directory of its own: never
+`dist/`, inside it or around it, and it clears an existing directory only when
+that holds an earlier build (marked by the generated `_headers`).
 
 For deployment, see [Cloudflare deployment](deployment.md). For the appearance implementation, see [interface and appearance](interface.md).

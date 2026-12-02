@@ -142,3 +142,15 @@ test('inside Telegram the SDK starts loading with the page, wherever the app wou
   assert.ok(app.includes(`const telegramSdk = '${src}';`), src);
   assert.match(app, /document\.getElementById\('telegram-web-app'\)/);
 });
+
+test('Telegram\'s colors change wherever the page\'s theme does', () => {
+  const app = read('app.mjs');
+  const applied = [...app.matchAll(/applyTheme\((?:[^()]|\([^()]*\))*\);\n(.*)\n(.*)\n/g)];
+  assert.equal(applied.length, (app.match(/\bapplyTheme\(/g) ?? []).length, 'every call is checked');
+  assert.ok(applied.length >= 2, 'the render and the Appearance setting');
+  for (const [call, next, after] of applied) {
+    assert.ok([next, after].some(line => line.trim() === 'matchTelegramColors();'), call.trim());
+  }
+  // A change of the device's light or dark setting re-checks them as well.
+  assert.match(app, /darkScheme\?\.addEventListener\?\.\('change', matchTelegramColors\)/);
+});
