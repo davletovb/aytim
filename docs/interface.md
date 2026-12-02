@@ -34,6 +34,16 @@ progress store, so after signing in or out it does not resume for someone else.
 It restarts cleanly whenever that lesson's activity sequence changes (for
 example after a release or when its adaptive question changes).
 
+Each screen names itself in the browser tab and history list ("Lug‘at · Aytim"):
+the main screens by their navigation label, lessons, stories and quizzes by
+their heading. A learner who has not practiced in the course yet sees "Start
+learning" on the home page instead of "Continue learning".
+
+The page can be installed as an app (`dist/manifest.webmanifest`, with icons
+and an iOS home-screen icon), and links to it preview with `dist/og-image.jpg`.
+`scripts/render-images.mjs` renders those images from the mark and the journey
+art.
+
 English course text uses American spelling and vocabulary, consistent with the
 `en-US` speech locale.
 

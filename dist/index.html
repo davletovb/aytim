@@ -10,7 +10,17 @@
   <meta property="og:title" content="Aytim">
   <meta property="og:description" content="Six languages with adaptive lessons and real-world practice.">
   <meta property="og:type" content="website">
+  <!-- Link previews (Telegram, social apps) need an absolute image URL: PUBLIC_APP_ORIGIN in wrangler.jsonc.
+       scripts/render-images.mjs renders the image and the icons from the existing artwork. -->
+  <meta property="og:url" content="https://aytim.behruz-davletov.workers.dev/">
+  <meta property="og:image" content="https://aytim.behruz-davletov.workers.dev/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Aytim: Familiar roots. New horizons. Uzbek, English, Russian, Arabic, Turkish and German.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="./mark-bright.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
   <!-- Bright is the default look. A Calm choice (Settings > Appearance) is remembered
        here as well as in the progress save, so it applies before anything is drawn
        (dist/theme.mjs). Bright sets text in Nunito, cut into subsets by script: the
