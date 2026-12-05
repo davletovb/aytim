@@ -3,7 +3,7 @@ import { codes } from '../dist/content.mjs';
 import { chatBase, chatText as t } from './telegram-copy.mjs';
 
 const languageNames = Object.freeze({
-  uz: 'O‘zbekcha', en: 'Inglizcha', ru: 'Ruscha', ar: 'Arabcha', tr: 'Turkcha', de: 'Nemischa'
+  uz: 'Özbekça', en: 'Inglizça', ru: 'Rusça', ar: 'Arabça', tr: 'Turkça', de: 'Nemisça'
 });
 
 export function chatLanguage(code, base = 'uz') {

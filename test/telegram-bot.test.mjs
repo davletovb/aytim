@@ -99,7 +99,7 @@ test('Telegram webhook requires a configured secret and matching header',async()
 test('the default dashboard and continuation expose only vocabulary and the Mini App',()=>{
   const env={PUBLIC_APP_ORIGIN:'https://aytim.example'};
   const buttons=dashboardKeyboard(env).inline_keyboard.flat();
-  assert.deepEqual(buttons.map(item=>item.text),['📖 Aytim ilovasini ochish','🎯 Tezkor mashqlar']);
+  assert.deepEqual(buttons.map(item=>item.text),['📖 Aytim ilovasini oçiş','🎯 Tezkor maşqlar']);
   assert.equal(buttons[0].web_app.url,'https://aytim.example/');
   assert.equal(buttons[1].callback_data,navigationActions.practice);
   assert.deepEqual(dashboardKeyboard(env,false).inline_keyboard.flat(),[buttons[0]]);
@@ -124,10 +124,10 @@ test('the full dashboard can still offer every action without a typed command',(
   assert.equal(app[0].web_app.url,'https://aytim.example/?open=lesson');
   assert.equal(markup.inline_keyboard[0][0],app[0]);
   assert.equal(app[0].style,'primary');
-  assert.equal(app[0].text,'📖 Darsni davom ettirish');
+  assert.equal(app[0].text,'📖 Darsni davom ettiriş');
   assert.deepEqual(markup.inline_keyboard.slice(1).map(row=>row.map(button=>button.text)),[
-    ['🧠 Lug‘at takrorlash'],['🎯 Tezkor mashqlar'],['🎧 Tinglash','🎙 Gapirish'],
-    ['🧩 Til mashqlari'],['📖 Qisqa hikoyalar'],['📊 Natijalar','🔔 Eslatmalar']
+    ['🧠 Luğat takrorlaş'],['🎯 Tezkor maşqlar'],['🎧 Tinglaş','🎙 Gapiriş'],
+    ['🧩 Til maşqlari'],['📖 Qisqa hikoyalar'],['📊 Natijalar','🔔 Eslatmalar']
   ]);
   assert.equal(progressKeyboard(env).inline_keyboard[0][0].web_app.url,'https://aytim.example/?open=progress');
   assert.equal(progressKeyboard(env).inline_keyboard[1][0].web_app.url,'https://aytim.example/?open=review');
@@ -173,7 +173,7 @@ test('hidden exercise commands and buttons return to the companion menu, with vo
     assert.equal(start.status,200);
     assert.equal(seen.at(-1).method,'sendMessage');
     assert.equal(seen.at(-1).payload.reply_markup.inline_keyboard[0][0].web_app.url,'https://aytim.example/');
-    assert.match(seen.at(-1).payload.text,/Ilovada o‘rgangan so‘zlaringizni/);
+    assert.match(seen.at(-1).payload.text,/Ilovada örgangan sözlaringizni/);
     assert.deepEqual(seen.at(-1).payload.entities,[{type:'bold',offset:0,length:5}]);
     for(const text of ['/listen','/speak','/stories','/skills','/dialogue','/recap','/progress','/lesson']){
       seen.length=0;
@@ -192,6 +192,43 @@ test('hidden exercise commands and buttons return to the companion menu, with vo
     seen.length=0;
     assert.equal((await post({message:{from:{id},chat:{id,type:'private'},voice:{file_id:'old'}}})).status,200);
     assert.deepEqual(seen,[]);
+  } finally {globalThis.fetch=originalFetch;}
+});
+
+test('typed Uzbek menu words work in the 2026 alphabet and the earlier spelling',async()=>{
+  const id=42;
+  // No words yet, so practice answers with one fixed message rather than a stored round.
+  const account={id:'test-learner',state_json:JSON.stringify({base:'uz',target:'tr',courses:{}})};
+  const seen=[];
+  const originalFetch=globalThis.fetch;
+  const env={
+    TELEGRAM_BOT_TOKEN:'123:fake',TELEGRAM_WEBHOOK_SECRET:'secret',PUBLIC_APP_ORIGIN:'https://aytim.example',
+    DB:mockDatabase(sql=>({bind:()=>({
+      first:async()=>sql.includes('telegram_accounts')?account:null,
+      run:async()=>({success:true}),all:async()=>({results:[]})
+    })}))
+  };
+  globalThis.fetch=async (url,options)=>{
+    seen.push({method:new URL(url).pathname.split('/').pop(),payload:JSON.parse(options.body)});
+    return Response.json({ok:true,result:{message_id:51}});
+  };
+  let nextUpdate=1;
+  // What the bot does with a message: the methods it calls and the heading it sends.
+  const reply=async text=>{
+    seen.length=0;
+    const response=await botWebhook(new Request('https://aytim.example/api/telegram/webhook',{
+      method:'POST',headers:{'X-Telegram-Bot-Api-Secret-Token':'secret'},
+      body:JSON.stringify({update_id:nextUpdate++,message:{from:{id},chat:{id,type:'private'},text}})
+    }),env);
+    assert.equal(response.status,200);
+    return JSON.stringify(seen.map(({method,payload})=>[method,String(payload.text??payload.caption??'').split('\n')[0]]));
+  };
+  try {
+    const review=await reply('/review'),menu=await reply('/start');
+    assert.notEqual(review,menu);
+    for(const text of ['luğat','Lug‘at','lugʻat',"lug'at",'takrorlaş','takrorlash','maşq','mashq','Tezkor maşqlar','tezkor mashqlar'])
+      assert.equal(await reply(text),review,text);
+    for(const text of ['boş menyu','Bosh menyu'])assert.equal(await reply(text),menu,text);
   } finally {globalThis.fetch=originalFetch;}
 });
 
@@ -377,7 +414,7 @@ test('Telegram server-side widget rejection falls back and retries only after co
     assert.equal(calls.filter(x=>x.method==='sendWidget').length,1,
       'blocked widgets are retried after a cooldown, not for every practice question');
     const widget=calls.find(x=>x.method==='sendWidget').payload;
-    assert.match(widget.caption,/Tezkor mashq/);
+    assert.match(widget.caption,/Tezkor maşq/);
     assert.equal(widget.reply_markup.inline_keyboard.length,4);
     assert.match(widget.reply_markup.inline_keyboard[0][0].callback_data,/^a:[a-f0-9]{20}:0$/);
     const native=calls.filter(x=>x.method==='sendMessage');
@@ -390,7 +427,7 @@ test('Telegram server-side widget rejection falls back and retries only after co
 });
 
 test('rich cards preserve literal bilingual text and use ordinary buttons on API rejection',async()=>{
-  const card=learningCard('Lug‘at', ['UZ → AR',{text:'<b>سلام & do‘st</b>',bold:true}], {
+  const card=learningCard('Luğat', ['UZ → AR',{text:'<b>سلام & döst</b>',bold:true}], {
     inline_keyboard:[[{text:'سلام',callback_data:'a:1',style:'primary'}]]
   });
   const richMode={TELEGRAM_RICH_MESSAGES:'1'};
@@ -413,9 +450,9 @@ test('rich cards preserve literal bilingual text and use ordinary buttons on API
   assert.deepEqual(calls[1],{method:'sendRichMessage',payload:{
     chat_id:42,
     rich_message:{skip_entity_detection:true,blocks:[
-      {type:'heading',size:4,text:'Lug‘at'},
+      {type:'heading',size:4,text:'Luğat'},
       {type:'paragraph',text:'UZ → AR'},
-      {type:'paragraph',text:{type:'bold',text:'<b>سلام & do‘st</b>'}},
+      {type:'paragraph',text:{type:'bold',text:'<b>سلام & döst</b>'}},
       {type:'buttons',buttons:card.reply_markup.inline_keyboard[0]}
     ]}
   }});
@@ -423,8 +460,8 @@ test('rich cards preserve literal bilingual text and use ordinary buttons on API
     chat_id:42,text:card.text,entities:card.entities,reply_markup:card.reply_markup
   }});
   assert.deepEqual(calls[2],calls[0]);
-  assert.equal(card.text.slice(card.entities[1].offset,card.entities[1].offset+card.entities[1].length),'<b>سلام & do‘st</b>');
-  assert.doesNotMatch(JSON.stringify(warnings),/private answer|سلام|do‘st/);
+  assert.equal(card.text.slice(card.entities[1].offset,card.entities[1].offset+card.entities[1].length),'<b>سلام & döst</b>');
+  assert.doesNotMatch(JSON.stringify(warnings),/private answer|سلام|döst/);
 
   const methods=[];
   await assert.rejects(deliverLearningCard(richMode,async(env,method)=>{

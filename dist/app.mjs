@@ -390,8 +390,8 @@ function levelBadge() {
   </details>`;
 }
 
-const uzWeekdays = ['yakshanba', 'dushanba', 'seshanba', 'chorshanba', 'payshanba', 'juma', 'shanba'];
-const uzWeekdayMarks = ['Y', 'D', 'S', 'Ch', 'P', 'J', 'Sh'];
+const uzWeekdays = ['yakşanba', 'duşanba', 'seşanba', 'çorşanba', 'payşanba', 'juma', 'şanba'];
+const uzWeekdayMarks = ['Y', 'D', 'S', 'Ç', 'P', 'J', 'Ş'];
 const uzMonths = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
 
 function measure(value, unit) {
@@ -2209,7 +2209,7 @@ function chooseMatch(control) {
   }
 }
 
-// What Lug‘at lists: unlocked levels, revealed lesson by lesson (entryRevealed).
+// What Luğat lists: unlocked levels, revealed lesson by lesson (entryRevealed).
 function lexiconGroups(current = course()) {
   const level = accessibleLevel(current);
   const groups = vocabTab === 'words' ? wordGroups.map(group => ({ ...group, entries: group.words }))

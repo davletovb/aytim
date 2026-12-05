@@ -21,9 +21,10 @@ export const markFiles = { calm: './mark.svg', bright: './mark-bright.svg' };
 // Bright sets its text in Nunito, cut into subsets by script (bright.css), so a page
 // downloads only what it shows. index.html preloads the subsets this device's learner
 // needs, read from this hint, instead of finding them once their text is laid out,
-// which first shows it in a fallback font and then reflows it. Every page shows Latin.
+// which first shows it in a fallback font and then reflows it. Every page shows Latin;
+// Uzbek's ğ and ş, like Turkish, are in the extended Latin subset.
 export const fontHintKey = 'aytim.fonts';
-const scriptFonts = { ru: 'cyrillic', tr: 'latin-ext' };
+const scriptFonts = { uz: 'latin-ext', ru: 'cyrillic', tr: 'latin-ext' };
 
 export function fontSubsets(languages) {
   return ['latin', 'latin-ext', 'cyrillic'].filter(font =>

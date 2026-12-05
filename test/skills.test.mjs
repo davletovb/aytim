@@ -87,19 +87,28 @@ test('reference comparison ignores punctuation but does not silently reject Turk
   assert.equal(matchesReference(' ', 'Hello', 'en'), false);
 });
 
-test('reference comparison normalizes Russian yo/ye, Arabic orthography and digits, Uzbek apostrophes, and numerals', () => {
+test('reference comparison normalizes Russian yo/ye, Arabic orthography and digits, both Uzbek spellings, and numerals', () => {
   assert.equal(matchesReference('Все хорошо', 'Всё хорошо.', 'ru'), true);
   assert.equal(matchesReference('إلى مدرسة ٣', 'الى مدرسه 3', 'ar'), true);
   assert.equal(matchesReference('مـرحـبـاً', 'مرحبا', 'ar'), true);
-  assert.equal(matchesReference("O'zbekiston san'ati", 'O‘zbekiston san’ati', 'uz'), true);
-  assert.equal(matchesReference('Oʻzbekiston sanʼati', 'O‘zbekiston san’ati', 'uz'), true);
-  assert.equal(matchesReference("Yo'lak daraxtlar orasidan o'tadi.", 'Yo‘lak daraxtlar orasidan o‘tadi.', 'uz'), true);
-  assert.equal(matchesReference('Yoʻlak daraxtlar orasidan oʻtadi.', 'Yo‘lak daraxtlar orasidan o‘tadi.', 'uz'), true);
-  assert.equal(matchesReference('Yo‘lak daraxtlar orasidan otadi.', 'Yo‘lak daraxtlar orasidan o‘tadi.', 'uz'), false);
-  assert.equal(matchesReference("To'g'riga yuring.", 'To‘g‘riga yuring.', 'uz'), true);
-  assert.equal(matchesReference('To‘griga yuring.', 'To‘g‘riga yuring.', 'uz'), false);
+  // Aytim's Uzbek is in the 2026 alphabet; learners and recognizers may still use the
+  // earlier spelling, with any apostrophe glyph.
+  assert.equal(matchesReference("O'zbekiston san'ati", 'Özbekiston san’ati', 'uz'), true);
+  assert.equal(matchesReference('Oʻzbekiston sanʼati', 'Özbekiston san’ati', 'uz'), true);
+  assert.equal(matchesReference('özbekiston san’ati', 'Özbekiston san’ati', 'uz'), true);
+  assert.equal(matchesReference("Yo'lak daraxtlar orasidan o'tadi.", 'Yölak daraxtlar orasidan ötadi.', 'uz'), true);
+  assert.equal(matchesReference('Yoʻlak daraxtlar orasidan oʻtadi.', 'Yölak daraxtlar orasidan ötadi.', 'uz'), true);
+  assert.equal(matchesReference('Yölak daraxtlar orasidan otadi.', 'Yölak daraxtlar orasidan ötadi.', 'uz'), false);
+  assert.equal(matchesReference("To'g'riga yuring.", 'Töğriga yuring.', 'uz'), true);
+  assert.equal(matchesReference('To‘griga yuring.', 'Töğriga yuring.', 'uz'), false);
+  assert.equal(matchesReference('Men shu yerda yashayman', 'Men şu yerda yaşayman.', 'uz'), true);
+  assert.equal(matchesReference('CHIROQNI OʻCHIRING', 'Çiroqni öçiring.', 'uz'), true);
+  assert.equal(matchesReference('Men su yerda yasayman', 'Men şu yerda yaşayman.', 'uz'), false);
+  assert.equal(matchesReference('Isʼhoq keldi', 'Is’hoq keldi.', 'uz'), true);
   assert.equal(matchesReference('sanat', 'san’at', 'uz'), false);
-  assert.equal(matchesReference('4 ta olma', 'to‘rt ta olma', 'uz'), true);
+  assert.equal(matchesReference('4 ta olma', 'tört ta olma', 'uz'), true);
+  assert.equal(matchesReference("to'rt ta olma", 'tört ta olma', 'uz'), true);
+  assert.equal(matchesReference('besh', '5', 'uz'), true);
   assert.equal(matchesReference('4', 'tort', 'uz'), false);
   assert.equal(matchesReference('3 apples', 'three apples', 'en'), true);
   assert.equal(matchesReference('в 2 часа', 'в два часа', 'ru'), true);

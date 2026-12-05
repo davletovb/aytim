@@ -43,7 +43,7 @@ and following the theme. The tab bar and the pinned question footer keep clear
 of the home indicator, using the inset Telegram reports
 (`--tg-safe-area-inset-bottom`) as well as the browser's.
 
-Each screen names itself in the browser tab and history list ("Lug‘at · Aytim"):
+Each screen names itself in the browser tab and history list ("Luğat · Aytim"):
 the main screens by their navigation label, lessons, stories and quizzes by
 their heading. A learner who has not practiced in the course yet sees "Start
 learning" on the home page instead of "Continue learning".
@@ -95,11 +95,12 @@ copy is written the first time the app applies Calm on a device.
 
 Every rule in `dist/bright.css` is scoped to `[data-theme="bright"]`, so Calm is
 untouched. Nunito is self-hosted under the SIL Open Font License
-(`dist/fonts/OFL.txt`): a browser downloads a subset (20–39 KB each, for Latin
-and Cyrillic) only while Bright is on and the page uses it, and Arabic keeps the
-system font. `index.html` preloads the subsets the learner's two languages need,
+(`dist/fonts/OFL.txt`): a browser downloads a subset (20–39 KB each, for Latin,
+extended Latin and Cyrillic) only while Bright is on and the page uses it, and
+Arabic keeps the system font. Uzbek's ğ and ş, like Turkish letters, are in the
+extended Latin subset. `index.html` preloads the subsets the learner's two languages need,
 from a hint the app keeps under `aytim.fonts` (a first visit goes by the
-language the app opens in: Telegram's inside a Mini App, otherwise the
+pair the app opens with, from the language Telegram reports inside a Mini App, otherwise the
 browser's), so their text does not first appear in a fallback font and then
 reflow; any other subset still loads once text in it appears. Primary
 buttons carry dark green labels on the bright green (6.6:1), and icons on a

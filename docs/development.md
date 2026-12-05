@@ -36,6 +36,7 @@ Open <http://localhost:8080>. This static-only mode keeps local progress and JSO
 - `dist/content.mjs`, `dist/words.mjs`, `dist/stories.mjs`: learning content.
 - `dist/word-orders.mjs`: other natural word orders accepted in word-bank answers.
 - `dist/speaker-forms.mjs`: feminine speaker forms of Russian, Arabic and German lesson phrases.
+- `dist/uzbek-spelling.mjs`: the 2026 Uzbek alphabet, and reading the earlier spelling learners and speech services still use.
 - `dist/engine.mjs`, `dist/journey.mjs`, `dist/practice.mjs`, `dist/skill-lab.mjs`, `dist/lesson-flow.mjs`, `dist/word-bank.mjs`, `dist/home-progress.mjs`: learning and progress logic.
 - `dist/*copy.mjs`: interface translations.
 - `dist/styles.css`, `dist/home.css`, and SVG assets: presentation (the unified question card is in `styles.css`).

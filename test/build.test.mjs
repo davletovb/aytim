@@ -51,7 +51,7 @@ test('a file is named by its content, wherever the build runs', () => {
 
 test('the bundle keeps text as written and everything else is copied', () => {
   const code = read(script);
-  for (const word of ['Русский', 'العربية', 'O‘zbekcha', 'Türkçe']) assert.ok(code.includes(word), word);
+  for (const word of ['Русский', 'العربية', 'Özbekça', 'Türkçe']) assert.ok(code.includes(word), word);
   assert.doesNotMatch(code, /\\u04[0-9a-f]{2}/i, 'Cyrillic is not escaped');
   const bundled = new Set(['index.html', '_headers']);
   for (const name of files(dist).filter(name => !/\.(mjs|css)$/.test(name) && !bundled.has(name))) {

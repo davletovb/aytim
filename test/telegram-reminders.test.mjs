@@ -81,17 +81,17 @@ test('the companion schedules opted-in reviews and recaps and keeps their contro
         .bind(String(id), 'learner-' + id, 'Learner', now, now).run();
     }
     assert.equal((await command(42, '/reminders')).status, 200);
-    assert.match(outgoing.at(-1).payload.text, /Lug‘at: Yopiq\nHaftalik hisobot: Yopiq/);
+    assert.match(outgoing.at(-1).payload.text, /Luğat: Yopiq\nHaftalik hisobot: Yopiq/);
     assert.equal((await callback(42, 'rem:daily')).status, 200);
     assert.equal(await settings('42'), null);
     assert.match(outgoing.at(-1).payload.text, /Vaqt mintaqangizni tanlang/);
-    const tashkent = outgoing.at(-1).payload.reply_markup.inline_keyboard.flat().find(item => item.text === 'Toshkent');
+    const tashkent = outgoing.at(-1).payload.reply_markup.inline_keyboard.flat().find(item => item.text === 'Toşkent');
     assert.equal(tashkent.callback_data, 'rem:zone:0:daily');
     assert.equal((await callback(42, tashkent.callback_data)).status, 200);
     assert.equal((await settings('42')).frequency, 'daily');
     assert.equal((await settings('42')).time_zone, 'Asia/Tashkent');
-    assert.match(outgoing.at(-1).payload.text, /Lug‘at: Ochiq \(har kuni\)/);
-    assert.match(outgoing.at(-1).payload.text, /Keyingi lug‘at tekshiruvi: .*19:00/);
+    assert.match(outgoing.at(-1).payload.text, /Luğat: Oçiq \(har kuni\)/);
+    assert.match(outgoing.at(-1).payload.text, /Keyingi luğat tekşiruvi: .*19:00/);
     await callback(42, 'rem:hour:20');
     let row = await settings('42');
     assert.equal(row.frequency, 'daily');
@@ -102,7 +102,7 @@ test('the companion schedules opted-in reviews and recaps and keeps their contro
     assert.equal((await command(43, '/remindzone Europe/Berlin weekly')).status, 200);
     assert.equal((await settings('43')).frequency, 'weekly');
     assert.equal((await settings('43')).time_zone, 'Europe/Berlin');
-    assert.match(outgoing.at(-1).payload.text, /Lug‘at: Ochiq \(har dushanba\)/);
+    assert.match(outgoing.at(-1).payload.text, /Luğat: Oçiq \(har duşanba\)/);
     await scheduleNow('42');
     await scheduleNow('43');
     outgoing.length = 0;
@@ -121,7 +121,7 @@ test('the companion schedules opted-in reviews and recaps and keeps their contro
     assert.equal((await callback(44, 'rem:zone:3:recapon')).status, 200);
     assert.equal((await settings('44')).frequency, null);
     assert.equal((await settings('44')).recap_enabled, 1);
-    assert.match(outgoing.at(-1).payload.text, /Haftalik hisobot: Ochiq \(har dushanba\)/);
+    assert.match(outgoing.at(-1).payload.text, /Haftalik hisobot: Oçiq \(har duşanba\)/);
     assert.match(outgoing.at(-1).payload.text, /Keyingi hisobot: .*19:00/);
     await callback(44, 'rem:zone:3');
     assert.equal((await settings('44')).recap_enabled, 1, 'existing timezone buttons still work');
@@ -143,7 +143,7 @@ test('the companion schedules opted-in reviews and recaps and keeps their contro
     await Promise.all([runCron(), runCron()]);
     assert.equal(outgoing.length, 1, 'one message covers the weekly recap and due review');
     assert.match(outgoing[0].payload.text, /2026-11-09 – 2026-11-15/);
-    assert.match(outgoing[0].payload.text, /Telegram til mashqlari: 1/);
+    assert.match(outgoing[0].payload.text, /Telegram til maşqlari: 1/);
     assert.equal(outgoing[0].payload.reply_markup.inline_keyboard[0][0].callback_data, 'nav:practice');
     assert.equal(outgoing[0].payload.reply_markup.inline_keyboard[1][0].web_app.url,
       'https://aytim.test/?open=progress');

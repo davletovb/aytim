@@ -10,6 +10,7 @@ import { TelegramApiError, deliverLearningCard, learningCard, messageText } from
 import { receiveTelegramUpdate } from './telegram-receipts.mjs';
 import { curriculumAudio, resolveAudio } from './speech.mjs';
 import { checkSpeaking, startSpeaking } from './telegram-speaking.mjs';
+import { uzbekSpelling } from '../dist/uzbek-spelling.mjs';
 import { startStory, storyCallback } from './telegram-stories.mjs';
 import { reminderSettings, reminderCallback, setReminderZone, runReviewReminders, showWeeklyRecap } from './telegram-reminders.mjs';
 import { privatePracticeCallback, privatePracticeMenu, startPrivatePractice } from './telegram-private-practice.mjs';
@@ -479,11 +480,13 @@ async function processUpdate(env,ctx,update) {
   const base=chatBase(state?.base,m.from.language_code);
   const rawText=m.text.trim().toLowerCase();
   const command=rawText.split(/\s+/)[0].split('@')[0];
+  // Uzbek words typed in either the 2026 alphabet or the earlier spelling.
+  const said=uzbekSpelling(rawText),saidWord=uzbekSpelling(command);
   if(!learner || ['/start','/help','/menu'].includes(command) ||
-      ['menu','bosh menyu','asosiy menyu'].includes(rawText)){
+      ['menu','boş menyu','asosiy menyu'].includes(said)){
     await dashboard(env,id,learner,undefined,base);return new Response('OK');
   }
-  if(command==='/reminders'||rawText==='eslatmalar'){
+  if(command==='/reminders'||said==='eslatmalar'){
     await reminderSettings(env,telegram,id,undefined,base);
     return new Response('OK');
   }
@@ -491,8 +494,8 @@ async function processUpdate(env,ctx,update) {
     await setReminderZone(env,telegram,id,m.text.trim().split(/\s+/).slice(1,3).join(' ').toLowerCase(),base);
     return new Response('OK');
   }
-  const quickPractice=['/practice','mashq','mashqlar'].includes(command)||['tezkor mashq','tezkor mashqlar'].includes(rawText);
-  const review=['/review','lug‘at','lugʻat',"lug'at",'takrorlash'].includes(command);
+  const quickPractice=command==='/practice'||['maşq','maşqlar'].includes(saidWord)||['tezkor maşq','tezkor maşqlar'].includes(said);
+  const review=command==='/review'||['luğat','takrorlaş'].includes(saidWord);
   if(vocabularyCompanion(env)){
     if(quickPractice||review)await startVocabularyPractice(env,id,learner,undefined,base);
     else await dashboard(env,id,learner,undefined,base);
@@ -500,23 +503,23 @@ async function processUpdate(env,ctx,update) {
   }
   if(quickPractice)
     await begin(env,id,learner,undefined,{base});
-  else if(command==='/listen'||rawText==='tinglash')
+  else if(command==='/listen'||said==='tinglaş')
     await begin(env,id,learner,undefined,{listening:true,ctx,base});
-  else if(command==='/speak'||rawText==='gapirish')
+  else if(command==='/speak'||said==='gapiriş')
     await startSpeaking(env,telegram,id,learner,state,base);
-  else if(command==='/stories'||rawText==='qisqa hikoyalar')
+  else if(command==='/stories'||said==='qisqa hikoyalar')
     await startStory(env,telegram,id,learner,state,base);
-  else if(command==='/skills'||rawText==='til mashqlari')
+  else if(command==='/skills'||said==='til maşqlari')
     await privatePracticeMenu(env,telegram,id,undefined,base);
-  else if(command==='/dialogue'||rawText==='suhbat')
+  else if(command==='/dialogue'||said==='suhbat')
     await startPrivatePractice(env,telegram,id,learner,state,'dialogue');
-  else if(command==='/recap'||rawText==='haftalik hisobot')
+  else if(command==='/recap'||said==='haftalik hisobot')
     await showWeeklyRecap(env,telegram,id,learner,state,undefined,base);
   else if(review)
     await fullReview(env,id,learner,base);
-  else if(command==='/progress'||['natijalar','rivojlanish'].includes(rawText))
+  else if(command==='/progress'||['natijalar','rivojlaniş'].includes(said))
     await progressView(env,id,learner,undefined,base);
-  else if(command==='/lesson'||rawText==='darslar')
+  else if(command==='/lesson'||said==='darslar')
     await send(env,id,messageText(t(base,'lessons')),appKeyboard(env,'lesson',base,'📖 ' + chatLabel('lesson',base)));
   else await dashboard(env,id,learner,undefined,base);
   return new Response('OK');

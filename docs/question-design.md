@@ -19,7 +19,7 @@ The helpers live in `dist/app.mjs` (`questionHeader`, `questionInstruction`,
 2. **Instruction** — one sentence at 18 px / 650. Never inside a colored box,
    never a large heading. It is the focus target after each question.
 3. **Prompt panel** — the green panel holding what is being asked about. Top
-   row: language label (12 px caps) and, when there is audio, the **Tinglash**
+   row: language label (12 px caps) and, when there is audio, the **Tinglaş**
    pill. Prompt text is 26 px / 650 (21 px when longer than ~60 characters,
    22 / 19 px on phones). An optional support line (15 px, muted) holds the
    translation hint, gap meaning, revealed transcript or story text.
@@ -28,8 +28,8 @@ The helpers live in `dist/app.mjs` (`questionHeader`, `questionInstruction`,
    control, or reveal box. All answer text is 17 px / 600 and every target is at
    least 44–52 px tall.
 5. **Footer** — a divider, then one secondary text action on the start side
-   before answering (Tozalash, "Tinglay olmayapsizmi?", "Iborani ko‘rish",
-   "Hikoyani qayta o‘qish", "Namunaviy javobni ko‘rish"), replaced by the feedback
+   before answering (Tozalaş, "Tinglay olmayapsizmi?", "Iborani köriş",
+   "Hikoyani qayta öqiş", "Namunaviy javobni köriş"), replaced by the feedback
    after answering; the primary button on the end side. On phones the button is
    full width under the secondary action.
 
@@ -49,11 +49,11 @@ The only other sizes are the 14 px listen pill and the 12 px reading aid.
 
 | Chip | Question types | Answer area |
 | --- | --- | --- |
-| O‘qish (Reading) | Meaning choice, reverse translation, final challenge, gap fill, story question, conversation reply | Choice list |
-| Tinglash (Listening) | Listen and choose, dictation | Choice list, word bank |
-| Yozish (Writing) | Build the sentence | Word bank |
-| Gapirish (Speaking) | Repeat the phrase, open response | Speaking control |
-| Lug‘at (Vocabulary) | Word meaning, matching, review card | Choice list, match board, reveal box |
+| Öqiş (Reading) | Meaning choice, reverse translation, final challenge, gap fill, story question, conversation reply | Choice list |
+| Tinglaş (Listening) | Listen and choose, dictation | Choice list, word bank |
+| Yoziş (Writing) | Build the sentence | Word bank |
+| Gapiriş (Speaking) | Repeat the phrase, open response | Speaking control |
+| Luğat (Vocabulary) | Word meaning, matching, review card | Choice list, match board, reveal box |
 | Yangi iboralar / Qayta eslang | Lesson intro and mistake recovery (not questions) | Phrase rows in the prompt panel |
 
 ## Rules
@@ -62,12 +62,12 @@ The only other sizes are the 14 px listen pill and the 12 px reading aid.
   audio-only prompts use the large play button. No other audio buttons.
 - **Fallbacks are footer actions**, never a second button.
 - **One primary button**, always bottom-end. Choice questions answer on tap;
-  word banks use "Javobni tekshirish"; speaking and info cards use "Davom etish".
+  word banks use "Javobni tekşiriş"; speaking and info cards use "Davom etiş".
   Review cards are the only place with two buttons after the answer is shown.
-- **Feedback in the footer** (✓ To‘g‘ri! / ✗ To‘g‘ri javob: …), with the chosen
+- **Feedback in the footer** (✓ Töğri! / ✗ Töğri javob: …), with the chosen
   option or the answer line turning green or red.
 - **Word banks** everywhere share the dashed answer line, the tray and
-  "Tozalash" (except listening, whose footer action is the transcript reveal).
+  "Tozalaş" (except listening, whose footer action is the transcript reveal).
 - **Speaking** uses one microphone button that starts and stops.
 - **Start-aligned** everywhere, using logical CSS properties so Arabic mirrors.
 - **Mixed directions line up.** In phrase rows and match cards the text fills

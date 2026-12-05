@@ -101,7 +101,7 @@ test('the Worker runtime downloads Telegram voice notes and blocks download redi
     redirect = true;
     assert.equal((await post(2)).status, 200);
     assert.deepEqual(calls.slice(3), calls.slice(0, 3));
-    assert.match(feedback[1], /yuklab bo‘lmadi/);
+    assert.match(feedback[1], /yuklab bölmadi/);
     assert.equal((await db.prepare('SELECT SUM(seconds) AS used FROM speech_budget').first()).used, 1);
   } finally {
     await mf.dispose();
@@ -178,7 +178,7 @@ test('Telegram checks private voice notes against the active phrase without savi
       voice(undefined, { reply_to_message: undefined, external_reply: {} })
     ]) {
       assert.equal((await post(unrelated)).status, 200);
-      assert.match(calls.at(-1).payload.text, /yangi iborani oching/);
+      assert.match(calls.at(-1).payload.text, /yangi iborani oçing/);
     }
     assert.equal(inference.length, 0);
 
@@ -203,12 +203,12 @@ test('Telegram checks private voice notes against the active phrase without savi
     assert.match(calls.at(-1).payload.text, /başka bir cümle/);
     transcript = '';
     await post(answer);
-    assert.match(calls.at(-1).payload.text, /So‘zlar eshitilmadi/);
+    assert.match(calls.at(-1).payload.text, /Sözlar eşitilmadi/);
     assert.equal(inference.length, 3);
 
     bytes = voiceBytes(16);
     await post(answer);
-    assert.match(calls.at(-1).payload.text, /15 soniyagacha/);
+    assert.match(calls.at(-1).payload.text, /15 soniyagaça/);
     assert.equal(inference.length, 3);
     bytes = voiceBytes(1);
     const downloadCount = downloads.length;
@@ -219,13 +219,13 @@ test('Telegram checks private voice notes against the active phrase without savi
       for (const unsafe of ['../../other.oga', 'voice/%2e%2e/other', 'https://example.com/voice.oga']) {
         filePath = unsafe;
         await post(answer);
-        assert.match(calls.at(-1).payload.text, /yuklab bo‘lmadi/);
+        assert.match(calls.at(-1).payload.text, /yuklab bölmadi/);
       }
       assert.equal(downloads.length, downloadCount);
       filePath = 'voice/file_1.oga';
       bytes = new Uint8Array(100);
       await post(answer);
-      assert.match(calls.at(-1).payload.text, /formatini o‘qib bo‘lmadi/);
+      assert.match(calls.at(-1).payload.text, /formatini öqib bölmadi/);
       assert.equal(warnings.length, 4);
       assert.doesNotMatch(JSON.stringify(warnings), /other|example.com|file_1|voice-id/);
     } finally {
@@ -242,7 +242,7 @@ test('Telegram checks private voice notes against the active phrase without savi
 
     await db.prepare('UPDATE bot_speaking_prompts SET expires_at=0 WHERE telegram_id=?').bind('42').run();
     await post(standalone);
-    assert.match(calls.at(-1).payload.text, /yangi iborani oching/);
+    assert.match(calls.at(-1).payload.text, /yangi iborani oçing/);
     await post(speak);
     await db.prepare('UPDATE learners SET state_json=? WHERE id=?')
       .bind(JSON.stringify({ base: 'tr', target: 'uz', courses: {} }), 'learner').run();

@@ -118,13 +118,13 @@ test('Telegram listening shares the web audio cache and records one ungraded ans
     const command = { message: { chat, from, text: '/listen' } };
     assert.equal((await post(command)).status, 200);
     assert.equal(calls.at(-1).method, 'sendMessage');
-    assert.match(calls.at(-1).payload.text, /Audio hozircha mavjud emas/);
+    assert.match(calls.at(-1).payload.text, /Audio hozirça mavjud emas/);
     assert.equal(azureCalls, 1);
     env.SPEECH_LIMITER = undefined;
     rejectAudio = true;
     assert.equal((await post(command)).status, 200);
     assert.deepEqual(calls.slice(-2).map(call => call.method), ['sendAudio', 'sendMessage']);
-    assert.match(calls.at(-1).payload.text, /Tezkor mashq/);
+    assert.match(calls.at(-1).payload.text, /Tezkor maşq/);
   } finally {
     globalThis.fetch = originalFetch;
     console.warn = originalWarn;

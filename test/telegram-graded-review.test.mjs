@@ -84,7 +84,7 @@ test('complete bidirectional bot review uses the shared engine for all 30 pairs'
     assert.equal(validateState(initial).courses[base+'>'+target].reviewAssessmentVersion,2);
     for(const id of round.entries)assert.equal(current.cards[id].step,0);
     const first=renderChatReview({...row,cursor:0,matches_json:'[]',selected_source:null,pending_feedback_json:null});
-    assert.match(first.text,/To‘g‘ri tarjimani tanlang/);
+    assert.match(first.text,/Töğri tarjimani tanlang/);
     assert.ok(first.reply_markup.inline_keyboard.length>1);
   }
 });
@@ -126,7 +126,7 @@ test('matching source selection can be changed without creating a scored answer'
   assert.equal(next.selected_source,null);
   assert.equal(JSON.parse(next.evaluations_json).length,0);
   const view=renderChatReview(row);
-  assert.match(view.text,/Juftlash/);
+  assert.match(view.text,/Juftlaş/);
   assert.ok(view.reply_markup.inline_keyboard.some(row=>row[0].callback_data.endsWith(':s:0')));
 });
 

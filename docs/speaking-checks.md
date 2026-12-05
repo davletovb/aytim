@@ -1,8 +1,8 @@
-# Speaking checks in lessons and Mashqlar
+# Speaking checks in lessons and Maşqlar
 
-Lessons and fixed-phrase speaking exercises in Mashqlar compare what the learner
+Lessons and fixed-phrase speaking exercises in Maşqlar compare what the learner
 says with the displayed phrase. The result provides feedback on that attempt.
-Mashqlar also offers open-ended speaking at higher levels with on-device replay.
+Maşqlar also offers open-ended speaking at higher levels with on-device replay.
 
 ## How it works
 
@@ -18,7 +18,10 @@ Mashqlar also offers open-ended speaking at higher levels with on-device replay.
    | English, Russian, Arabic, Turkish, German | Whisper large-v3 turbo on Cloudflare Workers AI (`@cf/openai/whisper-large-v3-turbo`) | Runs inside Cloudflare through the `AI` binding: no extra vendor or key |
 
 4. `lessonReferenceMatch` compares the text with the phrase and displays a check
-   or cross with the microphone.
+   or cross with the microphone. The comparison ignores case, punctuation and
+   spelling variants: Russian ё/е, Arabic vowel marks and hamza forms, numbers as
+   digits, and Uzbek in the earlier spelling (o‘, g‘, sh, ch, which Azure still
+   returns) as well as the 2026 alphabet.
 
 Because the page records the audio itself, this works wherever it can open the
 microphone: browsers without the Web Speech API, and Telegram's own apps, whose
