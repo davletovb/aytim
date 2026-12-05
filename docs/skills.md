@@ -1,7 +1,7 @@
 # Listening, writing, and speaking — first functional slice
 
 Aytim includes three **level-aware practice activities** inside the same
-**Mashqlar** grid as translation, vocabulary, missing-word selection, listening
+**Maşqlar** grid as translation, vocabulary, missing-word selection, listening
 comprehension, matching and the level test. The keyboard-only spelling test has
 been retired rather than duplicating the missing-word exercise. The general
 12-question **Daraja testi** needs 10/12 (80%, the lesson standard) and presents

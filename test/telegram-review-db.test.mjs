@@ -183,7 +183,7 @@ test('rich and plain Telegram reviews complete against D1 and recover a failed f
         if(action==='c'){
           const output=plain?screen.text:JSON.stringify(screen.rich_message);
           assert.ok(output.includes(stage.prompt));
-          assert.match(output,wrong?/Sizning javobingiz:.*To‘g‘ri javob:/s:/✓ To‘g‘ri —/);
+          assert.match(output,wrong?/Sizning javobingiz:.*Töğri javob:/s:/✓ Töğri —/);
           const graded=row.evaluations_json;
           assert.equal((await tap(data)).status,200);
           assert.equal((await getRow()).evaluations_json,graded);
@@ -192,7 +192,7 @@ test('rich and plain Telegram reviews complete against D1 and recover a failed f
       }
       const expected=plain?'2/4':'4/4';
       const output=plain?screen.text:JSON.stringify(screen.rich_message);
-      assert.match(output,new RegExp('To‘g‘ri: '+expected));
+      assert.match(output,new RegExp('Töğri: '+expected));
       assert.ok(buttons().some(item=>item.callback_data==='nav:practice'));
       assert.ok(buttons().some(item=>item.web_app?.url==='https://aytim.test/'));
       assert.ok(buttons().every(item=>!item.callback_data||item.callback_data==='nav:practice'));

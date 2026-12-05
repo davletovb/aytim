@@ -4,7 +4,7 @@ Russian, Arabic and German lesson phrases that mark the speaker's gender use the
 masculine form by default. **Settings** offers a feminine form instead; the choice
 is saved with progress, and every lesson, practice, word list and audio prompt follows it.
 
-Vocabulary and spaced repetition share the **Vocabulary / Lug‘at** page. Its review
+Vocabulary and spaced repetition share the **Vocabulary / Luğat** page. Its review
 banner includes due words and phrases, with a due count beside Vocabulary in the
 menu. Learners can browse by topic and learning status, filter due or saved cards,
 and return from a review to their previous vocabulary tab and filters. When no cards

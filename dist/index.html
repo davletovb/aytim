@@ -54,7 +54,11 @@
         } catch {}
         const spoken = [].concat(launch || [], navigator.languages || navigator.language || [])
           .map(tag => String(tag).toLowerCase().split(/[-_]/)[0]).find(code => /^(uz|en|ru|ar|tr|de)$/.test(code));
-        const fonts = hint !== null ? hint.split(' ') : ['latin', { ru: 'cyrillic', tr: 'latin-ext' }[spoken]];
+        // With no hint yet: fontSubsets (theme.mjs) for the pair preferredPair (engine.mjs) starts with.
+        const pair = [spoken || 'uz', spoken === 'en' ? 'uz' : 'en'];
+        const scripts = { uz: 'latin-ext', ru: 'cyrillic', tr: 'latin-ext' };
+        const fonts = hint !== null ? hint.split(' ') : ['latin', 'latin-ext', 'cyrillic']
+          .filter(font => font === 'latin' || pair.some(code => scripts[code] === font));
         for (const font of fonts) if (/^(latin|latin-ext|cyrillic)$/.test(font)) {
           const link = document.createElement('link');
           link.rel = 'preload'; link.as = 'font'; link.type = 'font/woff2'; link.crossOrigin = 'anonymous';
@@ -117,6 +121,7 @@
   <link rel="modulepreload" href="./stories.mjs">
   <link rel="modulepreload" href="./swipe-back.mjs">
   <link rel="modulepreload" href="./theme.mjs">
+  <link rel="modulepreload" href="./uzbek-spelling.mjs">
   <link rel="modulepreload" href="./vocabulary-copy.mjs">
   <link rel="modulepreload" href="./vocabulary-progress.mjs">
   <link rel="modulepreload" href="./vocabulary-review.mjs">
@@ -127,7 +132,7 @@
   <script type="module" src="./app.mjs?v=offline-build-1"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Asosiy qismga o‘tish</a>
+  <a class="skip-link" href="#main">Asosiy qismga ötiş</a>
   <aside class="sidebar">
     <a href="./" class="brand" aria-label="Aytim">
       <img src="./mark-bright.svg" alt="" width="41" height="41" data-mark>
@@ -141,7 +146,7 @@
     <main id="main" tabindex="-1">
       <!-- Something to look at while the modules load; the first screen replaces it. -->
       <div class="boot" aria-hidden="true"><span class="boot-mark"></span></div>
-      <noscript>Aytim uchun JavaScript’ni yoqing. Enable JavaScript to use Aytim.</noscript>
+      <noscript>Aytim uçun JavaScript’ni yoqing. Enable JavaScript to use Aytim.</noscript>
     </main>
   </div>
   <dialog id="pair-dialog"></dialog>

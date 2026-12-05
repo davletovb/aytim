@@ -78,7 +78,7 @@ test('Telegram stories enforce level access and explain the first answer in rich
       console.warn = originalWarn;
     }
     assert.equal((await post(response, responseId)).status, 200);
-    assert.match(JSON.stringify(screen.rich_message), /To‘g‘ri javob/);
+    assert.match(JSON.stringify(screen.rich_message), /Töğri javob/);
     const selected = (await session()).selected_index;
     await post(callback(options[correct].callback_data));
     assert.equal((await session()).selected_index, selected);

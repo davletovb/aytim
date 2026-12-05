@@ -249,7 +249,7 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
     'Kimin her görevden sorumlu olduğunu ve görevin ne zamana kadar bitmesi gerektiğini yazın.', 'tr')), false);
   const decisionsUz = makeWordBank(byId.get('decisions-4'), 'uz', () => 0.4);
   assert.equal(wordBankMatches(decisionsUz, idsFor(decisionsUz,
-    'Kim har bir qadam uchun mas’ul ekanini kelishib olsak, taklifni qo‘llab-quvvatlayman.', 'uz')), false);
+    'Kim har bir qadam uçun mas’ul ekanini kelişib olsak, taklifni qöllab-quvvatlayman.', 'uz')), false);
   const decisionsTr = makeWordBank(byId.get('decisions-4'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(decisionsTr, idsFor(decisionsTr,
     'Kimin her adımdan sorumlu olacağı konusunda anlaşırsak bu öneriyi destekleyebilirim.', 'tr')), false);

@@ -113,7 +113,7 @@ const toWoman = text('Ayolga murojaat qilganda', 'When addressing a woman', 'П�
 
 const addressContext = {
   singular: text('bir erkakka', 'speaking to one man', 'обращение к одному мужчине', 'مخاطبة رجل واحد', 'bir erkeğe hitap', 'Anrede eines Mannes'),
-  plural: text('guruh yoki tashkilotga', 'addressing a group or organization', 'обращение к группе или организации',
+  plural: text('guruh yoki taşkilotga', 'addressing a group or organization', 'обращение к группе или организации',
     'مخاطبة مجموعة أو مؤسسة', 'bir gruba veya kuruma hitap', 'Anrede einer Gruppe oder Organisation')
 };
 

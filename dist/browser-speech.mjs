@@ -1,4 +1,5 @@
 import { languages } from './content.mjs';
+import { earlierUzbekSpelling } from './uzbek-spelling.mjs';
 
 // The browser's Web Speech API, the fallback for speaking checks when Aytim's own
 // recognition (speech-capture.mjs) is unavailable. The browser may send audio to its
@@ -131,12 +132,14 @@ export function startSpeechCheck({ Recognition, lang, onUpdate, wait = 4000, tim
 
 // Paired glosses such as "du / Sie" or "он / она" and parenthetical context
 // such as "sie (sie sind)" should pause between parts instead of reading
-// punctuation ("slash", "дробь") aloud.
+// punctuation ("slash", "дробь") aloud. Uzbek voices are read the spelling
+// they were trained on, from before the 2026 alphabet (uzbek-spelling.mjs).
 export function speechText(text, lang) {
   const pause = lang === 'ar' ? '، ' : ', ';
-  return String(text ?? '')
+  const spoken = String(text ?? '')
     .replace(/\s+\/\s+/gu, pause)
     .replace(/\s*\(([^)]+)\)/gu, pause + '$1');
+  return lang === 'uz' ? earlierUzbekSpelling(spoken) : spoken;
 }
 
 // Synchronous content fingerprint so immutable browser audio URLs change whenever

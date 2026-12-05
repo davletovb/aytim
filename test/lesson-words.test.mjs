@@ -38,7 +38,7 @@ test('new topic words are new: no other word has the same text in any language',
   }
 });
 
-test('Lug‘at reveals a level lesson by lesson', async () => {
+test('Luğat reveals a level lesson by lesson', async () => {
   const { entryRevealed } = await import('../dist/journey.mjs');
   const { newCourse } = await import('../dist/engine.mjs');
   const level1 = path[0];

@@ -4,6 +4,17 @@ Aytim has eight numbered learning levels for all 30 directions between Uzbek,
 English, Russian, Modern Standard Arabic, Turkish, and German. These are internal
 learning stages, not CEFR certifications.
 
+Uzbek is written in the revised Latin alphabet of Law O‘RQ-1184 (signed
+21 October 2026, in force from 22 April 2027): **Ö, Ğ, Ş, Ç** replace O‘, G‘, Sh,
+Ch; *ng* is still two letters, and the apostrophe (tutuq belgisi, ’) is unchanged.
+This covers lessons, stories, vocabulary, the interface and the Telegram bot. The
+notes on Uzbek in Luğat introduce the new letters and their earlier spelling.
+Because keyboards, recognizers and older texts still use the earlier spelling,
+everything that compares a learner's Uzbek with Aytim's (typed and spoken answers,
+Luğat search, typed bot words) accepts both, with any apostrophe glyph
+(`dist/uzbek-spelling.mjs`). `test/uzbek-spelling.test.mjs` fails if Uzbek in the
+earlier spelling returns to the catalog or the interface.
+
 The November 2026 expansion adds 16 lessons (96 phrases), 128 vocabulary entries,
 eight stories with 32 comprehension questions, and a repeatable 12-question test
 at every level, followed by 52 foundational Level 1–4 vocabulary entries (pronouns,
@@ -81,7 +92,7 @@ route teaches every word before the level test asks about it. See
 
 Vocabulary (including phrasebook search, filters, and review), stories, and all
 practice generators only access content at or below the learner's unlocked level.
-Lug‘at contains no locked-word previews or future-level word counts. On the
+Luğat contains no locked-word previews or future-level word counts. On the
 learner's current level it shows a lesson's words and phrases once that lesson is
 finished, or once the learner has met them on a word card, in practice or in a
 test (`entryRevealed` in `dist/journey.mjs`); earlier levels show everything. The
@@ -125,7 +136,7 @@ keyboard-based spelling questions have been replaced by selectable answers and w
 
 See [mixed-lesson details](mixed-lessons.md) for scoring and fallbacks.
 
-In **Mashqlar**, listening, writing, speaking, translation, vocabulary, gap
+In **Maşqlar**, listening, writing, speaking, translation, vocabulary, gap
 selection, listening comprehension, matching and the level checkpoint all appear
 in one unified grid. Each skill card offers practice and a diagnostic check,
 without altering checkpoint-based level advancement. The old keyboard-based

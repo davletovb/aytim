@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { uzbekSpelling, earlierUzbekSpelling } from '../dist/uzbek-spelling.mjs';
+import { audioTextVersion, speechText } from '../dist/browser-speech.mjs';
+import * as content from '../dist/content.mjs';
+import { words } from '../dist/words.mjs';
+import { stories } from '../dist/stories.mjs';
+import { dialogueReviewEntries } from '../dist/engine.mjs';
+import { copy } from '../dist/copy.mjs';
+import { path } from '../dist/journey.mjs';
+import { alternativeOrders } from '../dist/word-orders.mjs';
+import { languageNotes } from '../dist/language-notes.mjs';
+import { vocabularyEntries } from '../dist/vocabulary.mjs';
+import { resolveAudio } from '../src/speech.mjs';
+import { chatLanguage } from '../src/telegram-navigation.mjs';
+
+// Every string written in Uzbek: the innermost language key on its path is uz.
+function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
+  if (typeof value === 'string') {
+    if (trail.findLast(part => content.codes.includes(part)) === 'uz') found.push({ path: trail.join('.'), text: value });
+    return found;
+  }
+  if (!value || typeof value !== 'object' || seen.has(value)) return found;
+  seen.add(value);
+  for (const [key, child] of Object.entries(value)) uzbekTexts(child, [...trail, key], found, seen);
+  return found;
+}
+
+test('the earlier Uzbek spelling becomes the 2026 alphabet, whatever apostrophe was typed', () => {
+  for (const typed of ["O'zbekiston", 'Oʻzbekiston', 'O‘zbekiston', 'O’zbekiston', 'O`zbekiston', 'Özbekiston', 'Özbekiston'])
+    assert.equal(uzbekSpelling(typed), 'Özbekiston', typed);
+  assert.equal(uzbekSpelling("o'g'il"), 'öğil');
+  assert.equal(uzbekSpelling('Shahar, shahar, SHAHAR'), 'Şahar, şahar, ŞAHAR');
+  assert.equal(uzbekSpelling('Choy, choy, CHOY'), 'Çoy, çoy, ÇOY');
+  assert.equal(uzbekSpelling('Is’hoq san’at va e’lon haqida gapirdi.'), 'Is’hoq san’at va e’lon haqida gapirdi.', 'the apostrophe stays, and s’h is two sounds');
+  assert.equal(uzbekSpelling('Tong yangi.'), 'Tong yangi.', 'ng is still two letters');
+  assert.equal(uzbekSpelling('Özbekça öçiring'), 'Özbekça öçiring');
+});
+
+test('speech engines get the earlier spelling their Uzbek voices know', () => {
+  assert.equal(earlierUzbekSpelling('Özbekça, ğişt, şahar, ŞAHAR, çoy, Ç'), 'O‘zbekcha, g‘isht, shahar, SHAHAR, choy, Ch');
+  assert.equal(speechText('Men şu yerda yaşayman.', 'uz'), 'Men shu yerda yashayman.');
+  assert.equal(speechText('Şehir çok güzel.', 'tr'), 'Şehir çok güzel.', 'Turkish keeps its letters');
+  // The same words in either alphabet are one recording, so cached audio stays valid.
+  assert.equal(audioTextVersion('Men şu yerda yaşayman.', 'uz'), audioTextVersion('Men shu yerda yashayman.', 'uz'));
+  const greeting = content.phrases.find(entry => entry.text.uz === 'Yaxşiman, rahmat.');
+  assert.ok(greeting);
+  assert.equal(resolveAudio(greeting.id, 'uz', 'f').spoken, 'Yaxshiman, rahmat.');
+});
+
+test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
+  assert.equal(content.languages.uz.name, 'Özbekça');
+  assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
+  assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
+  const texts = uzbekTexts({ content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders });
+  assert.ok(texts.length > 2000, 'the walk reaches the catalog');
+  // Notes quote the language they explain (ich, ash-shams), as their English version does too.
+  const notes = Object.entries(languageNotes).flatMap(([target, list]) => list.map((note, index) => ({ note, path: `notes.${target}.${index}` })));
+  const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
+  assert.ok(alphabetNote?.uz.includes('Ö, ğ, ş va ç'), 'the notes on Uzbek explain the new letters');
+  const earlier = /[OoGg][ʻʼʹ‘’'`]|sh|ch/i;
+  const wording = texts.map(({ path, text }) => ({ path, text: text.replace(/\{[^{}]*\}/g, '') }));
+  const written = [
+    ...wording,
+    ...notes.filter(({ note }) => note !== alphabetNote).map(({ note, path }) => ({
+      path, text: note.uz.split(/\s+/).filter(word => !note.en.includes(word.replace(/[.,:;?!…«»()]/g, ''))).join(' ')
+    }))
+  ];
+  for (const { path, text } of written) assert.doesNotMatch(text, earlier, path);
+  // Nothing is lost when a voice is given the earlier spelling.
+  for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
+});
+
+test('Luğat search finds Uzbek words typed in either spelling', () => {
+  const groups = [{ id: 'city', level: 1, entries: [
+    { id: 'city', text: { uz: 'şahar', tr: 'şehir', en: 'city' } },
+    { id: 'reading', text: { uz: 'öqiş', tr: 'okuma', en: 'reading' } }
+  ] }];
+  const found = (query, base, target) => vocabularyEntries(groups, { cards: {}, journey: {} }, { query, base, target })
+    .map(({ entry }) => entry.id);
+  for (const query of ['shahar', 'şahar', 'SHAHAR']) assert.deepEqual(found(query, 'uz', 'en'), ['city'], query);
+  for (const query of ["o'qish", 'o‘qish', 'öqiş', 'oqish']) assert.deepEqual(found(query, 'en', 'uz'), ['reading'], query);
+  for (const query of ['şehir', 'sehir']) assert.deepEqual(found(query, 'uz', 'tr'), ['city'], query);
+});

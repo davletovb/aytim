@@ -93,9 +93,11 @@ test('the font hint follows the languages on screen and is written only when it 
   let writes = 0;
   const storage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => { writes++; saved.set(key, value); } };
   rememberFonts(['uz', 'en'], storage);
-  assert.equal(saved.get(fontHintKey), 'latin');
+  assert.equal(saved.get(fontHintKey), 'latin latin-ext', 'Uzbek ğ and ş are in the extended Latin subset');
   rememberFonts(['uz', 'en'], storage);
   assert.equal(writes, 1, 'every render checks it, but an unchanged pair is not written again');
+  rememberFonts(['en', 'de'], storage);
+  assert.equal(saved.get(fontHintKey), 'latin');
   rememberFonts(['ru', 'tr'], storage);
   assert.equal(saved.get(fontHintKey), 'latin latin-ext cyrillic');
   rememberFonts(['ar', 'de'], storage);

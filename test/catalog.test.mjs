@@ -196,7 +196,7 @@ test('new test scores and failed questions survive validation and enter spaced r
 });
 
 test('vocabulary is taught no later than the lessons that rely on it, without duplicate answers', () => {
-  // A word that lessons use from Level N must be browsable in Lug‘at by Level N + 2 at the latest.
+  // A word that lessons use from Level N must be browsable in Luğat by Level N + 2 at the latest.
   const tokens = text => new Set([...text.toLowerCase().matchAll(/[a-z’']+/g)].map(match => match[0]));
   for (const word of words) {
     const english = word.text.en.toLowerCase();

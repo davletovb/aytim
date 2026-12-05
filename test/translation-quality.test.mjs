@@ -77,10 +77,10 @@ test('F03 lesson and vocabulary translations preserve high-confidence corrected 
   const word = id => lexicon.get(id)?.text;
   assert.equal(phrase('hotel-3').ar, 'في أيّ ساعة يجب أن أسجّل المغادرة؟');
   assert.equal(phrase('phone-call-2').ar, 'ليست عند مكتبها الآن.');
-  assert.equal(phrase('instructions-3').uz, 'Blankni to‘ldirgach, uni shu manzilga yuboring.');
+  assert.equal(phrase('instructions-3').uz, 'Blankni töldirgaç, uni şu manzilga yuboring.');
   assert.equal(phrase('instructions-3').ru, 'Заполнив бланк, отправьте его по этому адресу.');
-  assert.equal(phrase('airport-help-1').uz, 'Reysimizga qaysi eshikdan chiqamiz?');
-  assert.equal(phrase('airport-help-5').uz, 'Bo‘sh o‘rinlari bor keyingi reys qachon uchadi?');
+  assert.equal(phrase('airport-help-1').uz, 'Reysimizga qaysi eşikdan çiqamiz?');
+  assert.equal(phrase('airport-help-5').uz, 'Böş örinlari bor keyingi reys qaçon uçadi?');
   assert.equal(phrase('formal-requests-5').de, 'Bitte antworten Sie innerhalb von drei Arbeitstagen schriftlich.');
   assert.equal(phrase('apologising-4').ar, 'سأصلح الأمر اليوم.');
   assert.equal(phrase('city-services-2').de, 'Um wie viel Uhr schließen Sie hier?');
@@ -106,7 +106,7 @@ test('F03 curated answers avoid unnecessary speaker gender and misleading semant
   assert.equal(reply('meal').ar, 'أنصح بحساء الخضار.');
   assert.equal(reply('community-garden').ar, 'هذا صحيح. لنتحقّق مجددًا غدًا.');
   assert.equal(reply('memories').ar, 'ما أكثر شيء تغيّر؟');
-  assert.equal(reply('airport-help').uz, 'Bo‘sh o‘rinlari bor keyingi reys ertaga ertalab uchadi.');
+  assert.equal(reply('airport-help').uz, 'Böş örinlari bor keyingi reys ertaga ertalab uçadi.');
   assert.equal(reply('apologising').de, 'Kein Problem, danke, dass Sie mir Bescheid gesagt haben.');
   for (const id of ['travel','problems','post-office','colors','meal','community-garden','memories']) {
     assert.ok(readingAid(replyIndex.get(id), 'ar'), id + ' revised reply reading aid');
@@ -114,15 +114,15 @@ test('F03 curated answers avoid unnecessary speaker gender and misleading semant
 });
 
 test('F03 story titles and descriptions remain consistent with plot and context', () => {
-  assert.equal(storyIndex.get('route-home').title.uz, 'Uyga qaytishning ikki yo‘li');
+  assert.equal(storyIndex.get('route-home').title.uz, 'Uyga qaytişning ikki yöli');
   assert.equal(storyIndex.get('missed-coach').title.uz, 'Keyingi avtobusga ulgurolmaslik');
   assert.equal(storyIndex.get('new-meeting-time').title.de, 'Eine neue Zeit für das Treffen');
   assert.equal(storyIndex.get('baggage-report').description.uz,
-    'Samir aeroportda yetib kelmagan chamadoni haqida xabar beradi.');
+    'Samir aeroportda yetib kelmagan çamadoni haqida xabar beradi.');
   assert.equal(storyIndex.get('missing-delivery').description.uz,
-    'Amina va Kamol birovni ayblashdan oldin dalillarni tekshiradi.');
+    'Amina va Kamol birovni ayblaşdan oldin dalillarni tekşiradi.');
   assert.equal(storyIndex.get('library-hours-pilot').description.uz,
-    'Jamoa qaror qilishdan oldin xarajatlar, qatnashuv va to‘liq bo‘lmagan dalillarni baholaydi.');
+    'Jamoa qaror qilişdan oldin xarajatlar, qatnaşuv va töliq bölmagan dalillarni baholaydi.');
 });
 
 test('parallel content uses the course’s English terminology and German working-day wording', () => {
@@ -175,7 +175,7 @@ test('content audit regressions preserve grammar, en-US wording, addressee notes
   assert.equal(word('word-hobbies-3').en, 'movie');
   assert.equal(word('word-ordering-2').en, 'appetizer');
   assert.equal(word('word-post-words-1').en, 'package');
-  assert.equal(word('word-post-words-1').uz, 'jo‘natma');
+  assert.equal(word('word-post-words-1').uz, 'jönatma');
   assert.equal(word('word-polite-words-3').ar, 'عذرًا');
   assert.equal(word('word-ordering-5').ar, 'نصح');
   assert.equal(word('word-building-words-2').ar, 'ممرّ داخليّ');

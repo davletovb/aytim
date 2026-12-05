@@ -183,11 +183,11 @@ tr:last-child td { border-bottom: 0; }
       <div>
         <p class="lead" style="margin-bottom:10px"><b style="color:var(--ink)">One way to do each thing</b></p>
         <ul class="changes">
-          <li><b>Listen:</b> the outlined “Tinglash” pill at the top of the prompt panel. Audio-only questions use the large play button in the panel. No other audio buttons.</li>
+          <li><b>Listen:</b> the outlined “Tinglaş” pill at the top of the prompt panel. Audio-only questions use the large play button in the panel. No other audio buttons.</li>
           <li><b>Fallbacks</b> (show transcript, can’t listen, sample answer, read story again) are always the footer text action, never a second button.</li>
-          <li><b>Primary button</b> always bottom-end, always one. Choice questions answer on tap; word banks and speaking use “Javobni tekshirish”.</li>
-          <li><b>Feedback</b> always in the footer: ✓ To‘g‘ri! or ✗ To‘g‘ri javob: … at 15 px, plus the choice or line turns green/red.</li>
-          <li><b>Word banks</b> everywhere get the same dashed answer line, the same tray, and “Tozalash” as the footer action (lessons have no Clear today).</li>
+          <li><b>Primary button</b> always bottom-end, always one. Choice questions answer on tap; word banks and speaking use “Javobni tekşiriş”.</li>
+          <li><b>Feedback</b> always in the footer: ✓ Töğri! or ✗ Töğri javob: … at 15 px, plus the choice or line turns green/red.</li>
+          <li><b>Word banks</b> everywhere get the same dashed answer line, the same tray, and “Tozalaş” as the footer action (lessons have no Clear today).</li>
           <li><b>Start-aligned</b> everywhere — no centered cards (review) or start-aligned buttons (speaking) as exceptions.</li>
           <li><b>Logical CSS</b> (inline-start/end), so Arabic mirrors automatically.</li>
         </ul>
@@ -200,7 +200,7 @@ tr:last-child td { border-bottom: 0; }
       <tr><td><span class="chip listening" data-chip="listening"></span></td><td>Listen & choose, dictation</td><td>Choice list, word bank</td><td>Lessons, listening practice, listening skill check</td></tr>
       <tr><td><span class="chip writing" data-chip="writing"></span></td><td>Build the sentence</td><td>Word bank</td><td>Lessons, writing skill check, level test</td></tr>
       <tr><td><span class="chip speaking" data-chip="speaking"></span></td><td>Repeat the phrase, open response</td><td>Speaking control</td><td>Lessons (unscored), speaking skill check</td></tr>
-      <tr><td><span class="chip vocabulary" data-chip="vocabulary"></span></td><td>Word meaning, match pairs, review card</td><td>Choice list, match board, reveal box</td><td>Vocabulary practice, matching, level test, Lug‘at review</td></tr>
+      <tr><td><span class="chip vocabulary" data-chip="vocabulary"></span></td><td>Word meaning, match pairs, review card</td><td>Choice list, match board, reveal box</td><td>Vocabulary practice, matching, level test, Luğat review</td></tr>
       <tr><td><span class="chip info" data-chip="info"></span></td><td>Lesson intro, mistake recovery (not questions)</td><td>— (phrase list in the prompt panel)</td><td>Lessons</td></tr>
     </table>
   </section>
@@ -222,17 +222,17 @@ tr:last-child td { border-bottom: 0; }
 const icons = {"volume":"<path d=\"M4 9h4l5-4v14l-5-4H4V9Zm12 0a4.5 4.5 0 0 1 0 6m2.5-8.5a8 8 0 0 1 0 11\"/>","mic":"<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M5 10.5a7 7 0 0 0 14 0M12 17.5V22m-4 0h8\"/>","pen":"<path d=\"m5 15 10-10a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Zm8-8 3 3\"/>","stories":"<path d=\"M12 6C9.5 4 6.3 4 3 5v14c3.3-1 6.5-1 9 1 2.5-2 5.7-2 9-1V5c-3.3-1-6.5-1-9 1Zm0 0v14\"/><path d=\"M6 9h3m6 0h3\"/>","vocabulary":"<path d=\"m3 17 4-10 4 10m-6.5-3h5m7-2.5h4v5.5h-4a2.75 2.75 0 0 1 0-5.5Z\"/>","check":"<path d=\"m5 12 4 4L19 6\"/>","close":"<path d=\"m6 6 12 12M6 18 18 6\"/>","arrow":"<path d=\"M4 12h15m-6-6 6 6-6 6\"/>","review":"<rect x=\"6\" y=\"6\" width=\"13\" height=\"15\" rx=\"2.5\"/><path d=\"M16 3H6a3 3 0 0 0-3 3v10m7-3h5m-2.5-2.5v5\"/>","spark":"<path d=\"M12 2v20M2 12h20M5 5l14 14M19 5 5 19\"/>","match":"<rect x=\"3\" y=\"5\" width=\"11\" height=\"12\" rx=\"2\"/><path d=\"M10 19h8a2 2 0 0 0 2-2V9m-14 3 2 2 3-4\"/>","gap":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"M7 10h5m-5 4h3m4 0h3\"/>","book":"<path d=\"M4 5a2 2 0 0 1 2-2h13v16H7a3 3 0 0 0-3 2V5Zm0 16h15M8 8h7m-7 4h5\"/>","swap":"<path d=\"M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4\"/>"};
 const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name] ?? ''}</svg>`;
 const skills = {
-  reading: ['O‘qish', 'stories'], listening: ['Tinglash', 'volume'], writing: ['Yozish', 'pen'],
-  speaking: ['Gapirish', 'mic'], vocabulary: ['Lug‘at', 'vocabulary'], info: ['Dars', 'review']
+  reading: ['Öqiş', 'stories'], listening: ['Tinglaş', 'volume'], writing: ['Yoziş', 'pen'],
+  speaking: ['Gapiriş', 'mic'], vocabulary: ['Luğat', 'vocabulary'], info: ['Dars', 'review']
 };
 const chip = (skill, label) => `<span class="chip ${skill}">${icon(skills[skill][1])}${label ?? skills[skill][0]}</span>`;
 document.querySelectorAll('[data-chip]').forEach(el => { el.outerHTML = chip(el.dataset.chip); });
-const listen = (iconOnly = false) => `<button class="listen-pill${iconOnly ? ' icon-only' : ''}">${icon('volume')}${iconOnly ? '' : 'Tinglash'}</button>`;
+const listen = (iconOnly = false) => `<button class="listen-pill${iconOnly ? ' icon-only' : ''}">${icon('volume')}${iconOnly ? '' : 'Tinglaş'}</button>`;
 
 function prompt(p) {
   if (!p) return '';
   if (p.audio) return `<div class="q-prompt"><div class="q-audio"><button class="play-big">${icon('volume')}</button>
-    <div><strong>Tinglash</strong><span class="q-support">${p.audio}</span></div></div></div>`;
+    <div><strong>Tinglaş</strong><span class="q-support">${p.audio}</span></div></div></div>`;
   if (p.rows) return `<div class="q-prompt"><div class="q-prompt-top"><span class="q-lang">${p.lang}</span></div><div class="rows">${p.rows.map(([a, b]) =>
     `<div class="row"><div><div class="q-text is-long">${a}</div><div class="q-support">${b}</div></div>${listen(true)}</div>`).join('')}</div>${p.support ? `<div class="q-support">${p.support}</div>` : ''}</div>`;
   return `<div class="q-prompt"><div class="q-prompt-top"><span class="q-lang">${p.lang}</span>${p.listen ? listen() : ''}</div>
@@ -246,13 +246,13 @@ function answer(a) {
     const mark = a.correct === i ? icon('check') : a.wrong === i ? icon('close') : '';
     return `<div class="choice${state}"><span class="letter">${'ABCD'[i]}</span><span>${c}</span><span class="mark">${mark}</span></div>`; }).join('')}</div>`;
   if (a.bank) return `<div class="bank"><span class="label">Siz tuzgan gap</span>
-    <div class="bank-line${a.placed?.length ? '' : ' empty'}${a.wrongLine ? ' wrong' : ''}" data-empty="So‘zlarni tartib bilan bosing" ${a.dir ? `dir="${a.dir}"` : ''}>${(a.placed ?? []).map(t => `<span class="tile">${t}</span>`).join('')}</div>
-    ${a.bank.length ? `<span class="label">So‘zlar</span><div class="tray" ${a.dir ? `dir="${a.dir}"` : ''}>${a.bank.map(t => `<span class="tile">${t}</span>`).join('')}</div>` : ''}</div>`;
-  if (a.match) return `<div class="match-board"><span class="label">English</span><span class="label">O‘zbekcha</span>${a.match.map(([l, r, s]) =>
+    <div class="bank-line${a.placed?.length ? '' : ' empty'}${a.wrongLine ? ' wrong' : ''}" data-empty="Sözlarni tartib bilan bosing" ${a.dir ? `dir="${a.dir}"` : ''}>${(a.placed ?? []).map(t => `<span class="tile">${t}</span>`).join('')}</div>
+    ${a.bank.length ? `<span class="label">Sözlar</span><div class="tray" ${a.dir ? `dir="${a.dir}"` : ''}>${a.bank.map(t => `<span class="tile">${t}</span>`).join('')}</div>` : ''}</div>`;
+  if (a.match) return `<div class="match-board"><span class="label">English</span><span class="label">Özbekça</span>${a.match.map(([l, r, s]) =>
     `<div class="match-card ${s ?? ''}">${l}</div><div class="match-card ${s === 'done' ? 'done' : ''}">${r}</div>`).join('')}</div>`;
   if (a.speak) return `<div class="speak"><button class="mic">${icon('mic')}</button><div><strong>${a.speak[0]}</strong><span>${a.speak[1]}</span></div></div>${a.note ? `<p class="note">${a.note}</p>` : ''}`;
-  if (a.reveal !== undefined) return a.reveal ? `<div class="reveal-box open"><span class="q-lang">O‘zbekcha</span><div class="q-text">${a.reveal}</div></div>`
-    : `<div class="reveal-box">Javob shu yerda ochiladi</div>`;
+  if (a.reveal !== undefined) return a.reveal ? `<div class="reveal-box open"><span class="q-lang">Özbekça</span><div class="q-text">${a.reveal}</div></div>`
+    : `<div class="reveal-box">Javob şu yerda oçiladi</div>`;
   return '';
 }
 
@@ -260,7 +260,7 @@ function footer(f) {
   const start = f.feedback ? `<div class="feedback ${f.feedback[0]}">${icon(f.feedback[0] === 'ok' ? 'check' : 'close')}${f.feedback[1]}</div>`
     : f.action ? `<button class="text-action">${f.action}</button>` : '<span></span>';
   const buttons = (f.buttons ?? [[f.primary ?? 'Keyingi savol', f.disabled]]).map(([label, disabled, style]) =>
-    `<button class="btn ${style ?? 'primary'}" ${disabled ? 'disabled' : ''}>${label}${style ? '' : icon(/tekshirish/.test(label) ? 'check' : 'arrow')}</button>`).join('');
+    `<button class="btn ${style ?? 'primary'}" ${disabled ? 'disabled' : ''}>${label}${style ? '' : icon(/tekşiriş/.test(label) ? 'check' : 'arrow')}</button>`).join('');
   return `<div class="q-foot">${start}<div class="btns">${buttons}</div></div>`;
 }
 
@@ -275,64 +275,64 @@ function card(q, pins = false) {
 
 const meaning = { skill: 'reading', counter: 'Savol 1 / 8', progress: 12.5, instruction: 'Bu iboraning ma’nosi nima?',
   prompt: { lang: 'English', text: 'See you tomorrow!', listen: true },
-  answer: { choices: ['Salom!', 'Qalaysiz?', 'Ertagacha!', 'Tanishganimdan xursandman.'] }, footer: { disabled: true } };
+  answer: { choices: ['Salom!', 'Qalaysiz?', 'Ertagaça!', 'Tanişganimdan xursandman.'] }, footer: { disabled: true } };
 
 const items = [
   ['Reading · Meaning choice', 'lessons, translation practice, level test, placement', meaning],
   ['Reading · Answered (feedback state)', 'same footer and colors for every answer type', { ...meaning,
-    answer: { choices: ['Salom!', 'Qalaysiz?', 'Ertagacha!', 'Tanishganimdan xursandman.'], wrong: 0, correct: 2 },
-    footer: { feedback: ['no', 'To‘g‘ri javob: <b>Ertagacha!</b>'] } }],
+    answer: { choices: ['Salom!', 'Qalaysiz?', 'Ertagaça!', 'Tanişganimdan xursandman.'], wrong: 0, correct: 2 },
+    footer: { feedback: ['no', 'Töğri javob: <b>Ertagaça!</b>'] } }],
   ['Reading · Fill the gap', 'lessons, gap practice, level test', { skill: 'reading', counter: 'Savol 3 / 8', progress: 37.5,
-    instruction: 'Qaysi so‘z yetishmayapti?', prompt: { lang: 'English', text: 'Good<span class="gap-slot">____</span>!', support: 'Xayrli tong!' },
+    instruction: 'Qaysi söz yetişmayapti?', prompt: { lang: 'English', text: 'Good<span class="gap-slot">____</span>!', support: 'Xayrli tong!' },
     answer: { choices: ['morning', 'See', 'to', 'How'] }, footer: { disabled: true } }],
   ['Reading · Reverse translation', 'lessons (“final challenge” uses the same card)', { skill: 'reading', counter: 'Savol 5 / 8', progress: 62.5,
-    instruction: 'Bu ibora qanday aytiladi?', prompt: { lang: 'O‘zbekcha', text: 'Ertagacha!' },
+    instruction: 'Bu ibora qanday aytiladi?', prompt: { lang: 'Özbekça', text: 'Ertagaça!' },
     answer: { choices: ['See you tomorrow!', 'Hello!', 'How are you?', 'I’m fine, thanks.'] }, footer: { disabled: true } }],
   ['Reading · Story question', 'story quizzes — the question moves into the prompt panel', { skill: 'reading', counter: 'Savol 1 / 3', progress: 33,
-    instruction: 'Hikoya bo‘yicha savolga javob bering.', prompt: { lang: 'Uchta stul', text: 'Lina qayerda?' },
-    answer: { choices: ['Kafeda', 'Uyda', 'Maktabda'] }, footer: { action: 'Hikoyani qayta o‘qish', disabled: true } }],
+    instruction: 'Hikoya böyiça savolga javob bering.', prompt: { lang: 'Uçta stul', text: 'Lina qayerda?' },
+    answer: { choices: ['Kafeda', 'Uyda', 'Maktabda'] }, footer: { action: 'Hikoyani qayta öqiş', disabled: true } }],
   ['Listening · Listen and choose', 'lessons, listening practice', { skill: 'listening', counter: 'Savol 2 / 8', progress: 25,
-    instruction: 'Tinglang va ma’nosini tanlang.', prompt: { audio: 'Istalgancha qayta tinglashingiz mumkin.' },
-    answer: { choices: ['Xayrli tong!', 'Salom!', 'Yaxshiman, rahmat.', 'Tanishganimdan xursandman.'] }, footer: { action: 'Iborani ko‘rish', disabled: true } }],
+    instruction: 'Tinglang va ma’nosini tanlang.', prompt: { audio: 'Istalgança qayta tinglaşingiz mumkin.' },
+    answer: { choices: ['Xayrli tong!', 'Salom!', 'Yaxşiman, rahmat.', 'Tanişganimdan xursandman.'] }, footer: { action: 'Iborani köriş', disabled: true } }],
   ['Listening · Dictation', 'lessons, listening skill check', { skill: 'listening', counter: 'Savol 6 / 8', progress: 75,
-    instruction: 'Tinglang va so‘zlarni eshitgan tartibda qo‘ying.', prompt: { audio: 'Istalgancha qayta tinglashingiz mumkin.' },
-    answer: { bank: ['morning', 'how', 'hello', 'good'] }, footer: { action: 'Tinglay olmayapsizmi? Ma’nosini ko‘rsatish', primary: 'Javobni tekshirish', disabled: true } }],
+    instruction: 'Tinglang va sözlarni eşitgan tartibda qöying.', prompt: { audio: 'Istalgança qayta tinglaşingiz mumkin.' },
+    answer: { bank: ['morning', 'how', 'hello', 'good'] }, footer: { action: 'Tinglay olmayapsizmi? Ma’nosini körsatiş', primary: 'Javobni tekşiriş', disabled: true } }],
   ['Writing · Build the sentence', 'lessons, writing skill check, level test', { skill: 'writing', counter: 'Savol 4 / 8', progress: 50,
-    instruction: 'So‘zlarni to‘g‘ri tartibda tanlab, gap tuzing.', prompt: { lang: 'O‘zbekcha', text: 'Tanishganimdan xursandman.' },
-    answer: { placed: ['nice', 'to'], bank: ['you', 'thanks', 'see', 'meet'] }, footer: { action: 'Tozalash', primary: 'Javobni tekshirish' } }],
+    instruction: 'Sözlarni töğri tartibda tanlab, gap tuzing.', prompt: { lang: 'Özbekça', text: 'Tanişganimdan xursandman.' },
+    answer: { placed: ['nice', 'to'], bank: ['you', 'thanks', 'see', 'meet'] }, footer: { action: 'Tozalaş', primary: 'Javobni tekşiriş' } }],
   ['Writing · Answered (feedback state)', 'word banks use the same footer feedback as choices', { skill: 'writing', counter: 'Savol 4 / 8', progress: 50,
-    instruction: 'So‘zlarni to‘g‘ri tartibda tanlab, gap tuzing.', prompt: { lang: 'O‘zbekcha', text: 'Tanishganimdan xursandman.' },
-    answer: { placed: ['meet', 'you', 'nice', 'to'], bank: [], wrongLine: true }, footer: { feedback: ['no', 'To‘g‘ri javob: <b>Nice to meet you.</b>'] } }],
+    instruction: 'Sözlarni töğri tartibda tanlab, gap tuzing.', prompt: { lang: 'Özbekça', text: 'Tanişganimdan xursandman.' },
+    answer: { placed: ['meet', 'you', 'nice', 'to'], bank: [], wrongLine: true }, footer: { feedback: ['no', 'Töğri javob: <b>Nice to meet you.</b>'] } }],
   ['Speaking · Repeat the phrase', 'lessons (unscored), speaking skill check', { skill: 'speaking', counter: 'Baholanmaydi', unscored: true, progress: 62.5,
-    instruction: 'Iborani ovoz chiqarib ayting.', prompt: { lang: 'English', text: 'See you tomorrow!', listen: true },
-    answer: { speak: ['Gapirish', 'Bosing va iborani ayting. Brauzer tanigan matn shu yerda chiqadi.'],
-      note: 'Brauzer ovozni tanish xizmatiga yuborishi mumkin. Aytim yozuvni saqlamaydi. Bu talaffuz bahosi emas.' }, footer: { primary: 'Davom etish' } }],
+    instruction: 'Iborani ovoz çiqarib ayting.', prompt: { lang: 'English', text: 'See you tomorrow!', listen: true },
+    answer: { speak: ['Gapiriş', 'Bosing va iborani ayting. Brauzer tanigan matn şu yerda çiqadi.'],
+      note: 'Brauzer ovozni taniş xizmatiga yuborişi mumkin. Aytim yozuvni saqlamaydi. Bu talaffuz bahosi emas.' }, footer: { primary: 'Davom etiş' } }],
   ['Speaking · Repeat (skill check)', 'speaking skill check — records and plays back on the page', { skill: 'speaking', counter: 'Vazifa 1 / 5', progress: 20,
-    instruction: 'Iborani ovoz chiqarib ayting va yozib olib, qayta tinglang.', prompt: { lang: 'English', text: 'Where is the nearest pharmacy?', listen: true },
-    answer: { speak: ['Yozib olish', 'Bosing, gapiring, yana bosib to‘xtating. Yozuv faqat shu sahifada qoladi.'] },
-    footer: { primary: 'Davom etish' } }],
+    instruction: 'Iborani ovoz çiqarib ayting va yozib olib, qayta tinglang.', prompt: { lang: 'English', text: 'Where is the nearest pharmacy?', listen: true },
+    answer: { speak: ['Yozib oliş', 'Bosing, gapiring, yana bosib töxtating. Yozuv faqat şu sahifada qoladi.'] },
+    footer: { primary: 'Davom etiş' } }],
   ['Speaking · Open response', 'speaking skill check, Level 4 and up', { skill: 'speaking', counter: 'Vazifa 2 / 5', progress: 40,
-    instruction: 'Vaziyatni o‘rganayotgan tilingizda ovoz chiqarib tushuntiring.', prompt: { lang: 'Vaziyat', text: 'Kechikishni tushuntiring va yangi vaqtni kelishib oling.' },
-    answer: { speak: ['Yozib olish', 'Javobingizni yozib oling va qayta tinglang. Yozuv faqat shu sahifada qoladi.'] },
-    footer: { action: 'Namunaviy javobni ko‘rish', primary: 'Davom etish' } }],
+    instruction: 'Vaziyatni örganayotgan tilingizda ovoz çiqarib tuşuntiring.', prompt: { lang: 'Vaziyat', text: 'Keçikişni tuşuntiring va yangi vaqtni kelişib oling.' },
+    answer: { speak: ['Yozib oliş', 'Javobingizni yozib oling va qayta tinglang. Yozuv faqat şu sahifada qoladi.'] },
+    footer: { action: 'Namunaviy javobni köriş', primary: 'Davom etiş' } }],
   ['Vocabulary · Word meaning', 'vocabulary practice, level test', { skill: 'vocabulary', counter: 'Savol 1 / 6', progress: 16,
-    instruction: 'Bu so‘z nimani anglatadi?', prompt: { lang: 'English', text: 'to read', listen: true },
-    answer: { choices: ['kutmoq', 'yopmoq', 'o‘qimoq', 'tinglamoq'] }, footer: { disabled: true } }],
+    instruction: 'Bu söz nimani anglatadi?', prompt: { lang: 'English', text: 'to read', listen: true },
+    answer: { choices: ['kutmoq', 'yopmoq', 'öqimoq', 'tinglamoq'] }, footer: { disabled: true } }],
   ['Vocabulary · Match pairs', 'matching practice — counter counts pairs', { skill: 'vocabulary', counter: 'Juftlik 2 / 5', progress: 40,
-    instruction: 'Har bir so‘zni tarjimasi bilan juftlang.',
-    answer: { match: [['eraser', 'o‘chirg‘ich', 'done'], ['paper', 'soat'], ['clock', 'qog‘oz', 'selected'], ['glasses', 'ko‘zoynak'], ['bag', 'sumka', 'done']] },
-    footer: { primary: 'Natijani ko‘rish', disabled: true } }],
-  ['Vocabulary · Review card', 'Lug‘at review (spaced repetition)', { skill: 'vocabulary', counter: 'Karta 1 / 3', progress: 33,
-    instruction: 'Ma’nosini eslang, keyin javobni oching.', prompt: { lang: 'English', text: 'Hello!', listen: true },
-    answer: { reveal: '' }, footer: { primary: 'Javobni ko‘rish' } }],
+    instruction: 'Har bir sözni tarjimasi bilan juftlang.',
+    answer: { match: [['eraser', 'öçirğiç', 'done'], ['paper', 'soat'], ['clock', 'qoğoz', 'selected'], ['glasses', 'közoynak'], ['bag', 'sumka', 'done']] },
+    footer: { primary: 'Natijani köriş', disabled: true } }],
+  ['Vocabulary · Review card', 'Luğat review (spaced repetition)', { skill: 'vocabulary', counter: 'Karta 1 / 3', progress: 33,
+    instruction: 'Ma’nosini eslang, keyin javobni oçing.', prompt: { lang: 'English', text: 'Hello!', listen: true },
+    answer: { reveal: '' }, footer: { primary: 'Javobni köriş' } }],
   ['Vocabulary · Review card, answer shown', 'two buttons only here: the learner rates their recall', { skill: 'vocabulary', counter: 'Karta 1 / 3', progress: 33,
-    instruction: 'Ma’nosini eslang, keyin javobni oching.', prompt: { lang: 'English', text: 'Hello!', listen: true },
-    answer: { reveal: 'Salom!' }, footer: { buttons: [['Yana mashq', false, 'secondary'], ['Esladim', false]] } }],
+    instruction: 'Ma’nosini eslang, keyin javobni oçing.', prompt: { lang: 'English', text: 'Hello!', listen: true },
+    answer: { reveal: 'Salom!' }, footer: { buttons: [['Yana maşq', false, 'secondary'], ['Esladim', false]] } }],
   ['Lesson intro (not a question)', 'same card; the chip says “Dars”, the counter shows the total', { skill: 'info', chipLabel: 'Yangi iboralar', counter: '8 ta savol',
-    instruction: 'Darsni boshlaymiz', prompt: { lang: 'Ikki ibora', rows: [['See you tomorrow!', 'Ertagacha!'], ['Nice to meet you.', 'Tanishganimdan xursandman.']],
-      support: 'Darsni tugatish uchun 8 ta savoldan kamida 7 tasiga to‘g‘ri javob bering.' }, footer: { primary: 'Davom etish' } }],
+    instruction: 'Darsni boşlaymiz', prompt: { lang: 'Ikki ibora', rows: [['See you tomorrow!', 'Ertagaça!'], ['Nice to meet you.', 'Tanişganimdan xursandman.']],
+      support: 'Darsni tugatiş uçun 8 ta savoldan kamida 7 tasiga töğri javob bering.' }, footer: { primary: 'Davom etiş' } }],
   ['Mistake recovery (not a question)', 'after a wrong answer; not numbered', { skill: 'info', chipLabel: 'Qayta eslang', counter: 'Baholanmaydi', unscored: true,
-    instruction: 'Bu iborani yana bir marta o‘qing va ovoz chiqarib ayting.', prompt: { lang: 'English', rows: [['See you tomorrow!', 'Ertagacha!']] },
+    instruction: 'Bu iborani yana bir marta öqing va ovoz çiqarib ayting.', prompt: { lang: 'English', rows: [['See you tomorrow!', 'Ertagaça!']] },
     footer: { primary: 'Keyingi savol' } }]
 ];
 
@@ -351,9 +351,9 @@ const phones = [
   ['Reading · Meaning choice', meaning],
   ['Writing · Build the sentence', items[7][2]],
   ['Listening · Dictation (Arabic)', { skill: 'listening', counter: 'Savol 6 / 8', progress: 75,
-    instruction: 'Tinglang va so‘zlarni eshitgan tartibda qo‘ying.', prompt: { audio: 'Istalgancha qayta tinglashingiz mumkin.' },
+    instruction: 'Tinglang va sözlarni eşitgan tartibda qöying.', prompt: { audio: 'Istalgança qayta tinglaşingiz mumkin.' },
     answer: { placed: ['صباح'], bank: ['بخير', 'الخير', 'مرحبًا'], dir: 'rtl' },
-    footer: { action: 'Tinglay olmayapsizmi? Ma’nosini ko‘rsatish', primary: 'Javobni tekshirish' } }]
+    footer: { action: 'Tinglay olmayapsizmi? Ma’nosini körsatiş', primary: 'Javobni tekşiriş' } }]
 ];
 document.getElementById('phones').innerHTML = phones.map(([title, q], i) =>
   `<div class="item" id="phone-${i}"><div class="cap"><b>${title}</b></div><div class="phone narrow">${card(q)}</div></div>`).join('');

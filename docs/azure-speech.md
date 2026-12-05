@@ -14,6 +14,8 @@ The Worker exposes `GET /api/audio?id=<known-id>&lang=<code>&gender=m|f`. Arbitr
 
 Audio uses MP3 (24 kHz, 48 kbps), SSML, a rate of -10%, browser playback with explicit stop/cancel, and existing browser-synthesis fallback when Azure fails. Listening is marked heard only when playback finishes. Speech recognition is described in [speaking checks](speaking-checks.md).
 
+**Uzbek spelling:** the catalog writes Uzbek in the 2026 alphabet (Ö, Ğ, Ş, Ç), but Azure's `uz-UZ` voices were trained on the earlier spelling, so `speechText` gives them the text as it was written before (o‘, g‘, sh, ch). The text sent for every Uzbek clip is therefore unchanged by the alphabet update: stored recordings, cache keys and the `v=` audio versions stay valid, and no characters are spent re-synthesizing them. Once Azure reads the new letters, dropping that step re-synthesizes Uzbek audio on demand.
+
 **Cost controls:** migration adds a D1 monthly budget counter. Before each Azure generation attempt, the Worker atomically reserves input character count and refuses new cache misses above **350,000 characters/month**, below the published F0 500,000-character free tier. Failed requests still count toward this local conservative cap. The quota is for Aytim traffic and does not account for other workloads on the same Azure resource. R2 cache keys use the exact text and voice and will invalidate after catalog changes. R2 provides cross-region reusable audio storage. The separate edge cache reduces R2 reads. A cache miss can still race with another request or retry after an R2 write failure, and such additional synthesis attempts count toward the D1 generation budget.
 
 ## Speech recognition for Uzbek

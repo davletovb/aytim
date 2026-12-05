@@ -15,11 +15,11 @@ export const exchanges = {
   'greetings': [[3, 4]],
   'introductions': [
     [2, 1],
-    response(3, 'Men O‘zbekistondanman.', 'I’m from Uzbekistan.', 'Я из Узбекистана.',
+    response(3, 'Men Özbekistondanman.', 'I’m from Uzbekistan.', 'Я из Узбекистана.',
       'أنا من أوزبكستان.', 'Özbekistanlıyım.', 'Ich komme aus Usbekistan.', 'Anā min Ūzbakistān.')
   ],
   'numbers': [
-    response(5, 'Albatta: nol, besh, ikki, to‘qqiz.', 'Of course: zero, five, two, nine.',
+    response(5, 'Albatta: nol, beş, ikki, töqqiz.', 'Of course: zero, five, two, nine.',
       'Конечно: ноль, пять, два, девять.', 'بالطبع: صفر، خمسة، اثنان، تسعة.',
       'Elbette: sıfır, beş, iki, dokuz.', 'Natürlich: null, fünf, zwei, neun.',
       'Bi-ṭ-ṭabʿ: ṣifr, khamsa, ithnān, tisʿa.', [2, 3, 4])
@@ -31,7 +31,7 @@ export const exchanges = {
       'Bi-ṭ-ṭabʿi, sa-ataḥaddathu bi-buṭʾin akthar.')
   ],
   'colors': [
-    response(1, 'U ko‘k rangda.', 'It’s blue.', 'Она синяя.',
+    response(1, 'U kök rangda.', 'It’s blue.', 'Она синяя.',
       'لونه أزرق.', 'Mavi.', 'Sie ist blau.', 'Lawnuhu azraq.', [3, 4, 6])
   ],
   'polite-requests': [[3, 4], [1, 6]],
@@ -48,13 +48,13 @@ export const exchanges = {
       'Huwa bi-jānibi aṣ-ṣundūq.', [2, 3, 4, 5])
   ],
   'family': [
-    response(5, 'Ular boshqa shaharda yashashadi.', 'They live in another city.',
+    response(5, 'Ular boşqa şaharda yaşaşadi.', 'They live in another city.',
       'Они живут в другом городе.', 'يعيشون في مدينة أخرى.',
       'Başka bir şehirde yaşıyorlar.', 'Sie wohnen in einer anderen Stadt.',
       'Yaʿīshūna fī madīnatin ukhrā.', [1, 2, 4, 6])
   ],
   'routine': [
-    response(1, 'Ishga soat nechada ketasiz?', 'What time do you leave for work?',
+    response(1, 'Işga soat neçada ketasiz?', 'What time do you leave for work?',
       'Во сколько вы уходите на работу?', 'متى تذهب إلى العمل؟',
       'İşe saat kaçta çıkıyorsunuz?', 'Wann gehen Sie zur Arbeit?', 'Matā tadhhabu ilā al-ʿamal?')
   ],
@@ -65,35 +65,35 @@ export const exchanges = {
       'Bi-ṭ-ṭabʿi, sa-ughliquhu al-ān.')
   ],
   'free-time': [
-    response(6, 'Ajoyib! Qayerda mashq qilasiz?', 'That’s great! Where do you practice?',
+    response(6, 'Ajoyib! Qayerda maşq qilasiz?', 'That’s great! Where do you practice?',
       'Здорово! Где вы занимаетесь?', 'هذا رائع! أين تتدرّب؟',
       'Harika! Nerede pratik yapıyorsunuz?', 'Das ist toll! Wo üben Sie?',
       'Hādhā rāʾiʿ! Ayna tatadarrab?', [1, 2, 3, 5])
   ],
   'outdoors': [
-    response(5, 'Yaxshi fikr. Yomg‘ir yog‘ishi mumkin.', 'Good idea. It might rain.',
+    response(5, 'Yaxşi fikr. Yomğir yoğişi mumkin.', 'Good idea. It might rain.',
       'Хорошая мысль. Может пойти дождь.', 'فكرة جيّدة. قد تمطر.',
       'İyi fikir. Yağmur yağabilir.', 'Gute Idee. Es könnte regnen.', 'Fikra jayyida. Qad tumṭir.')
   ],
   'home-chores': [
-    response(4, 'Albatta, hoziroq olib chiqaman.', 'Sure, I’ll do it right away.',
+    response(4, 'Albatta, hoziroq olib çiqaman.', 'Sure, I’ll do it right away.',
       'Конечно, сейчас вынесу.', 'بالتأكيد، سأفعل ذلك فورًا.',
       'Tabii, hemen çıkarıyorum.', 'Gern, ich mache das sofort.',
       'Bi-t-taʾkīd, sa-afʿalu dhālika fawran.', [1, 3, 5])
   ],
   'wellbeing': [
-    response(3, 'Suv ichishni xohlaysizmi?', 'Would you like some water?',
+    response(3, 'Suv içişni xohlaysizmi?', 'Would you like some water?',
       'Хотите воды?', 'هل تريد بعض الماء؟', 'Biraz su ister misiniz?',
       'Möchten Sie etwas Wasser?', 'Hal turīdu baʿḍa al-māʾ?')
   ],
   'telling-time': [
-    response(6, 'Soat oltida bo‘shayman.', 'I finish at six o’clock.',
+    response(6, 'Soat oltida böşayman.', 'I finish at six o’clock.',
       'Я освобождаюсь в шесть часов.', 'أنتهي في الساعة السادسة.',
       'Saat altıda bitiriyorum.', 'Ich bin um sechs Uhr fertig.',
       'Antahī fī as-sāʿati as-sādisa.', [1, 2, 3, 4])
   ],
   'cafe': [
-    response(1, 'Shakar qo‘shaymi?', 'Would you like sugar?', 'Вам с сахаром?',
+    response(1, 'Şakar qöşaymi?', 'Would you like sugar?', 'Вам с сахаром?',
       'هل تريد السكر؟', 'Şeker ister misiniz?', 'Möchten Sie Zucker?', 'Hal turīdu as-sukkar?')
   ],
   'market': [
@@ -103,7 +103,7 @@ export const exchanges = {
       'Naʿam, waṣalat hādhā aṣ-ṣabāḥ.')
   ],
   'meal': [
-    response(1, 'Sabzavotli sho‘rvani tavsiya qilaman.', 'I recommend the vegetable soup.',
+    response(1, 'Sabzavotli şörvani tavsiya qilaman.', 'I recommend the vegetable soup.',
       'Советую овощной суп.', 'أنصح بحساء الخضار.', 'Sebze çorbasını öneririm.',
       'Ich empfehle die Gemüsesuppe.', 'Anṣaḥu bi-ḥasāʾi al-khuḍār.')
   ],
@@ -114,7 +114,7 @@ export const exchanges = {
       'Bi-ṭ-ṭabʿi, sa-aghsiluhā al-ān.')
   ],
   'dietary-needs': [
-    response(4, 'Ha, sabzavotli sho‘rva achchiq emas.', 'Yes, the vegetable soup is not spicy.',
+    response(4, 'Ha, sabzavotli şörva aççiq emas.', 'Yes, the vegetable soup is not spicy.',
       'Да, овощной суп неострый.', 'نعم، حساء الخضار غير حارّ.',
       'Evet, sebze çorbası acı değil.', 'Ja, die Gemüsesuppe ist nicht scharf.',
       'Naʿam, ḥasāʾu al-khuḍāri ghayru ḥārr.')
@@ -124,7 +124,7 @@ export const exchanges = {
       'نعم، من فضلك.', 'Evet, lütfen.', 'Ja, bitte.', 'Naʿam, min faḍlika.')
   ],
   'takeaway': [
-    response(3, 'Taxminan o‘n daqiqa.', 'About ten minutes.', 'Примерно десять минут.',
+    response(3, 'Taxminan ön daqiqa.', 'About ten minutes.', 'Примерно десять минут.',
       'حوالي عشر دقائق.', 'Yaklaşık on dakika.', 'Ungefähr zehn Minuten.',
       'Ḥawālī ʿashri daqāʾiq.')
   ],
@@ -135,7 +135,7 @@ export const exchanges = {
       'Naʿam, khubiza hādhā aṣ-ṣabāḥ.')
   ],
   'directions': [
-    response(4, 'Yo‘q, piyoda taxminan besh daqiqa.', 'No, it’s about a five-minute walk.',
+    response(4, 'Yöq, piyoda taxminan beş daqiqa.', 'No, it’s about a five-minute walk.',
       'Нет, пешком примерно пять минут.', 'لا، حوالي خمس دقائق سيرًا على الأقدام.',
       'Hayır, yürüyerek yaklaşık beş dakika.', 'Nein, zu Fuß sind es ungefähr fünf Minuten.',
       'Lā, ḥawālī khamsi daqāʾiqa sayran ʿalā al-aqdām.')
@@ -144,7 +144,7 @@ export const exchanges = {
   'appointment': [[4, 5]],
   'phone-call': [[1, 2], [2, 3]],
   'city-services': [
-    response(4, 'Yo‘q, xizmat oynasida navbatda turishingiz mumkin.',
+    response(4, 'Yöq, xizmat oynasida navbatda turişingiz mumkin.',
       'No, you can wait in line at the counter.',
       'Нет, вы можете встать в очередь у стойки.',
       'لا، يمكنك الانتظار في الطابور عند الشبّاك.',
@@ -159,39 +159,39 @@ export const exchanges = {
       'Evet, merdivenin yanında.', 'Ja, neben der Treppe.', 'Naʿam, bi-jānibi ad-daraj.')
   ],
   'library-visit': [
-    response(3, 'Ha, ikki haftadan keyin qaytarishingiz mumkin.',
+    response(3, 'Ha, ikki haftadan keyin qaytarişingiz mumkin.',
       'Yes, you can return it in two weeks.', 'Да, можете вернуть через две недели.',
       'نعم، يمكنك إعادته بعد أسبوعين.', 'Evet, iki hafta sonra iade edebilirsiniz.',
       'Ja, Sie können es in zwei Wochen zurückgeben.',
       'Naʿam, yumkinuka iʿādatuhu baʿda usbūʿayn.')
   ],
   'shopping': [
-    response(1, 'Siz uchun ombordan tekshirib ko‘ray.', 'Let me check in the back for you.',
+    response(1, 'Siz uçun ombordan tekşirib köray.', 'Let me check in the back for you.',
       'Сейчас проверю для вас на складе.', 'دعني أتحقّق لك في المخزن.',
       'Sizin için depoya bakayım.', 'Ich schaue gern für Sie im Lager nach.',
       'Daʿnī ataḥaqqaqu laka fī al-makhzan.')
   ],
   'hotel': [
-    response(2, 'Ha, soat yettidan o‘ngacha beriladi.', 'Yes, it is served from seven to ten.',
+    response(2, 'Ha, soat yettidan öngaça beriladi.', 'Yes, it is served from seven to ten.',
       'Да, его подают с семи до десяти.', 'نعم، يُقدَّم من السابعة إلى العاشرة.',
       'Evet, saat yediden ona kadar servis ediliyor.', 'Ja, es wird von sieben bis zehn serviert.',
       'Naʿam, yuqaddamu mina as-sābiʿati ilā al-ʿāshira.')
   ],
   'travel-options': [[1, 6]],
   'travel': [
-    response(1, 'Afsus. Keyingi poyezd soat to‘qqizda.',
+    response(1, 'Afsus. Keyingi poyezd soat töqqizda.',
       'I’m sorry. The next train is at nine.', 'Сожалею. Следующий поезд в девять.',
       'عذرًا، القطار التالي الساعة التاسعة.', 'Üzgünüm. Sonraki tren saat dokuzda.',
       'Das tut mir leid. Der nächste Zug fährt um neun.',
       'ʿUdhran, al-qiṭār at-tālī as-sāʿa at-tāsiʿa.')
   ],
   'post-office': [
-    response(2, 'O‘n yevro turadi.', 'It costs ten euros.', 'Это стоит десять евро.',
+    response(2, 'Ön yevro turadi.', 'It costs ten euros.', 'Это стоит десять евро.',
       'يكلّف عشرة يوروهات.', 'On avro tutuyor.', 'Das kostet zehn Euro.',
       'Yukallifu ʿasharata yūrūhāt.')
   ],
   'airport-help': [
-    response(5, 'Bo‘sh o‘rinlari bor keyingi reys ertaga ertalab uchadi.',
+    response(5, 'Böş örinlari bor keyingi reys ertaga ertalab uçadi.',
       'The next available flight leaves tomorrow morning.',
       'Ближайший рейс со свободными местами вылетает завтра утром.',
       'الرحلة التالية المتاحة تقلع صباح الغد.',
@@ -200,13 +200,13 @@ export const exchanges = {
       'Ar-riḥla at-tāliya al-mutāḥa tuqliʿu ṣabāḥa al-ghad.')
   ],
   'coach-trip': [
-    response(4, 'Yo‘q, qo‘shimcha to‘lov yo‘q.', 'No, there is no extra fee.',
+    response(4, 'Yöq, qöşimça tölov yöq.', 'No, there is no extra fee.',
       'Нет, доплачивать не нужно.', 'لا، لا توجد رسوم إضافية.',
       'Hayır, ek ücret yok.', 'Nein, es fällt keine zusätzliche Gebühr an.',
       'Lā, lā tūjadu rusūm iḍāfiyya.')
   ],
   'paying-for-things': [
-    response(1, 'Ha, karta bilan to‘lashingiz mumkin.', 'Yes, you can pay by card.',
+    response(1, 'Ha, karta bilan tölaşingiz mumkin.', 'Yes, you can pay by card.',
       'Да, можете оплатить картой.', 'نعم، يمكنك الدفع بالبطاقة.',
       'Evet, kartla ödeyebilirsiniz.', 'Ja, Sie können mit Karte bezahlen.',
       'Naʿam, yumkinuka ad-dafʿu bi-l-biṭāqa.')
@@ -219,7 +219,7 @@ export const exchanges = {
   ],
   'opinions': [[1, 2]],
   'compare': [
-    response(4, 'Vaqtim ko‘proq bo‘lsa, arzonroq bo‘lgani uchun avtobusni tanlardim.',
+    response(4, 'Vaqtim köproq bölsa, arzonroq bölgani uçun avtobusni tanlardim.',
       'If I had more time, I’d take the bus because it’s cheaper.',
       'Будь у меня больше времени, лучше было бы поехать на автобусе: он дешевле.',
       'لو كان لديّ وقت أطول، لاخترت الحافلة لأنّها أرخص.',
@@ -230,25 +230,25 @@ export const exchanges = {
   ],
   'news-reports': [[2, 4, [1, 5, 'memories-4']]],
   'memories': [
-    response(3, 'Eng katta o‘zgarish nima?', 'What has changed the most?',
+    response(3, 'Eng katta özgariş nima?', 'What has changed the most?',
       'Что изменилось больше всего?', 'ما أكثر شيء تغيّر؟',
       'En çok ne değişti?', 'Was hat sich am meisten verändert?',
       'Mā aktharu shayʾin taghayyara?')
   ],
   'community-garden': [
-    response(4, 'To‘g‘ri. Ertaga yana tekshiramiz.', 'You’re right. Let’s check again tomorrow.',
+    response(4, 'Töğri. Ertaga yana tekşiramiz.', 'You’re right. Let’s check again tomorrow.',
       'Верно. Давайте проверим ещё раз завтра.', 'هذا صحيح. لنتحقّق مجددًا غدًا.',
       'Haklısınız. Yarın tekrar kontrol edelim.',
       'Stimmt. Prüfen wir es morgen noch einmal.',
       'Hādhā ṣaḥīḥ. Li-nataḥaqqaq mujaddadan ghadan.')
   ],
   'describing-change': [
-    response(3, 'Bu yaxshi-ku.', 'That sounds nice.', 'Звучит приятно.',
+    response(3, 'Bu yaxşi-ku.', 'That sounds nice.', 'Звучит приятно.',
       'يبدو هذا جميلًا.', 'Kulağa hoş geliyor.', 'Das klingt schön.',
       'Yabdū hādhā jamīlan.')
   ],
   'describing-people': [
-    response(5, 'Ha, lekin yaqindan tanishsangiz, ochilib ketadi.',
+    response(5, 'Ha, lekin yaqindan tanişsangiz, oçilib ketadi.',
       'Yes, but he opens up once you get to know him.',
       'Да, но когда вы узнаете его получше, он раскрывается.',
       'نعم، لكنّه ينفتح عندما تتعرّف إليه.',
@@ -257,7 +257,7 @@ export const exchanges = {
       'Naʿam, lākinnahu yanfatiḥu ʿindamā tataʿarrafu ilayh.', [1, 3, 6])
   ],
   'problems': [
-    response(2, 'Kechirasiz, broningizni tekshiraman.',
+    response(2, 'Keçirasiz, broningizni tekşiraman.',
       'I’m sorry, I’ll check your reservation.',
       'Извините, я проверю ваше бронирование.',
       'عذرًا، سأتحقّق من حجزك.', 'Üzgünüm, rezervasyonunuzu kontrol edeceğim.',
@@ -265,7 +265,7 @@ export const exchanges = {
       'ʿUdhran, sa-ataḥaqqaq min ḥajzika.')
   ],
   'reflection': [
-    response(2, 'Har kuni oz-ozdan mashq qilish bunga chindan ham yordam beradi.',
+    response(2, 'Har kuni oz-ozdan maşq qiliş bunga çindan ham yordam beradi.',
       'Practicing a little every day really helps with that.',
       'Ежедневная небольшая практика действительно помогает в этом.',
       'التدرّب قليلًا كلّ يوم يساعد فعلًا في ذلك.',
@@ -274,7 +274,7 @@ export const exchanges = {
       'At-tadarrubu qalīlan kulla yawmin yusāʿidu fiʿlan fī dhālik.', [1, 6, 'delivery-problem-1'])
   ],
   'instructions': [
-    response(6, 'Albatta, buni sizga bosqichma-bosqich ko‘rsatib beraman.',
+    response(6, 'Albatta, buni sizga bosqiçma-bosqiç körsatib beraman.',
       'Sure, I’ll walk you through it step by step.',
       'Конечно, я покажу вам всё шаг за шагом.',
       'بالتأكيد، سأشرح لك ذلك خطوةً بخطوة.',
@@ -283,7 +283,7 @@ export const exchanges = {
       'Bi-t-taʾkīd, sa-ashraḥu laka dhālika khuṭwatan bi-khuṭwa.', [1, 5, 'formal-requests-2'])
   ],
   'delivery-problem': [
-    response(1, 'Yetkazilgan manzilni tekshirib ko‘raman.',
+    response(1, 'Yetkazilgan manzilni tekşirib köraman.',
       'Let me check the delivery address.',
       'Сейчас проверю адрес доставки.',
       'دعني أتحقّق من عنوان التسليم.',
@@ -291,7 +291,7 @@ export const exchanges = {
       'Daʿnī ataḥaqqaq min ʿunwān at-taslīm.')
   ],
   'maintenance': [
-    response(1, 'Ustani yuborishni tashkil qilaman.',
+    response(1, 'Ustani yuborişni taşkil qilaman.',
       'I’ll arrange for a technician to come.',
       'Я организую визит мастера.',
       'سأرتّب زيارة فنّي.', 'Bir teknisyenin gelmesini ayarlayacağım.',
@@ -299,14 +299,14 @@ export const exchanges = {
       'Sa-urattibu ziyārata fannī.')
   ],
   'formal-requests': [
-    response(3, 'Mahsulot hozir omborda yo‘q.',
+    response(3, 'Mahsulot hozir omborda yöq.',
       'The item is currently out of stock.', 'Сейчас товара нет на складе.',
       'المنتج غير متوفّر حاليًا.', 'Ürün şu anda stokta yok.',
       'Der Artikel ist derzeit nicht auf Lager.',
       'Al-muntaj ghayru mutawaffir ḥāliyyan.')
   ],
   'learning-strategies': [
-    response(1, 'Har bir xatboshini o‘z so‘zlaringiz bilan ovoz chiqarib qisqacha aytib ko‘ring.',
+    response(1, 'Har bir xatboşini öz sözlaringiz bilan ovoz çiqarib qisqaça aytib köring.',
       'Try summarizing each paragraph aloud in your own words.',
       'Попробуйте вслух пересказать каждый абзац своими словами.',
       'جرّب أن تلخّص كلّ فقرة بصوت عالٍ بكلماتك الخاصّة.',
@@ -316,7 +316,7 @@ export const exchanges = {
       ['reflection-1', 'reflection-6', 'formal-requests-5'])
   ],
   'apologising': [
-    response(1, 'Muammo yo‘q, xabar berganingiz uchun rahmat.',
+    response(1, 'Muammo yöq, xabar berganingiz uçun rahmat.',
       'No problem, thanks for letting me know.',
       'Ничего страшного, спасибо, что сообщили.',
       'لا بأس، شكرًا لإخباري.', 'Sorun değil, haber verdiğiniz için teşekkürler.',
@@ -324,7 +324,7 @@ export const exchanges = {
       'Lā baʾs, shukran li-ikhbārī.')
   ],
   'work': [
-    response(1, 'Juma kunigacha topshirish kerak.', 'It’s due on Friday.',
+    response(1, 'Juma kunigaça topşiriş kerak.', 'It’s due on Friday.',
       'Сдать нужно к пятнице.', 'الموعد النهائي يوم الجمعة.',
       'Son teslim tarihi cuma.', 'Die Frist endet am Freitag.',
       'Al-mawʿid an-nihāʾī yawm al-jumuʿa.')
@@ -332,7 +332,7 @@ export const exchanges = {
   'messages': [[4, 6]],
   'decisions': [[2, 3], [3, 4]],
   'feedback': [
-    response(3, 'Ha, bu tuzilmani ancha tushunarliroq qiladi.',
+    response(3, 'Ha, bu tuzilmani ança tuşunarliroq qiladi.',
       'Yes, that will make the structure much clearer.',
       'Да, это сделает структуру намного яснее.',
       'نعم، سيجعل ذلك البنية أكثر وضوحًا بكثير.',
@@ -345,7 +345,7 @@ export const exchanges = {
   'evaluating-evidence': [[3, 4, [1, 2, 5]]],
   'negotiating-priorities': [[1, 2, [3, 5, 6]]],
   'short-update': [
-    response(6, 'Albatta, xabaringizni kun tartibiga qo‘shib qo‘yaman.',
+    response(6, 'Albatta, xabaringizni kun tartibiga qöşib qöyaman.',
       'Sure, I’ll add your update to the agenda.',
       'Конечно, я внесу ваше сообщение в повестку дня.',
       'بالتأكيد، سأضيف تحديثك إلى جدول الأعمال.',

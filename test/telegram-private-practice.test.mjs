@@ -84,7 +84,7 @@ test('private chat grades word banks and gaps, branches dialogues and targets mi
     }
     await tap('nav:focus');
     assert.equal((await read()).kind, 'gap');
-    assert.match(outgoing.text, /Qayta mashq/);
+    assert.match(outgoing.text, /Qayta maşq/);
     const focus = await read();
     await db.prepare('UPDATE learners SET state_json=?,revision=revision+1 WHERE id=?')
       .bind(JSON.stringify({ base: 'uz', target: 'ar', courses: {} }), 'learner').run();
