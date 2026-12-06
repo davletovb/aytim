@@ -1,7 +1,7 @@
 # Aytim Content Quality, Curriculum Gaps & Granular Numbered-Level Audit
 
 > [!NOTE]
-> **Review Document Only — No Implementation Code Modified Yet (Revision 3).**
+> **Review Document Only — No Implementation Code Modified Yet (Revision 4).**
 > **Date:** 2026-12-05 · **Baseline:** `main` at commit `3f2f6de` · **Companion implementation plan:** [20-Level Curriculum & Exercise-Quality Implementation Plan](./phase-4-20-level-expansion-plan.md)
 
 This audit evaluates the live catalog on `main` (**8 levels · 64 lessons · 384 lesson phrases · 75 word groups · 541 vocabulary words · 31 stories · 69 curated dialogues** across all **30 ordered directions** for Uzbek, English, Russian, Modern Standard Arabic, Turkish, and German).
@@ -27,49 +27,49 @@ In [`gapQuestion`](../dist/practice.mjs#L68-L69), the gapped token is chosen det
 - Replaying a phrase always blanks the exact same longest word (often a compound noun or transparent internationalism like `Telefonnummer` or `Sendungsverfolgung`) while skipping high-value verbs, prepositions, case-marked articles, and collocations.
 - When `phrases[2]` in a lesson happens to be one of the 19 single-word translations (such as Uzbek `Keçirasiz.` or `Salom!`), blanking it leaves zero sentence context and zero capitalized distractors in `pool`.
 
-#### 3. Cross-Language Register & Headword Asymmetries
-- **Informal + formal collisions inside the same scene:** In `greetings` ([`dist/content.mjs`](../dist/content.mjs#L37-L53)), phrase 1 uses casual `Salom! / Привет! / Hallo!` while phrase 3 switches to formal `Qalaysiz? / Как у вас дела? / Wie geht es Ihnen? / Nasılsınız?`. In `hosting-meal-1` ([`dist/more-lessons.mjs`](../dist/more-lessons.mjs#L57)), `uz/ru/tr/de` use polite/plural `siz / вы / Sie` (`Kommen Sie am Sonntag zum Abendessen`), whereas Arabic `تعالَ` (`taʿāla`) uses singular masculine informal.
-- **UI vs. Lesson register split & zero informal dialogue practice:** UI instructions address Turkish (`Selam ver…`) and German (`Begrüße jemanden…`) learners informally (`sen`/`du`), while Uzbek and Russian UI copy uses formal `siz`/`вы`. Conversely, **100% of lessons** force formal `siz / вы / Sie` even when speaking to family, close friends, or housemates (`family`, `free-time`, `home-chores`, `cooking`). Learners never practice everyday `sen` / `ты` / `du` verb forms.
-- **Dictionary-style explanatory glosses & disambiguation hacks:**
-  - `word-pronouns-5` (`they`) renders as `sie (sie sind)` in German ([`dist/lesson-words.mjs`](../dist/lesson-words.mjs#L184)) on vocabulary cards and matching boards; `you` (`sen / siz`, `du / Sie`, `أنتَ / أنتِ`) packs multiple grammatical persons onto one card without showing verb agreement.
-  - `word-relatives-11` (`wife`) uses colloquial/traditional Turkish `hanım` ([`dist/lesson-words.mjs`](../dist/lesson-words.mjs#L33)) rather than neutral standard `eş`.
-  - Several entries read like dictionary definitions rather than natural headwords: `floor of a building`, `line (of people)`, `die Rechnung im Restaurant`, `paket olarak alınan yemek`, `продлевать срок пользования книгой`.
+#### 3. Register Framing & Headword Polish
+- **Unlabeled mixed-register toolkits vs. dialogue consistency:** `greetings` ([`dist/content.mjs`](../dist/content.mjs#L37-L53)) intentionally teaches casual `Salom! / Привет! / Hallo!` (`greetings-1`, locked in [`test/dialogues.test.mjs`](../test/dialogues.test.mjs#L153)) alongside polite `Qalaysiz? / Как у вас дела? / Wie geht es Ihnen? / Nasılsınız?` (`greetings-3`), and `hosting-meal-1` ([`dist/more-lessons.mjs`](../dist/more-lessons.mjs#L57)) correctly pairs MSA singular `تعالَ` (`taʿāla`, polite singular to one guest per [`dist/language-notes.mjs`](../dist/language-notes.mjs#L145) and [`test/translation-quality.test.mjs`](../test/translation-quality.test.mjs#L159)) with polite `siz / вы / Sie` in `uz/ru/tr/de` — yet lessons carry no explicit `register` metadata (`polite` / `casual` / `mixed`) explaining these conventions, and UI instructions address Turkish/German learners as `sen`/`du` while Uzbek/Russian UI uses `siz`/`вы`.
+- **Zero informal dialogue practice in lessons:** **100% of existing lessons** use polite `siz / вы / Sie` even when speaking to family, close friends, or housemates (`family`, `free-time`, `home-chores`, `cooking`), so learners never practice everyday `sen` / `ты` / `du` verb forms.
+- **Lexical glosses needing polish (vs. intentional disambiguation):**
+  - `word-pronouns-5` (`they`) intentionally renders as `sie (sie sind)` in German ([`dist/lesson-words.mjs`](../dist/lesson-words.mjs#L184), locked by [`test/lesson-flow.test.mjs`](../test/lesson-flow.test.mjs#L505-L512) and handled in [`dist/browser-speech.mjs`](../dist/browser-speech.mjs#L133-L142)) to disambiguate lowercase `sie` ("they" vs. "she") in scored questions, whereas `you` (`sen / siz`, `du / Sie`, `أنتَ / أنتِ`) needs dedicated casual vs. polite lesson practice to show verb agreement.
+  - `word-relatives-11` (`wife`) uses colloquial/traditional Turkish `hanım` ([`dist/lesson-words.mjs`](../dist/lesson-words.mjs#L33), flagged for Turkish review in [`docs/phase-3-curriculum-expansion-plan.md`](./phase-3-curriculum-expansion-plan.md#L52)); Note that bare Turkish `eş` is gender-neutral (*spouse*), so replacing `hanım` requires either gender-disambiguated `eş (kadın)` (preventing `tr → *` MCQ collisions against `husband`) or keeping `hanım` with a register note in `phraseGrammarHints`.
+  - Several entries read like dictionary definitions rather than concise headwords (`floor of a building`, `line (of people)`, `paket olarak alınan yemek`, `продлевать срок пользования книгой`), whereas `restaurant bill / die Rechnung im Restaurant` (`word-menu-8`) is intentionally qualified across languages so it will not collide with utility `bill / die Rechnung` in banking lessons.
 
-#### 4. Shallow Reading Comprehension & 100% Native-Language Quizzes
-- **85.3% literal detail lookup (`93 / 109` story questions):** Every single story question across Levels 1–5 (`57 / 57` across 17 stories) tests single-sentence factual recall (`detail`). Even at Levels 6–8 (`14` stories), 10 stories are 4–7 lines / `56–95` English words (`survey-decision` is 6 lines / `143` words, and the 3 extended readings are `145–210` words).
-- **Zero target-language reading prompts:** Both [`readingQuestions`](../dist/practice.mjs#L210-L214) (`prompt: prompt[base], from: base, to: base`) and [`renderStory`](../src/telegram-stories.mjs#L82-L86) ask and answer **every** story quiz in the learner's `base` language — even at Level 8 — despite all 109 prompts and 327 choices already being translated into all 6 languages (though note those 109 prompts and 327 choices do not yet carry Arabic `romanization` or Russian stress metadata, which must be authored when upper-level quizzes switch to `target`).
+#### 4. Shallow Reading Comprehension, Short Upper Passages & 100% Native-Language Quizzes
+- **85.3% literal detail lookup (`93 / 109` story questions) & short upper vignettes:** Every single story question across Levels 1–5 (`57 / 57` across 17 stories) and 7 of the 14 stories at Levels 6–8 (`keys`, `route-home`, `rain-barrel`, `leaking-tap`, `team`, `shelf-pilot`, `meeting-notes`) test only literal `detail`. Ten of the 14 upper-level stories are 4–7 lines / `56–95` English words (`rain-barrel`, `leaking-tap`, `meeting-notes`, and `team` are just 4–5 lines / `56–61` words; `survey-decision` is 6 lines / `143` words; the 3 extended readings are `145–210` words).
+- **Zero target-language reading prompts:** Both [`readingQuestions`](../dist/practice.mjs#L210-L214) (`prompt: prompt[base], from: base, to: base`) and [`renderStory`](../src/telegram-stories.mjs#L82-L86) ask and answer **every** story quiz in the learner's `base` language — even at Level 8 — despite all 109 prompts and 327 choices already being translated into all 6 languages (without Arabic `romanization` or Russian stress metadata yet).
 
 #### 5. Hidden Grammar Scaffolding & Memorization-Bound Checkpoints
 - **Dead-code alphabet & language notes:** [`alphabetSection`](../dist/app.mjs#L2332-L2354) and [`languageNotesSection`](../dist/app.mjs#L2357-L2366) are implemented (and `alphabet.mjs` is preloaded in [`dist/index.html`](../dist/index.html#L81)), yet [`renderVocabulary`](../dist/app.mjs#L2368-L2399) never calls either function — contradicting [`docs/curriculum.md`](./curriculum.md#L62-L66).
 - **Arabic-only inline usage hints:** `94 / 384` phrases carry `usage.ar` addressee hints, while **`0 / 384`** phrases carry usage/formality/grammar micro-notes for `uz`, `en`, `ru`, `tr`, or `de`.
-- **Zero unseen transfer items in lessons or checkpoints:** Every lesson previews all 6 phrases and tests those exact 6 strings; [`checkpointQuestions`](../dist/practice.mjs#L169-L191) re-samples only those 48 familiar level phrases, so `Daraja testi` never even samples whether learners can recombine taught words and grammar in an unseen sentence.
+- **Zero unseen transfer items in lessons or checkpoints:** Every lesson previews all 6 phrases and tests those exact 6 strings; [`checkpointQuestions`](../dist/practice.mjs#L169-L191) re-samples only those 48 familiar level phrases, so `Daraja testi` never samples whether learners can recombine taught words and grammar in an unseen sentence.
 
 > [!IMPORTANT]
-> Fixing MCQ and review cue leakage (3-way punctuation & English-verified POS homogeneity without introducing unfamiliar-phrase giveaways in lessons), multi-word curated gap-fills, and checkpoint transfer sampling will raise exercise quality across the **existing** 8 levels even before expanding the level count.
+> Fixing MCQ and review cue leakage (3-way punctuation & English-verified POS homogeneity without introducing unfamiliar-phrase giveaways in lessons), multi-word curated gap-fills, middle/upper reading inference, and checkpoint transfer sampling will raise exercise quality across the **existing** 8 levels even before expanding the level count.
 
 ---
 
-## 2. How to Improve Content Quality (Actionable Priorities)
+## 2. How to Improve Content Quality (Actionable Priorities — All Mapped to Plan Stages)
 
-1. **Eliminate MCQ & Review Cue Leakage Without Swapping in Familiarity Giveaways:**
+1. **Eliminate MCQ & Review Cue Leakage Without Swapping in Familiarity Giveaways (`Stage 1.1`):**
    - Supply 6-language editorially reviewed unit-scoped distractors (`unit.distractors`) for the 22 single-`?` / single-`!` units so in-lesson MCQs match 3-way terminal punctuation (`?`/`؟`, `!`, other) in `to` without contrasting 1 previewed phrase against 3 unfamiliar sentences, and restrict cross-lesson pooling in practice to **already completed or earlier-level unlocked lessons**.
-   - Classify vocabulary POS (`vocabShape`) using explicit `entry.pos` or English `'to '` infinitive + German `'der '|'die '|'das '` article checks (avoiding Turkish `-mak/-mek` false positives on nouns like `ekmek`, `yemek`, and `mercimek`), pooling across `group.words` → same-level `wordGroups` → **earlier unlocked levels** (`level < entry.level`, nearest first) in both [`makeQuestion`](../dist/engine.mjs#L70-L76) and [`fillers`](../dist/vocabulary-review.mjs#L38-L43).
-2. **Upgrade Gap-Fill Authoring (`gapQuestion` & `lesson-flow`):**
+   - Classify vocabulary POS (`vocabShape`) using explicit `entry.pos` or English `'to '` infinitive + German `'der '|'die '|'das '` article checks (avoiding Turkish `-mak/-mek` false positives on `ekmek`, `yemek`, and `mercimek`), pooling across `group.words` → same-level `wordGroups` → **earlier unlocked levels** (`level < entry.level`, nearest first) in both [`makeQuestion`](../dist/engine.mjs#L70-L76) and [`fillers`](../dist/vocabulary-review.mjs#L38-L43).
+2. **Upgrade Gap-Fill Authoring (`Stage 1.2`):**
    - Route lesson gap selection in [`dist/lesson-flow.mjs`](../dist/lesson-flow.mjs#L100) through [`gapCandidates`](../dist/practice.mjs#L35-L38) so single-word utterances like `Keçirasiz.` are never blanked into empty prompts, make curated `entry.gaps?.[target]` primary, and cascade distractor selection cleanly with a translation-MCQ fallback whenever `< 3` distinct distractors exist.
-3. **Prepare Structured Grammar & Register Hints (Hidden Data Layer First):**
-   - Build a dedicated hidden hints module (`dist/grammar-hints.mjs`) alongside [`dist/language-notes.mjs`](../dist/language-notes.mjs) storing 6-language level notes and phrase-level register/morphology explanations (`sen` vs. `siz`, `du` vs. `Sie`, case/suffix shifts) — keeping them hidden in UI while validated by tests until a clean UI surface is chosen.
-4. **Graduated Reading Progression & Target-Language Paraphrase Questions:**
-   - Replace weak single-line `detail` questions in place on existing upper-level 3-question stories (preserving `2/3` completion credit), and at the 20-level cutover transition upper-level reading quizzes to **paraphrased `target`-language questions** complete with Arabic `romanization` and Russian stress coverage.
-5. **Sample Unseen Recombinations in Level Checkpoints (`Daraja testi`):**
-   - Author checkpoint-only transfer sentences per level that recombine the level's taught vocabulary and grammar in fresh combinations. Keeping the existing `10/12` pass mark while including `2` unseen transfer items **samples transfer** within checkpoints and reduces pure phrase-shape memorization (requiring transfer items specifically to pass would be a separate grading-policy decision).
-6. **Maintain the Six-Language Native Editorial Sign-Off Gate:**
-   - Require independent 6-language native-speaker review (per [`docs/f03-translation-qa-2026-11-13.md`](./f03-translation-qa-2026-11-13.md) §5) on all newly authored phrases, unit distractors, words, alternative word orders, dialogue distractors, rewritten/new story questions, and checkpoint transfer sentences, alongside `numberWords` speech-normalization parity in [`dist/skill-lab.mjs`](../dist/skill-lab.mjs#L44-L51).
+3. **Prepare Target, Phrase & Pair-Contrastive Grammar/Register Hints (`Stage 3` & `Stage 4`):**
+   - Build `dist/grammar-hints.mjs` alongside [`dist/language-notes.mjs`](../dist/language-notes.mjs) storing 6-language `levelGrammarNotes[target][level]`, `phraseGrammarHints[entryId][target]`, and **pair-specific contrastive `pairGrammarNotes[base>target]`** (false friends, article transfer, SOV vs. SVO framing) — kept hidden in UI per product decision while validated by tests — plus explicit unit `register` tags and dialogue/UI register audits.
+4. **Graduated Reading Depth, Passage Length, Genre Diversity & Target-Language Prompts (`Stage 1.3`, `Stage 4`, `Stage 5`):**
+   - Rewrite 1 `detail` question in place into a `cause-effect` / `inference` / `evidence` question across **all 7 remaining all-`detail` upper stories and 7 middle-band stories** (preserving `2/3` and `3/4` completion credit); expand the ultra-short 4–5 line upper stories (`rain-barrel`, `leaking-tap`, `meeting-notes`, `team`) to `110–145` words by appending lines `5..8`; author the 11 new stories across **diverse functional genres** (schedules, fare notices, casual chat threads, voicemails, dosage leaflets, return policies, emails, two-source memos); and switch upper-level quizzes to **paraphrased `target`-language prompts** with full Arabic `romanization` and Russian stress.
+5. **Sample Unseen Checkpoint Transfer, Guided Response Writing & Multi-Turn Listening Prep (`Stage 6`):**
+   - Sample `2` unseen recombination sentences per `Daraja testi` under the `10/12` pass mark; upgrade `Level 8+` Writing rounds with **morphological minimal-pair distractors** and **guided prompt-response tile building** (`task: 'respond'` to a target-language conversational cue); and author/validate **20 multi-turn listening comprehension scenes** (`dist/listening-scenes.mjs`, with per-turn speaker/voice metadata and 2 comprehension questions per scene), deferring only multi-voice SSML audio generation (`src/speech.mjs`) to a dedicated audio follow-up.
+6. **Maintain the Six-Language Native Editorial Sign-Off Gate (`Stages 1, 2, 4, 5, 6`):**
+   - Require independent 6-language native-speaker review (per [`docs/f03-translation-qa-2026-11-13.md`](./f03-translation-qa-2026-11-13.md) §5) on all newly authored or rewritten content, alongside `numberWords` speech-normalization parity in [`dist/skill-lab.mjs`](../dist/skill-lab.mjs#L44-L51).
 
 ---
 
 ## 3. Content & Curriculum Gaps
 
-### A. Lexical Gaps in the 541-Word Catalog
+### A. Lexical Gaps in the 541-Word Catalog (Addressed in `Stages 4 & 5`)
 An automated audit of [`dist/words.mjs`](../dist/words.mjs), [`dist/more-words.mjs`](../dist/more-words.mjs), and [`dist/lesson-words.mjs`](../dist/lesson-words.mjs) reveals sharp imbalances:
 
 | Category | Current State | Specific Missing High-Frequency Items |
@@ -84,15 +84,15 @@ An automated audit of [`dist/words.mjs`](../dist/words.mjs), [`dist/more-words.m
 | **Transport & Urban Life** | Missing everyday city mobility | `car`, `taxi`, `metro / subway`, `bicycle`, `driver`, `traffic`, `crosswalk`, `parking` |
 | **Digital Life & Everyday Admin** | Only `link, file, subject line, group chat` at L8 | `internet / Wi-Fi`, `password`, `charger`, `battery`, `computer / laptop`, `website`, `email`, `app`, `account`, `contract`, `rent` |
 
-### B. Grammatical & Morphological Progression Gaps
-- **No deliberate morphological spiral:** Sentences jump from present-tense statements at Levels 1–2 to passives (`bakery-1`), conditionals (`outdoors-6`, `compare-4`), pluperfects (`story-4`), and relative clauses (`messages-3`) without dedicated practice on **negation**, **plural formation** (crucial in Arabic broken plurals & German/Russian plurals), **past/future tense building**, **modal verbs** (`can / must / should / want`), or **case/suffix patterns** (Uzbek/Turkish agglutinative suffixes; Russian/German cases; Arabic `iḍāfa` and verb patterns).
+### B. Grammatical & Morphological Progression Gaps (Addressed in `Stages 3, 4, 5 & 6`)
+- **No deliberate morphological spiral:** Sentences jump from present-tense statements at Levels 1–2 to passives (`bakery-1`), conditionals (`outdoors-6`, `compare-4`), pluperfects (`story-4`), and relative clauses (`messages-3`) without dedicated per-level morphological targets (**negation**, **plural formation**, **past/future tense building**, **modal verbs**, and **case/suffix patterns**).
 - **Informal vs. Formal Register Blind Spot:** Learners are told `sen/ты/du` exists in `pronouns`, yet never encounter or build a single informal sentence across 64 lessons.
-- **Zero Contrastive / Pair-Specific Guidance:** Uzbek↔Turkish learners get no notes on false friends or suffix differences; Russian/Uzbek/Turkish→English/German/Arabic learners get no targeted practice on definite/indefinite articles (`a/the`, `der/die/das`, `الـ`).
+- **Zero Contrastive / Pair-Specific Guidance:** Uzbek↔Turkish learners get no notes on false friends or suffix differences; Russian/Uzbek/Turkish→English/German/Arabic learners get no targeted notes on definite/indefinite articles (`a/the`, `der/die/das`, `الـ`).
 
-### C. Skill & Discourse Gaps
-- **Listening:** 100% isolated single sentences — no short 2–4 turn dialogues, station/airport announcements, or voicemail messages where learners extract key details (time, platform, price, reason).
-- **Productive Writing:** 100% full-sentence word-bank reordering — no morphological tile selection (choosing the right inflected form in context), guided prompt responses, or multi-sentence message assembly.
-- **Reading Genres:** Almost exclusively third-person narrative vignettes — missing real-world functional genres (chat threads, public notices, schedules, product comparisons, workplace emails, two-perspective discussions).
+### C. Skill & Discourse Gaps (Addressed in `Stages 4, 5 & 6`; Multi-Turn Audio Generation Deferred)
+- **Listening:** 100% isolated single sentences — no short 2–4 turn dialogues, station/airport announcements, or voicemail messages where learners extract key details. *(Note: `dist/listening-scenes.mjs` prepares the 20 multi-turn scripts, speaker/voice tags, transcripts, and comprehension questions in Stage 6.3, while multi-voice SSML synthesis in [`src/speech.mjs`](../src/speech.mjs#L41-L56) is deferred to a separate audio task.)*
+- **Productive Writing:** 100% full-sentence word-bank reordering of a memorized base-language prompt — no morphological minimal-pair tile selection or guided target-language prompt responses (`task: 'respond'`, added in Stage 6.2).
+- **Reading Genres:** Almost exclusively third-person narrative vignettes — missing functional genres (chat threads, public notices/schedules, dosage leaflets, return policies, workplace emails, two-perspective memos, added across the 11 new stories in Stages 4–5).
 
 ---
 
@@ -152,5 +152,5 @@ flowchart LR
    - Sample randomly across all reviewed multi-word `writingPhrases` in [`createSkillRound`](../dist/skill-lab.mjs#L29-L31), and derive the open-ended speaking onset level from `units.find(u => u.id === 'directions').level`.
 4. **Level Descriptions, Explicit Word IDs, Tones, Story Metadata & Telegram Copy ([`dist/journey.mjs`](../dist/journey.mjs#L8-L33), [`dist/catalog.mjs`](../dist/catalog.mjs#L12-L18), [`dist/words.mjs`](../dist/words.mjs#L5-L8), [`dist/extended-stories.mjs`](../dist/extended-stories.mjs#L426-L431), [`src/telegram-copy.mjs`](../src/telegram-copy.mjs#L33)):**
    - Author 20 six-language `stepDescriptions`, preserve explicit `entry.id ??= ...` on relocated vocabulary entries, switch `catalog.mjs` tones to modulo indexing, attach explicit `kind` tags in `extended-stories.mjs`, and update Telegram's `{level}/8` status copy to `{level}/{total}`.
-5. **Adaptive Placement & Path UX ([`dist/journey.mjs`](../dist/journey.mjs#L149-L187), [`dist/practice.mjs`](../dist/practice.mjs#L155-L159), [`dist/copy.mjs`](../dist/copy.mjs#L37)):**
-   - Replace the `2 × maxLevel` (`40`-question) linear scan and hardcoded *"16 questions"* copy with a bracketed 2-stage placement (`<= 14` questions without a slip, `<= 15` with a 1-slip tie-breaker), and auto-collapse completed earlier levels in the path UI.
+5. **Adaptive Placement & Path UX ([`dist/journey.mjs`](../dist/journey.mjs#L149-L187), [`dist/practice.mjs`](../dist/practice.mjs#L155-L159), [`dist/copy.mjs`](../dist/copy.mjs#L37), [`dist/app.mjs`](../dist/app.mjs#L711)):**
+   - Replace the `2 × maxLevel` (`40`-question) linear scan and hardcoded *"16 questions"* copy with a bracketed 2-stage placement (`<= 14` questions without a slip, `<= 15` with a 1-slip tie-breaker), keeping [`dist/app.mjs`](../dist/app.mjs#L711)'s active-only `<details class="unit-group">` expansion (`bright.css` already cycles colors modulo 6 via `:nth-child(6n+…)`).
