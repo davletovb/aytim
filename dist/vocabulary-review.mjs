@@ -1,4 +1,4 @@
-import { searchText, shuffled } from './engine.mjs';
+import { searchText, sentencePunctuationClass, shuffled, vocabShape } from './engine.mjs';
 import { objectiveMode, objectiveModes, writtenModes } from './vocabulary-progress.mjs';
 
 // Every review round tests both directions, in both formats, and listening.
@@ -35,11 +35,19 @@ export function reviewBatch(queue, base, target, limit = reviewRoundSize) {
   return uniqueEntries(queue, base, target).slice(0, limit);
 }
 
-function fillers(entries, pool, base, target, count, random, reference = entries[0]) {
-  const sameKind = entry => entry.id.startsWith('word-') === reference.id.startsWith('word-');
+function fillers(entries, pool, from, to, count, random, reference = entries[0]) {
+  const isWord = reference.id.startsWith('word-');
+  const sameKind = entry => entry.id.startsWith('word-') === isWord;
+  const sameShape = entry => isWord
+    ? vocabShape(entry) === vocabShape(reference)
+    : sentencePunctuationClass(entry.text[to]) === sentencePunctuationClass(reference.text[to]);
   const candidates = shuffled(pool.filter(entry => !entries.some(q => q.id === entry.id)), random);
-  const ordered = [...candidates.filter(sameKind), ...candidates.filter(entry => !sameKind(entry))];
-  return uniqueEntries(ordered, base, target, new Set(entries)).slice(0, count);
+  const ordered = [
+    ...candidates.filter(entry => sameKind(entry) && sameShape(entry)),
+    ...candidates.filter(entry => sameKind(entry) && !sameShape(entry)),
+    ...candidates.filter(entry => !sameKind(entry))
+  ];
+  return uniqueEntries(ordered, from, to, new Set(entries)).slice(0, count);
 }
 
 // Splits entries into the fewest boards of at most `size`, as evenly as

@@ -1,6 +1,7 @@
 import { codes, phrases, units } from './content.mjs';
 import { lessonExchanges } from './dialogues.mjs';
-import { words } from './words.mjs';
+import { words, wordGroups } from './words.mjs';
+import { lessonTopics } from './lesson-words.mjs';
 import { recordVocabularyAttempts } from './vocabulary-progress.mjs';
 
 export const defaultPair = { base: 'uz', target: 'en' };
@@ -13,6 +14,26 @@ export const dialogueReviewEntries = units.flatMap(unit =>
   lessonExchanges(unit).map(({ reply }) => reply).filter(entry => entry.id.startsWith('dialogue-'))
 );
 const reviewEntries = [...phrases, ...words, ...dialogueReviewEntries];
+const unitByPhraseId = new Map(units.flatMap(unit => unit.phrases.map(entry => [entry.id, unit])));
+const teachingUnitByGroup = new Map(Object.entries(lessonTopics).flatMap(([unitId, groupIds]) => {
+  const unit = units.find(candidate => candidate.id === unitId);
+  return unit ? groupIds.map(groupId => [groupId, unit]) : [];
+}));
+
+export function sentencePunctuationClass(text) {
+  const trimmed = String(text ?? '').trim();
+  if (/[?؟]$/u.test(trimmed)) return 'question';
+  if (/!$/u.test(trimmed)) return 'exclamation';
+  return 'period';
+}
+
+export function vocabShape(entry) {
+  if (entry?.pos) return entry.pos;
+  const english = String(entry?.text?.en ?? '');
+  if (english.startsWith('to ')) return 'verb';
+  if (/^(der|die|das)\s/u.test(String(entry?.text?.de ?? ''))) return 'noun';
+  return 'modifier';
+}
 
 // A first visit opens in the visitor's own language when Aytim has it. Someone
 // whose language Aytim also teaches starts out learning English; an English
@@ -43,7 +64,7 @@ export function newCourse() {
 }
 
 export function completed(unit, course) {
-  return (course.best[unit.id] ?? 0) >= passingScore;
+  return Boolean(unit && course?.best && (course.best[unit.id] ?? 0) >= passingScore);
 }
 
 // A repeatable source of randomness. A lesson is built from one of these, so
@@ -67,16 +88,72 @@ export function shuffled(items, random = Math.random) {
   return result;
 }
 
-export function makeQuestion(entries, entry, index, base, target, random) {
+export function makeQuestion(entries, entry, index, base, target, random = Math.random, { course = null, inLesson = false } = {}) {
   const from = index % 2 === 0 ? target : base;
   const to = from === target ? base : target;
-  const distractors = shuffled(entries.filter(phrase => phrase.id !== entry.id), random).slice(0, 3);
+  const pickDistinct = tiers => {
+    const seen = new Set([searchText(entry.text[to])]);
+    const picked = [];
+    for (const tier of tiers) {
+      if (!tier.length) continue;
+      for (const candidate of shuffled(tier, random)) {
+        if (candidate.id === entry.id || !candidate.text?.[to]) continue;
+        const key = searchText(candidate.text[to]);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        picked.push(candidate);
+        if (picked.length === 3) return picked;
+      }
+    }
+    return picked;
+  };
+  const level = entry.level ?? 1;
+  let tiers;
+  if (entry.id?.startsWith('word-')) {
+    const shape = vocabShape(entry);
+    const sameLevelUnlocked = wordGroups.filter(group =>
+      group.level === level && group.words !== entries &&
+      (course ? completed(teachingUnitByGroup.get(group.id), course) : !inLesson)
+    ).flatMap(group => group.words).filter(word => vocabShape(word) === shape);
+    const earlierLevels = [];
+    for (let earlier = level - 1; earlier >= 1; earlier--) {
+      earlierLevels.push(wordGroups.filter(group => group.level === earlier)
+        .flatMap(group => group.words).filter(word => vocabShape(word) === shape));
+    }
+    tiers = [
+      entries.filter(word => vocabShape(word) === shape),
+      sameLevelUnlocked,
+      ...earlierLevels,
+      entries
+    ];
+  } else {
+    const punct = sentencePunctuationClass(entry.text[to]);
+    const unit = unitByPhraseId.get(entry.id);
+    const sameLevelUnlocked = units.filter(other =>
+      other.level === level && other.id !== unit?.id &&
+      (course ? completed(other, course) : !inLesson)
+    ).flatMap(other => other.phrases).filter(phrase => sentencePunctuationClass(phrase.text[to]) === punct);
+    const earlierLevels = [];
+    for (let earlier = level - 1; earlier >= 1; earlier--) {
+      earlierLevels.push(units.filter(other => other.level === earlier)
+        .flatMap(other => other.phrases).filter(phrase => sentencePunctuationClass(phrase.text[to]) === punct));
+    }
+    tiers = [
+      entries.filter(phrase => sentencePunctuationClass(phrase.text[to]) === punct),
+      (unit?.distractors ?? []).filter(phrase => sentencePunctuationClass(phrase.text[to]) === punct),
+      sameLevelUnlocked,
+      ...earlierLevels,
+      entries
+    ];
+  }
+  const distractors = pickDistinct(tiers);
   const options = shuffled([entry, ...distractors], random);
   return { entry, from, to, options };
 }
 
-export function lessonQuestions(unit, base, target, random = Math.random) {
-  return shuffled(unit.phrases, random).map((entry, index) => makeQuestion(unit.phrases, entry, index, base, target, random));
+export function lessonQuestions(unit, base, target, random = Math.random, course = null) {
+  return shuffled(unit.phrases, random).map((entry, index) =>
+    makeQuestion(unit.phrases, entry, index, base, target, random, { course, inLesson: true }));
 }
 
 export function saveLesson(course, unit, answers, now = Date.now()) {

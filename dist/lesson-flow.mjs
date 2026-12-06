@@ -1,5 +1,5 @@
 import { makeQuestion, shuffled } from './engine.mjs';
-import { practiceQuestion } from './practice.mjs';
+import { gapCandidates, practiceQuestion } from './practice.mjs';
 import { lessonVocabularyGroups, needsSupport } from './journey.mjs';
 import { matchesReference } from './skill-lab.mjs';
 import { makeWordBank, writingPhrases } from './word-bank.mjs';
@@ -30,9 +30,9 @@ function choose(entries, random) {
   return entries[Math.floor(random() * entries.length)];
 }
 
-function objective(unit, entry, base, target, random, type = 'translation') {
+function objective(unit, entry, base, target, random, type = 'translation', course = null) {
   return {
-    ...makeQuestion(unit.phrases, entry, type === 'reverse-translation' ? 1 : 0, base, target, random),
+    ...makeQuestion(unit.phrases, entry, type === 'reverse-translation' ? 1 : 0, base, target, random, { course, inLesson: true }),
     task: type, core: true
   };
 }
@@ -67,6 +67,7 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
   }
   const phrases = shuffled(unit.phrases, random);
   if (phrases.length < 5) throw new RangeError('Lesson requires at least five phrases');
+  const context = { course, inLesson: true };
   // Never show a single-tile ordering exercise. Writing uses the lesson's longest
   // phrase (ties in lesson order), whose accepted word orders are listed in word-orders.mjs.
   const bankEntries = writingPhrases(unit.phrases, target);
@@ -76,11 +77,11 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
     task: 'write', entry: writingEntry, core: true, openEnded: false, from: base, to: target,
     wordBank: makeWordBank(writingEntry, target, random, unit.phrases)
   });
-  const writingTask = writingEntry ? writeTask() : objective(unit, phrases[3], base, target, random);
+  const writingTask = writingEntry ? writeTask() : objective(unit, phrases[3], base, target, random, 'translation', course);
   const dictationTask = dictationEntry
     ? { task: 'dictation', entry: dictationEntry, core: true, from: target, to: target,
         wordBank: makeWordBank(dictationEntry, target, random, unit.phrases) }
-    : { ...practiceQuestion('listen', phrases[1], 1, base, target, random), core: true };
+    : { ...practiceQuestion('listen', phrases[1], 1, base, target, random, unit.phrases, context), core: true };
   // The lesson's share of the level's vocabulary, presented in group-aligned
   // cards of at most eight words before the question that asks about one of
   // them, so no word is tested before it is taught.
@@ -90,29 +91,33 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
     ? [...wordIntroChunks(vocabularyGroups).map(chunk => ({
          task: 'word-intro', entry: chunk[0], examples: chunk, core: false
        })),
-       { ...practiceQuestion('words', choose(vocabulary, random), 0, base, target, random),
+       { ...practiceQuestion('words', choose(vocabulary, random), 0, base, target, random, undefined, context),
          task: 'word-meaning', core: true }]
-    : [objective(unit, phrases[3], base, target, random)];
+    : [objective(unit, phrases[3], base, target, random, 'translation', course)];
+  const gapPool = gapCandidates(phrases, target);
+  const gapEntry = gapPool.includes(phrases[2])
+    ? phrases[2]
+    : (gapPool.find(entry => entry !== phrases[0] && entry !== phrases[1]) ?? gapPool[0]);
   const lesson = [
     intro(phrases[0], [...unit.phrases, ...(unit.examples ?? [])]),
-    objective(unit, phrases[0], base, target, random),
-    { ...practiceQuestion('listen', phrases[1], 1, base, target, random), core: true },
-    { ...practiceQuestion('gap', phrases[2], 2, base, target, random), core: true },
+    objective(unit, phrases[0], base, target, random, 'translation', course),
+    { ...practiceQuestion('listen', phrases[1], 1, base, target, random, unit.phrases, context), core: true },
+    { ...practiceQuestion('gap', gapEntry, 2, base, target, random, unit.phrases, context), core: true },
     writingTask,
-    objective(unit, phrases[4], base, target, random, 'reverse-translation'),
+    objective(unit, phrases[4], base, target, random, 'reverse-translation', course),
     dictationTask,
     { task: 'speak', entry: phrases[0], core: false },
     ...vocabularyCards,
-    objective(unit, phrases[phrases.length - 1], base, target, random, 'final-choice')
+    objective(unit, phrases[phrases.length - 1], base, target, random, 'final-choice', course)
   ];
   // Target an observable weakness with a scored, objectively graded question. Its inclusion is
   // reflected in the displayed total and the 80% passing threshold.
   if (needsSupport(course, 'listening')) {
-    lesson.splice(-1, 0, { ...practiceQuestion('listen', choose(phrases, random), 0, base, target, random), core: true });
+    lesson.splice(-1, 0, { ...practiceQuestion('listen', choose(phrases, random), 0, base, target, random, unit.phrases, context), core: true });
   } else if (needsSupport(course, 'recall')) {
-    lesson.splice(-1, 0, writingEntry ? writeTask() : objective(unit, phrases[2], base, target, random));
+    lesson.splice(-1, 0, writingEntry ? writeTask() : objective(unit, phrases[2], base, target, random, 'translation', course));
   } else if (needsSupport(course, 'reading')) {
-    lesson.splice(-1, 0, { ...objective(unit, phrases[2], base, target, random, 'reading-practice'), core: true });
+    lesson.splice(-1, 0, { ...objective(unit, phrases[2], base, target, random, 'reading-practice', course), core: true });
   }
   if (lessonQuestionTotal(lesson) < 1 || lesson.some(task => task.core !== isQuestion(task))) {
     throw new Error('Invalid lesson questions');

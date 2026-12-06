@@ -130,3 +130,19 @@ test('Telegram stories enforce level access and explain the first answer in rich
     await mf.dispose();
   }
 });
+
+test('every Telegram story question points to an in-range question and valid supporting sentence indices', async () => {
+  const { storyQuestions, storyRevision } = await import('../src/telegram-stories.mjs');
+  assert.equal(Object.keys(storyQuestions).length, stories.length);
+  for (const story of stories) {
+    const entry = storyQuestions[story.id];
+    assert.ok(Array.isArray(entry) && entry.length >= 2, story.id + ': missing storyQuestions entry');
+    const [questionIndex, ...evidence] = entry;
+    assert.ok(Number.isInteger(questionIndex) && questionIndex >= 0 && questionIndex < story.questions.length, story.id + ': invalid questionIndex');
+    assert.equal(new Set(evidence).size, evidence.length, story.id + ': duplicate evidence index');
+    for (const lineIndex of evidence) {
+      assert.ok(Number.isInteger(lineIndex) && lineIndex >= 0 && lineIndex < story.lines.length, story.id + ': invalid lineIndex ' + lineIndex);
+    }
+    assert.ok(await storyRevision(story), story.id + ': revision');
+  }
+});

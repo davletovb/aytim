@@ -504,9 +504,40 @@ test('an interrupted lesson resumes only for the learner who left it', () => {
 
 test('German plural pronoun "they" carries sentence context in scored questions', async () => {
   const { checkpointQuestions } = await import('../dist/practice.mjs');
-  const questions = checkpointQuestions(1, 'en', 'de', seededRandom(47));
+  const questions = checkpointQuestions(1, 'en', 'de', seededRandom(7));
   const theyQuestion = questions.find(question => (question.studyEntry ?? question.entry)?.id === 'word-pronouns-5');
-  assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 47 checkpoint');
+  assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 7 checkpoint');
   assert.equal(theyQuestion.entry.text.de, 'sie (sie sind)');
   assert.notEqual(theyQuestion.entry.text.de, 'sie');
+});
+
+test('lessons never pick single-word utterances for gap or pull distractors from uncompleted future lessons', () => {
+  const wordCount = text => [...text.matchAll(/[\p{L}\p{M}]+(?:[’‘'-][\p{L}\p{M}]+)*/gu)].length;
+  for (const unit of units) {
+    const allowedUnitIds = new Set([
+      ...unit.phrases.map(entry => entry.id),
+      ...(unit.distractors ?? []).map(entry => entry.id),
+      ...lessonVocabulary(unit).map(entry => entry.id)
+    ]);
+    for (const base of codes) for (const target of codes.filter(code => code !== base)) {
+      for (const seed of [1, 2, 3, 4]) {
+        const activities = buildLessonActivities(unit, newCourse(), base, target, seededRandom(seed));
+        const gapTask = activities.find(item => item.task === 'gap');
+        assert.ok(gapTask, unit.id + ' ' + target);
+        assert.ok(
+          wordCount(gapTask.studyEntry.text[target]) > 1,
+          `${unit.id} (${target}) selected single-word "${gapTask.studyEntry.text[target]}" for gap`
+        );
+        for (const item of activities.filter(task => task.options)) {
+          if (item.task === 'gap') continue;
+          for (const option of item.options) {
+            assert.ok(
+              allowedUnitIds.has(option.id) || (option.level ?? 0) < unit.level,
+              `${unit.id} (${base}>${target}) leaked uncompleted option ${option.id} (L${option.level})`
+            );
+          }
+        }
+      }
+    }
+  }
 });

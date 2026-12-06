@@ -61,7 +61,7 @@ function exerciseFor(kind, unit, entry, base, target, random, speaker = 'm') {
   }
   if (kind === 'gap') {
     const q = practiceQuestion('gap', entry, 0, base, target, random, unit.phrases);
-    if (q.options.length < 2) return null;
+    if (!q.gap || q.options.length < 2) return null;
     return {
       prompt: q.gap.before + '____' + q.gap.after, answer: entry.text[target],
       options: q.options.map(option => option.text[target]),

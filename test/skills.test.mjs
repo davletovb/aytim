@@ -110,8 +110,21 @@ test('reference comparison normalizes Russian yo/ye, Arabic orthography and digi
   assert.equal(matchesReference("to'rt ta olma", 'tört ta olma', 'uz'), true);
   assert.equal(matchesReference('besh', '5', 'uz'), true);
   assert.equal(matchesReference('4', 'tort', 'uz'), false);
+  assert.equal(matchesReference('ön ikki daqiqa', '12 daqiqa', 'uz'), true);
+  assert.equal(matchesReference("o'n besh", '15', 'uz'), true);
+  assert.equal(matchesReference('qirq va töqson', '40 va 90', 'uz'), true);
+  assert.equal(matchesReference('bir ming', '1,000', 'uz'), true);
+  assert.equal(matchesReference('on iki dakika', '12 dakika', 'tr'), true);
+  assert.equal(matchesReference('on beş ve kırk', '15 ve 40', 'tr'), true);
+  assert.equal(matchesReference('yüz ve bin', '100 ve 1.000', 'tr'), true);
+  assert.equal(matchesReference('اثنا عشر دقيقة', '12 دقيقة', 'ar'), true);
+  assert.equal(matchesReference('خمسة عشر وأربعون', '15 و 40', 'ar'), true);
+  assert.equal(matchesReference('مئة وألف', '100 و 1,000', 'ar'), true);
   assert.equal(matchesReference('3 apples', 'three apples', 'en'), true);
+  assert.equal(matchesReference('one thousand', '1,000', 'en'), true);
   assert.equal(matchesReference('в 2 часа', 'в два часа', 'ru'), true);
+  assert.equal(matchesReference('сорок и тысяча', '40 и 1000', 'ru'), true);
+  assert.equal(matchesReference('vierzig und tausend', '40 und 1.000', 'de'), true);
 });
 
 
