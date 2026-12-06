@@ -1,8 +1,8 @@
 # Aytim Content Quality, Curriculum Gaps & Granular Numbered-Level Audit
 
 > [!NOTE]
-> **Review Document Only — No Implementation Code Modified Yet.**
-> **Date:** 2026-12-05 · **Baseline:** `main` at commit `3f2f6de` · **Companion implementation plan:** [Phase 4: Exercise Quality Fixes & Re-Indexed 20-Level Plan](./phase-4-20-level-expansion-plan.md)
+> **Review Document Only — No Implementation Code Modified Yet (Revision 2).**
+> **Date:** 2026-12-05 · **Baseline:** `main` at commit `3f2f6de` · **Companion implementation plan:** [20-Level Curriculum & Exercise-Quality Implementation Plan](./phase-4-20-level-expansion-plan.md)
 
 This audit evaluates the live catalog on `main` (**8 levels · 64 lessons · 384 lesson phrases · 75 word groups · 541 vocabulary words · 31 stories · 69 curated dialogues** across all **30 ordered directions** for Uzbek, English, Russian, Modern Standard Arabic, Turkish, and German).
 
@@ -17,10 +17,10 @@ This audit evaluates the live catalog on `main` (**8 levels · 64 lessons · 384
 
 ### Key Quality Weaknesses Found in the Live Catalog
 
-#### 1. Surface-Cue Leakage ("Test-Wiseness") in MCQs
-Because [`makeQuestion`](../dist/engine.mjs#L70-L76) draws all 3 distractors strictly from the same 6-phrase lesson or 6–8 word group, surface formatting often gives away the answer without reading comprehension:
-- **Punctuation giveaway in 21 / 64 lessons (33%):** Twenty-one lessons (`greetings`, `colors`, `where-things-are`, `family`, `apartment`, `free-time`, `outdoors`, `home-chores`, `telling-time`, `cooking`, `changing-plans`, `opinions`, `compare`, `describing-people`, `instructions`, `formal-requests`, `apologising`, `decisions`, `feedback`, `meeting-summary`, `negotiating-priorities`) contain **exactly one question (`?` / `؟`)** among five statements (and `polite-requests` has **one `!`**). Whenever that item is tested in forward or reverse translation, it is the **only** choice with `?` — and when it appears as a distractor for a statement, learners eliminate it immediately.
-- **Part-of-speech giveaway in 30 / 75 word groups (13 with a singleton POS):** Groups such as `ordering`, `takeaway-words`, `appointments`, `booking-conditions`, `garden`, `repairs`, `formal-correspondence`, `learning-tools`, `delivery-words`, and `messaging` place **1 verb alongside 5–7 nouns** (while `body-and-rest` has 7 nouns + 1 adjective `tetik / refreshed`, and `plans-and-frequency` has 7 adverbs + 1 noun `die Freizeit`). Across all six languages, morphology instantly exposes the odd item out (`to …` in English, `-moq` in Uzbek, `-mak/-mek` in Turkish, `-ть` in Russian, capitalized `der/die/das` nouns vs. lowercase verb in German).
+#### 1. Surface-Cue Leakage ("Test-Wiseness") in MCQs & Vocabulary Review
+Because [`makeQuestion`](../dist/engine.mjs#L70-L76) draws all 3 distractors strictly from the same 6-phrase lesson or 6–8 word group — and [`fillers`](../dist/vocabulary-review.mjs#L38-L43) in objective vocabulary review only separates `word-` IDs from phrase IDs — surface formatting often gives away the answer without reading comprehension:
+- **Punctuation giveaway in 21 / 64 lessons (`20` in Turkish):** Twenty-one lessons (`greetings`, `colors` in `uz/en/ru/ar/de` — Turkish `colors-4` is also a question, `where-things-are`, `family`, `apartment`, `free-time`, `outdoors`, `home-chores`, `telling-time`, `cooking`, `changing-plans`, `opinions`, `compare`, `describing-people`, `instructions`, `formal-requests`, `apologising`, `decisions`, `feedback`, `meeting-summary`, `negotiating-priorities`) contain **exactly one question (`?` / `؟`)** among five statements (and `polite-requests` has **one `!`**). Whenever that item is tested in forward or reverse translation, it is the **only** choice with `?`/`؟` in the displayed option language — and when it appears as a distractor for a statement, learners eliminate it immediately.
+- **Part-of-speech giveaway in 30 / 75 word groups (13 with a singleton POS) & in review rounds:** Groups such as `ordering`, `takeaway-words`, `appointments`, `booking-conditions`, `garden`, `repairs`, `formal-correspondence`, `learning-tools`, `delivery-words`, and `messaging` place **1 verb alongside 5–7 nouns** (while `body-and-rest` has 7 nouns + 1 adjective `tetik / refreshed`, and `plans-and-frequency` has 7 adverbs + 1 noun `die Freizeit`). The same mismatch occurs in Web and Telegram vocabulary review via [`createReviewRound`](../dist/vocabulary-review.mjs#L66-L81) (e.g., offering *to reply* alongside *workload*, *balance*, and *risk*). Across all six languages, morphology exposes the odd item out (`to …` in English, `-moq` in Uzbek, `-mak/-mek` in Turkish, `-ть` in Russian, capitalized `der/die/das` nouns vs. lowercase verb in German).
 
 #### 2. Deterministic, Non-Pedagogical Gap Selection
 In [`gapQuestion`](../dist/practice.mjs#L68-L69), the gapped token is chosen deterministically as the **longest character-length word** after token 0:
@@ -36,34 +36,34 @@ In [`gapQuestion`](../dist/practice.mjs#L68-L69), the gapped token is chosen det
   - Several entries read like dictionary definitions rather than natural headwords: `floor of a building`, `line (of people)`, `die Rechnung im Restaurant`, `paket olarak alınan yemek`, `продлевать срок пользования книгой`.
 
 #### 4. Shallow Reading Comprehension & 100% Native-Language Quizzes
-- **85.3% literal detail lookup (`93 / 109` story questions):** Every single story question across Levels 1–5 (`47 / 47`) tests single-sentence factual recall (`detail`). Even at Levels 6–8, 11 of the 14 stories remain 4–7 lines long (56–95 words).
-- **Zero target-language reading prompts:** Both [`readingQuestions`](../dist/practice.mjs#L210-L214) (`prompt: prompt[base], from: base, to: base`) and [`renderStory`](../src/telegram-stories.mjs#L82-L86) ask and answer **every** story quiz in the learner's `base` language — even at Level 8 — despite all 109 prompts and 327 choices already being translated into all 6 languages.
+- **85.3% literal detail lookup (`93 / 109` story questions):** Every single story question across Levels 1–5 (`57 / 57` across 17 stories) tests single-sentence factual recall (`detail`). Even at Levels 6–8 (`14` stories), 10 stories are 4–7 lines / `56–95` English words (`survey-decision` is 6 lines / `143` words, and the 3 extended readings are `145–210` words).
+- **Zero target-language reading prompts:** Both [`readingQuestions`](../dist/practice.mjs#L210-L214) (`prompt: prompt[base], from: base, to: base`) and [`renderStory`](../src/telegram-stories.mjs#L82-L86) ask and answer **every** story quiz in the learner's `base` language — even at Level 8 — despite all 109 prompts and 327 choices already being translated into all 6 languages (though note those 109 prompts and 327 choices do not yet carry Arabic `romanization` or Russian stress metadata, which must be authored when upper-level quizzes switch to `target`).
 
-#### 5. Hidden Grammar Scaffolding & Memorization-Bound Assessment
+#### 5. Hidden Grammar Scaffolding & Memorization-Bound Checkpoints
 - **Dead-code alphabet & language notes:** [`alphabetSection`](../dist/app.mjs#L2332-L2354) and [`languageNotesSection`](../dist/app.mjs#L2357-L2366) are implemented (and `alphabet.mjs` is preloaded in [`dist/index.html`](../dist/index.html#L81)), yet [`renderVocabulary`](../dist/app.mjs#L2368-L2399) never calls either function — contradicting [`docs/curriculum.md`](./curriculum.md#L62-L66).
 - **Arabic-only inline usage hints:** `94 / 384` phrases carry `usage.ar` addressee hints, while **`0 / 384`** phrases carry usage/formality/grammar micro-notes for `uz`, `en`, `ru`, `tr`, or `de`.
-- **Zero unseen transfer in lessons or checkpoints:** Every lesson previews all 6 phrases and tests those exact 6 strings; [`checkpointQuestions`](../dist/practice.mjs#L169-L191) re-samples those exact 48 level phrases, allowing learners to pass `Daraja testi` via sentence-shape recognition rather than recombining words and grammar.
+- **Zero unseen transfer items in lessons or checkpoints:** Every lesson previews all 6 phrases and tests those exact 6 strings; [`checkpointQuestions`](../dist/practice.mjs#L169-L191) re-samples only those 48 familiar level phrases, so `Daraja testi` never even samples whether learners can recombine taught words and grammar in an unseen sentence.
 
 > [!IMPORTANT]
-> Fixing MCQ cue leakage (punctuation & POS homogeneity), randomized/targeted gap-fills, and unseen checkpoint transfer will raise real learning gains across the **existing** 8 levels even before adding a single new level.
+> Fixing MCQ and review cue leakage (per-language punctuation & POS homogeneity), curated/content-focused gap-fills, and checkpoint transfer sampling will raise exercise quality across the **existing** 8 levels even before expanding the level count.
 
 ---
 
 ## 2. How to Improve Content Quality (Actionable Priorities)
 
-1. **Eliminate MCQ Cue Leakage (Catalog + Question Builder):**
-   - Ensure every lesson has either `0` or `>= 3` questions (`?`), or allow [`makeQuestion`](../dist/engine.mjs#L70-L76) to draw same-sentence-type distractors (question vs. statement) from sibling lessons in the same level when a unit has `< 4` questions.
-   - Make vocabulary MCQ distractors **POS-matched** across the level's word pool (verbs compete against verbs, nouns with articles against nouns with articles, adjectives against adjectives) while keeping thematic `wordGroups` intact for lesson intros and matching boards.
+1. **Eliminate MCQ & Review Cue Leakage (Question Builder + Review Fillers):**
+   - Match distractor sentence-end punctuation (`?`/`؟` vs. non-question) **in the displayed `to` language** in [`makeQuestion`](../dist/engine.mjs#L70-L76), topping up from same-level or earlier unlocked-level phrases when a 6-phrase unit lacks 3 matching distractors, and enforcing normalized `searchText` uniqueness so cross-lesson distractors never collide with the answer.
+   - Match vocabulary distractor POS shape (`verb`, `noun`, `modifier`) across `group.words` → same-level `wordGroups` → **earlier unlocked levels** (`level < entry.level`, nearest first — e.g., supplying verb distractors for singleton-verb Levels 3, 5, and 8 from Levels 1–7), and apply the same POS-shape preference in [`fillers`](../dist/vocabulary-review.mjs#L38-L43) for Web and Telegram vocabulary review.
 2. **Upgrade Gap-Fill Authoring (`gapQuestion`):**
-   - Support an optional curated `gaps` array per phrase (or POS-aware candidate selection) targeting **pedagogical pivots**: conjugated verbs, case endings/prepositions (`в/на`, `mit/nach/zu`, `-da/-ga/-ni`), connectors, and collocations — plus plausible morphological/lexical distractors (e.g., `bin / bist / ist` or `am / im / um` in German).
+   - Make hand-picked `entry.gaps?.[target]` the primary path for grammar- and function-heavy sentences, and update the automatic selector to sample across non-initial content words (`length >= 3`, `>= 2` in Arabic) with an explicit fallback to any non-initial token (`tokens.slice(1)`, then `tokens`) so ultra-short translations like `"Откуда вы?"` or `"Adınız ne?"` always remain playable.
 3. **Prepare Structured Grammar & Register Hints (Hidden Data Layer First):**
    - Build a dedicated hidden hints module (`dist/grammar-hints.mjs`) alongside [`dist/language-notes.mjs`](../dist/language-notes.mjs) storing 6-language level notes and phrase-level register/morphology explanations (`sen` vs. `siz`, `du` vs. `Sie`, case/suffix shifts) — keeping them hidden in UI while validated by tests until a clean UI surface is chosen.
 4. **Graduated Reading Progression & Target-Language Paraphrase Questions:**
-   - Complete the pending reading-depth pass: add cause-effect and inference questions starting at middle levels, expand short 4-line upper-level stories (`team`, `meeting-notes`, `leaking-tap`, `rain-barrel`), and transition upper levels from `base`-language questions to **paraphrased `target`-language questions** (using synonyms rather than verbatim text lifting).
-5. **Unseen Recombination Pool for Level Checkpoints (`Daraja testi`):**
-   - Author checkpoint-only transfer sentences per level that recombine the level's taught vocabulary and grammar in fresh combinations (swapping subjects, times, quantities, or locations). Passing a level test then proves genuine comprehension and sentence building rather than memorized phrase recognition.
-6. **Complete Native Editorial & Audio/Number Polish:**
-   - Standardize register tags (`formal` vs. `informal`) per lesson scene; replace explanatory glosses (`sie (sie sind)`, Turkish `hanım` → `eş`, `floor of a building` → natural headwords); and align [`numberWords`](../dist/skill-lab.mjs#L44-L51) across `uz`, `ar`, and `tr` for teens and compound numbers in speech matching.
+   - Replace weak single-line `detail` questions in place on existing upper-level 3-question stories (preserving `2/3` completion credit), and at the 20-level cutover transition upper-level reading quizzes to **paraphrased `target`-language questions** complete with Arabic `romanization` and Russian stress coverage.
+5. **Sample Unseen Recombinations in Level Checkpoints (`Daraja testi`):**
+   - Author checkpoint-only transfer sentences per level that recombine the level's taught vocabulary and grammar in fresh combinations. Keeping the existing `10/12` pass mark while including `2` unseen transfer items **samples transfer** within checkpoints and reduces pure phrase-shape memorization (requiring transfer items specifically to pass would be a separate grading-policy decision).
+6. **Maintain the Six-Language Native Editorial Sign-Off Gate:**
+   - Require independent 6-language native-speaker review (per [`docs/f03-translation-qa-2026-11-13.md`](./f03-translation-qa-2026-11-13.md) §5) on all newly authored phrases, words, dialogue distractors, rewritten/new story questions, and checkpoint transfer sentences, alongside `numberWords` speech-normalization parity in [`dist/skill-lab.mjs`](../dist/skill-lab.mjs#L44-L51).
 
 ---
 
@@ -78,7 +78,7 @@ An automated audit of [`dist/words.mjs`](../dist/words.mjs), [`dist/more-words.m
 | **Question Words** | **0 entries** | `who`, `what`, `where`, `when`, `why`, `how`, `which`, `how much / how many` |
 | **Conversational Core** | **0 entries** | `yes`, `no`, `here`, `there`, `very`, `more`, `less`, `again`, `only`, `maybe`, `still / yet` |
 | **Numbers, Prices & Dates** | Only `0–10, 15, 20, 30` + `1st–5th, last` | `11–14, 16–19`, `40–90`, `100`, `1,000`, `half / quarter`, currencies, dates |
-| **Health & Medical Care** | Only 6 body/rest words (`head, hand, foot, elbow, knee`) + `ill` | `doctor`, `dentist`, `medicine`, `pain`, `fever`, `cough`, `stomach`, `eye`, `ear`, `back`, `emergency`, `insurance` |
+| **Health & Medical Care** | `body-and-rest` (`8` words) has only **5 anatomical words** (`head, hand, foot, elbow, knee`, plus `sleep, break, refreshed`) + `ill` in `mood` | `doctor`, `dentist`, `medicine`, `pain`, `fever`, `cough`, `stomach`, `eye`, `ear`, `back`, `emergency`, `insurance` |
 | **Food & Meals** | Missing staple produce & meal names (even ones used in stories like `carrot`!) | `breakfast`, `lunch`, `dinner`, `fruit`, `tomato`, `potato`, `carrot`, `banana`, `lemon`, `juice`, `beef`, `lamb` |
 | **Countries, Languages & Identity** | **0 entries** | Major countries/regions, nationalities, language names, `country`, `city`, `village`, `profession` |
 | **Transport & Urban Life** | Missing everyday city mobility | `car`, `taxi`, `metro / subway`, `bicycle`, `driver`, `traffic`, `crosswalk`, `parking` |
@@ -100,10 +100,10 @@ An automated audit of [`dist/words.mjs`](../dist/words.mjs), [`dist/more-words.m
 
 Keeping **purely numbered levels (`Level 1, Level 2, … Level 20`)** — with **no** "Beginner / Intermediate / Advanced" buckets — fits Aytim's design philosophy in [`dist/journey.mjs`](../dist/journey.mjs) (`stepDescriptions` framed around *"You're practicing…"*). Numbered levels avoid the demoralizing "Intermediate plateau," give learners a crisp milestone every level, and avoid unvalidated CEFR labels.
 
-### Critical Insight: Smooth the Mid-Course Slope *and* Raise the Ceiling
-Right now, the 8-level ladder has a **steep mid-course cliff**:
-- **Levels 1–4** average `4.2 → 6.0` English words/phrase (survival & basic town errands).
-- **Levels 6–8** jump abruptly to `8.3 → 9.4` words/phrase — counterfactual conditionals, past perfect, and causal/statistical reasoning (*"The fact that the two occur together does not prove that one caused the other"*) — skipping over everyday health, social friendships (`sen/ты/du`), housing/banking, digital troubleshooting, school/study, and cultural life.
+### Critical Insight: Smooth Structural Jumps *and* Missing Everyday Domains
+Average English phrase length rises steadily (`4.2, 5.5, 5.3, 6.0, 6.8, 8.3, 9.2, 9.4` words from Levels `1` to `8`), **but grammatical and domain jumps between Levels 5 and 8 are abrupt**:
+- **Levels 1–5** focus on present/simple-modal survival errands in shops, cafés, town directions, and transit.
+- **Levels 6–8** jump directly into past-perfect narrative sequencing (`story-4`), counterfactual conditionals (`compare-4`), formal business correspondence (`formal-requests`), and causal/statistical reasoning (*"The fact that the two occur together does not prove that one caused the other"*) — skipping everyday healthcare, casual friend-to-friend speech (`sen/ты/du`), housing/banking, digital troubleshooting, and cultural life.
 
 ```mermaid
 flowchart LR
@@ -135,24 +135,23 @@ flowchart LR
 
 | Strategy | How It Works | Pros | Trade-offs |
 | :--- | :--- | :--- | :--- |
-| **Option A — Append-Only (`Levels 9–16+`)** | Keep Levels 1–8 topics in place and add Levels 9–16+ upward. | Zero `journey.level` or `checkpoint-N` migration needed for existing D1/browser users. | Leaves the L5→L8 complexity jump steeper than L9–L11 and cannot place foundational gaps (`numbers`, `casual speech`, `health`) at their natural difficulty. |
-| **Option B — Re-Indexed 20-Level Granular Ladder (Selected)** | Unpack missing everyday themes into dedicated middle levels (`5 lessons/level = 100 lessons` total) so complexity rises smoothly from `L1` to `L20`, extending `L18–L20` into advanced nuance & synthesis. | Genuinely smooth progression from zero to advanced; resolves foundational lexical gaps natively at the exact level learners need them. | Requires a one-time idempotent `v1 → v2` progress migration in [`dist/progress-data.mjs`](../dist/progress-data.mjs) remapping `journey.level` & `checkpoint-N` while keeping 100% of `unit.id`, `word.id`, and `story.id` scores intact. |
+| **Option A — Append-Only (`Levels 9–16+`)** | Keep Levels 1–8 topics in place and add Levels 9–16+ upward. | Zero `journey.level` migration needed for existing D1/browser users. | Leaves foundational gaps (`numbers`, `casual speech`, `health`) out of order or unaddressed at their natural difficulty. |
+| **Option B — Re-Indexed 20-Level Granular Ladder (Selected)** | Unpack missing everyday themes into dedicated middle levels (`5 lessons/level = 100 lessons` total) so grammar and domain complexity rise smoothly from `L1` to `L20`, extending `L18–L20` into advanced nuance & synthesis. | Smooth progression from zero to advanced; resolves foundational lexical gaps natively at the exact level learners need them. | Requires atomic cutover with the full 20-level catalog, a stale-client sync guard, earned-access preservation for previously unlocked/completed items, and historical separation of legacy `1–8` checkpoints. |
 
 ---
 
-## 5. Codebase Readiness Checklist Before Scaling Beyond 8 Levels
+## 5. Complete Codebase Readiness Checklist for Scaling (`8 → 20` Levels, `8 → 5` Lessons/Level)
 
-[`dist/journey.mjs`](../dist/journey.mjs#L23-L41) already derives `maxLevel = path.length` dynamically, **but five places currently hardcode `8` (or `16`) and must be updated as part of the expansion**:
-
-1. **Save & Worker State Validation ([`dist/progress-data.mjs`](../dist/progress-data.mjs#L65-L106)):**
-   - Lines 81 & 89: `if (!/^[1-8]$/.test(level))` and dictionary cap `8` on `skills[skill].tests` reject Level 9+.
-   - Line 105: `level: number(journey.level, 1, 8)` rejects cloud sync and local import once a learner unlocks Level 9+.
-   - Line 65: `vocabProgress` dictionary cap is `1000` (`541` words already exist at 8 levels; raise to `5000`).
-2. **Catalog Tone Lookup ([`dist/catalog.mjs`](../dist/catalog.mjs#L12)):**
-   - `['mint', 'sky', 'peach', 'lilac', 'sand', 'rose', 'sky', 'lilac'][level - 1]` returns `undefined` for `level >= 9`. Use modulo indexing `tones[(level - 1) % tones.length]`.
-3. **Placement Test Length & Copy ([`dist/journey.mjs`](../dist/journey.mjs#L149-L187), [`dist/practice.mjs`](../dist/practice.mjs#L155-L159), [`dist/copy.mjs`](../dist/copy.mjs#L37)):**
-   - Linear 2-questions-per-level placement grows to 40 questions at 20 levels, and `copy.mjs:37` hardcodes *"16 questions"*. Switch to an **adaptive stepping placement** (`<= 12–14` questions) with dynamic copy.
-4. **Extended Story Metadata Assignment & Telegram Copy ([`dist/extended-stories.mjs`](../dist/extended-stories.mjs#L426-L431), [`src/telegram-copy.mjs`](../src/telegram-copy.mjs#L33)):**
-   - Replace `story.level === 6 / 7 / else` ternaries with explicit per-question `kind` tags, and change Telegram's hardcoded `{level}/8` status string to `{level}/{total}`.
-5. **Path Navigation UX on Mobile:**
-   - Keep the flat numbered list (`Level 1 … Level 20`) with zero coarse tier labels and auto-collapse completed earlier levels.
+1. **Save & Worker State Validation + Stale-Client Guard ([`dist/progress-data.mjs`](../dist/progress-data.mjs#L65-L117), [`src/worker.mjs`](../src/worker.mjs), [`dist/cloud-sync.mjs`](../dist/cloud-sync.mjs), [`dist/engine.mjs`](../dist/engine.mjs#L41-L43)):**
+   - `skills[skill].tests` regex `/^[1-8]$/` and cap `8` (`lines 81, 89`), `journey.level` cap `number(journey.level, 1, 8)` (`line 105`), and `vocabProgress` cap `1000` (`line 65` → `5000`).
+   - Preserve `curriculumVersion` in `validateState()` and `newCourse()`; add a non-wiping `X-Aytim-Curriculum-Version: 2` guard on `/api/progress` (never touching `progressEpoch`, which wipes D1/localStorage) so unrefreshed old clients cannot strip `curriculumVersion` and trigger double-migration.
+2. **Earned-Access Preservation Across Re-Indexed Items ([`dist/journey.mjs`](../dist/journey.mjs#L57-L124), [`dist/engine.mjs`](../dist/engine.mjs#L110-L114), [`src/telegram-bot.mjs`](../src/telegram-bot.mjs#L130), [`src/telegram-review.mjs`](../src/telegram-review.mjs#L32-L35), [`src/telegram-stories.mjs`](../src/telegram-stories.mjs#L123-L170)):**
+   - Keep any completed lesson (`completed(unit, course)`) or lesson/word/story from a previously unlocked v1 level (`legacyUnlockedV1Level`) accessible even when re-indexed above `journey.level` or after a newly inserted lesson, and move v1 `checkpoint-1..8` scores to historical `legacy-checkpoint-1..8` keys.
+3. **5-Lesson-Per-Level Exercise & Checkpoint Guards ([`dist/practice.mjs`](../dist/practice.mjs#L169-L191), [`dist/skill-lab.mjs`](../dist/skill-lab.mjs#L23-L37)):**
+   - In [`checkpointQuestions`](../dist/practice.mjs#L172-L186), with `5` lessons the top-up loop runs for slots `5..7` (including `'gap'` at index `5` and `'write'` at index `6`); those top-up slots must apply `gapCandidates` and `writingPhrases` rather than drawing raw `step.phrases`.
+   - In [`createSkillRound`](../dist/skill-lab.mjs#L29-L31), with `5` lessons `writing` must sample randomly across all reviewed multi-word `writingPhrases` of each lesson rather than always taking `candidates[0]` (which would repeat the identical 5 sentences on every round).
+   - In [`createSkillRound`](../dist/skill-lab.mjs#L37), rescale open-ended speaking from `level >= 4` (directions on 8 levels) to `level >= 8` (directions on 20 levels).
+4. **Level Descriptions, Tones, Story Metadata & Telegram Copy ([`dist/journey.mjs`](../dist/journey.mjs#L8-L33), [`dist/catalog.mjs`](../dist/catalog.mjs#L12), [`dist/extended-stories.mjs`](../dist/extended-stories.mjs#L426-L431), [`src/telegram-copy.mjs`](../src/telegram-copy.mjs#L33)):**
+   - Author 20 six-language `stepDescriptions` in `journey.mjs` (which defines `path.length`), switch `catalog.mjs` tones to modulo indexing, replace `story.level === 6 / 7` ternaries in `extended-stories.mjs` with explicit per-question `kind` tags, and update Telegram's `{level}/8` status copy to `{level}/{total}`.
+5. **Adaptive Placement & Path UX ([`dist/journey.mjs`](../dist/journey.mjs#L149-L187), [`dist/practice.mjs`](../dist/practice.mjs#L155-L159), [`dist/copy.mjs`](../dist/copy.mjs#L37)):**
+   - Replace the `2 × maxLevel` (`40`-question) linear placement scan and hardcoded *"16 questions"* copy with a bracketed 2-stage placement (`<= 14` questions without a slip, `<= 15` with a 1-slip tie-breaker), and auto-collapse completed earlier levels in the path UI.
