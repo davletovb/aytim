@@ -41,6 +41,15 @@ const unitByPhrase = new Map(path.flatMap(step => step.units.flatMap(unit =>
   unit.phrases.map(entry => [entry.id, unit])
 )));
 
+const englishObjectPronouns = new Set(['it', 'this', 'that']);
+
+function gapChoiceKey(word, target) {
+  const key = searchText(word);
+  // These can express the same referent in a translation. Avoid offering two
+  // of them as if their difference always determines the correct answer.
+  return target === 'en' && englishObjectPronouns.has(key) ? 'it' : key;
+}
+
 function gapQuestion(entry, group, index, base, target, random = Math.random, context = {}) {
   const phrase = entry.text[target];
   const tokens = wordTokens(phrase);
@@ -108,11 +117,11 @@ function gapQuestion(entry, group, index, base, target, random = Math.random, co
   };
 
   const hasThreeDistractors = (token, curatedChoices = [], adaptCase = false) => {
-    const seen = new Set([searchText(token[0])]);
+    const seen = new Set([gapChoiceKey(token[0], target)]);
     for (const rawTier of tiersFor(token, curatedChoices, adaptCase)) {
       const tier = typeof rawTier === 'function' ? rawTier() : rawTier;
       for (const candidate of tier) {
-        const key = searchText(candidate);
+        const key = gapChoiceKey(candidate, target);
         if (!key || seen.has(key)) continue;
         seen.add(key);
         if (seen.size >= 4) return true;
@@ -159,7 +168,7 @@ function gapQuestion(entry, group, index, base, target, random = Math.random, co
     const shortValid = tokens.slice(1).filter(token => hasThreeDistractors(token));
     if (shortValid.length) chosen = randomItem(shortValid, random);
   }
-  if (!chosen && hasThreeDistractors(tokens[0], [], true)) {
+  if (!chosen && tokens.length === 1 && hasThreeDistractors(tokens[0], [], true)) {
     chosen = tokens[0];
     chosenAdapt = true;
   }
@@ -173,13 +182,13 @@ function gapQuestion(entry, group, index, base, target, random = Math.random, co
   const option = (id, text, roman) => ({ id, text: { [target]: text },
     ...(roman ? { [target === 'ru' ? 'russianAid' : 'romanization']: roman } : {}) });
   const correct = option('gap-correct', chosen[0], wordAid(chosen[0], target, entryAid, tokens.indexOf(chosen)));
-  const seen = new Set([searchText(chosen[0])]);
+  const seen = new Set([gapChoiceKey(chosen[0], target)]);
   const choices = [correct];
   for (const rawTier of tiersFor(chosen, chosenChoices, chosenAdapt)) {
     const tier = typeof rawTier === 'function' ? rawTier() : rawTier;
     if (!tier.length) continue;
     for (const candidate of shuffled(tier, random)) {
-      const key = searchText(candidate);
+      const key = gapChoiceKey(candidate, target);
       if (!key || seen.has(key)) continue;
       seen.add(key);
       choices.push(option('gap-' + choices.length, candidate, aidFor.get(candidate)));

@@ -558,3 +558,12 @@ test('the English apology gap tests the verb instead of the interchangeable pron
   assert.equal(gap?.entry.text.en, 'happen');
   assert.equal(gap.gap.before, 'I did not mean for this to ');
 });
+
+test('the English takeaway gap tests the takeaway meaning with one answer', () => {
+  const unit = units.find(item => item.id === 'takeaway');
+  const activities = buildLessonActivities(unit, newCourse(), 'ru', 'en', seededRandom(31));
+  const gap = activities.find(item => item.studyEntry?.id === 'takeaway-1');
+  assert.equal(gap?.entry.text.en, 'go');
+  assert.equal(gap.gap.before + '___' + gap.gap.after, 'I’ll have this to ___, please.');
+  assert.deepEqual(gap.options.map(option => option.text.en).sort(), ['eat', 'go', 'pay', 'try']);
+});

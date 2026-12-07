@@ -51,7 +51,7 @@ function candidates(kind, course, target, speaker = 'm') {
   });
 }
 
-function exerciseFor(kind, unit, entry, base, target, random, speaker = 'm') {
+function exerciseFor(kind, unit, entry, base, target, random, course, speaker) {
   if (kind === 'build') {
     const address = target === 'ar' ? arabicAddressContext(entry, base) : '';
     return {
@@ -60,10 +60,10 @@ function exerciseFor(kind, unit, entry, base, target, random, speaker = 'm') {
     };
   }
   if (kind === 'gap') {
-    const q = practiceQuestion('gap', entry, 0, base, target, random, unit.phrases);
+    const q = practiceQuestion('gap', entry, 0, base, target, random, unit.phrases, { course });
     if (!q.gap || q.options.length < 2) return null;
     return {
-      prompt: q.gap.before + '____' + q.gap.after, answer: entry.text[target],
+      prompt: q.gap.before + '____' + q.gap.after, meaning: entry.text[base], answer: entry.text[target],
       options: q.options.map(option => option.text[target]),
       correct: q.options.findIndex(option => option.id === q.entry.id)
     };
@@ -93,7 +93,7 @@ export function createPrivateExercise(requested, course, base, target, recent = 
     Math.abs(level - a.unit.level) - Math.abs(level - b.unit.level) ||
     Number(a.unit.id === last?.unit_id) - Number(b.unit.id === last?.unit_id));
   for (const { unit, entry } of pool) {
-    const exercise = exerciseFor(kind, unit, entry, base, target, random, speaker);
+    const exercise = exerciseFor(kind, unit, entry, base, target, random, course, speaker);
     if (exercise) return { kind, unit, exercise, targeted: Boolean(weak) };
   }
   return null;
@@ -121,6 +121,7 @@ function renderCard(row) {
     }
   } else {
     paragraphs.push({ text: item.prompt, bold: true });
+    if (row.kind === 'gap' && item.meaning) paragraphs.push(item.meaning);
     if (row.completed_at) {
       paragraphs.push(row.correct ? '✓ ' + t(base, 'correct') : '✗ ' + t(base, 'yourAnswer', { answer: state.answer }),
         t(base, 'sample', { answer: item.answer }));

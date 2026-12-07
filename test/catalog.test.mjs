@@ -519,6 +519,10 @@ test('gapQuestion handles all 384x6 translations, uses curated pivots, and falls
       const q = practiceQuestion('gap', entry, 0, base, target, randomSource(9));
       playable(q);
       assert.equal(q.options.length, 4, entry.id + ' ' + target);
+      if (q.gap && target === 'en') {
+        const referringToAnObject = q.options.filter(option => ['it', 'this', 'that'].includes(searchText(option.text.en)));
+        assert.ok(referringToAnObject.length <= 1, entry.id + ': interchangeable pronouns');
+      }
     }
   }
   for (let seed = 1; seed <= 8; seed++) {
@@ -536,6 +540,25 @@ test('gapQuestion handles all 384x6 translations, uses curated pivots, and falls
   const fallback = practiceQuestion('gap', scarceGroup[0], 0, 'uz', 'en', randomSource(3), scarceGroup);
   assert.equal(fallback.task, 'translation');
   assert.equal(fallback.options.length, 4);
+
+  const opening = { id: 'synthetic-opening', level: 0, text: { uz: 'Qarang, Ada.', en: 'Look, Ada.' } };
+  const pool = [opening, ...[['Töxtang.', 'stop.'], ['Kuting.', 'wait.'], ['Qoling.', 'stay.']]
+    .map(([uz, en]) => ({ id: en, level: 0, text: { uz, en } }))];
+  const sentenceFallback = practiceQuestion('gap', opening, 0, 'uz', 'en', randomSource(3), pool);
+  assert.equal(sentenceFallback.task, 'translation');
+  assert.equal(sentenceFallback.options.length, 4);
+});
+
+test('reviewed English gap choices never compete with an equivalent pronoun', () => {
+  const entry = {
+    id: 'gap-pronoun', level: 0, text: { en: 'I’ll take this.', ru: 'Я возьму это.' },
+    gaps: { en: [{ word: 'this', choices: ['it', 'that', 'later', 'home', 'today'] }] }
+  };
+  for (let seed = 1; seed <= 4; seed++) {
+    const question = practiceQuestion('gap', entry, 0, 'ru', 'en', randomSource(seed), [entry]);
+    assert.equal(question.task, 'gap');
+    assert.deepEqual(question.options.map(option => option.text.en).sort(), ['home', 'later', 'this', 'today']);
+  }
 });
 
 test('all 14 upper stories and 7 middle-band stories include higher-order questions and preserve completion credit', () => {

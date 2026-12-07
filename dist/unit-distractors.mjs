@@ -173,6 +173,9 @@ export const phraseGaps = {
     tr: ['ne', 'kadar'],
     de: ['kostet', 'das']
   },
+  'takeaway-1': {
+    en: [{ word: 'go', choices: ['eat', 'try', 'pay'] }]
+  },
   'directions-5': {
     uz: ['avtobus', 'boradi'],
     en: ['goes', 'center'],
