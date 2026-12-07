@@ -1,6 +1,7 @@
 import { moreLessons } from './more-lessons.mjs';
 import { extraLessons } from './extra-lessons.mjs';
 import { arabicUsage } from './arabic-address.mjs';
+import { unitDistractors, phraseGaps } from './unit-distractors.mjs';
 
 export const languages = {
   uz: { name: 'Özbekça', mark: 'Ö', locale: 'uz-UZ', tone: 'mint' },
@@ -657,8 +658,18 @@ for (const unit of units) {
     entry.level = unit.level;
     const usage = arabicUsage(entry);
     if (usage && !entry.usage?.ar) entry.usage = { ...entry.usage, ar: usage };
+    if (phraseGaps[entry.id]) entry.gaps = phraseGaps[entry.id];
   });
+  if (unitDistractors[unit.id]) {
+    unit.distractors = unitDistractors[unit.id].map((entry, index) => {
+      const item = { ...entry, id: 'distractor-' + unit.id + '-' + (index + 1), level: unit.level };
+      const usage = arabicUsage(item);
+      if (usage && !item.usage?.ar) item.usage = { ...item.usage, ar: usage };
+      return item;
+    });
+  }
 }
 
 export const phrases = units.flatMap(unit => unit.phrases);
 export const lessonExamples = units.flatMap(unit => unit.examples ?? []);
+export const lessonDistractors = units.flatMap(unit => unit.distractors ?? []);

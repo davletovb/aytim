@@ -261,14 +261,32 @@ test('the review screen plays speakers, never shows their words, and skips liste
   assert.match(body('nextReviewIndex'), /listeningSkipped\(run\.stages\[next\]\)/);
 });
 
-test('mixed vocabulary review rounds keep word and phrase distractors matched by entry kind', () => {
-  const round = createReviewRound([words[0], phrases[0]], pool, 'uz', 'en', seededRandom(11));
+test('mixed vocabulary review rounds keep word and phrase distractors matched by entry kind, POS, and punctuation', () => {
+  const verb = words.find(word => word.text.en === 'to reply');
+  const modifier = words.find(word => word.text.en === 'refreshed');
+  const questionPhrase = phrases.find(phrase => phrase.id === 'greetings-3');
+  const exclamPhrase = phrases.find(phrase => phrase.id === 'polite-requests-3');
+  const round = createReviewRound([words[0], verb, modifier, questionPhrase, exclamPhrase], pool, 'uz', 'en', seededRandom(11));
   const choiceStages = round.stages.filter(stage => stage.kind === 'choice');
-  assert.equal(choiceStages.length, 4);
+  assert.equal(choiceStages.length, 10);
   for (const stage of choiceStages) {
     const isWord = stage.entry.id.startsWith('word-');
     for (const option of stage.options) {
       assert.equal(option.id.startsWith('word-'), isWord, stage.entry.id + ' received mismatched distractor ' + option.id);
+      if (isWord) {
+        assert.equal(
+          option.text.en.startsWith('to '),
+          stage.entry.text.en.startsWith('to '),
+          stage.entry.id + ' mixed verb and non-verb options'
+        );
+      } else {
+        const endClass = text => /[?؟]$/.test(text.trim()) ? '?' : /!$/.test(text.trim()) ? '!' : '.';
+        assert.equal(endClass(option.text[stage.to]), endClass(stage.entry.text[stage.to]), stage.entry.id + ' ' + stage.to);
+      }
     }
   }
+  // Graceful fallback when beginner pool has < 3 same-shape fillers.
+  const tinyPool = [verb, words[0], words[1], words[2]];
+  const fallbackRound = createReviewRound([verb], tinyPool, 'uz', 'en', seededRandom(3));
+  assert.equal(fallbackRound.stages[0].options.length, 4);
 });

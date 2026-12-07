@@ -1,4 +1,4 @@
-import { makeQuestion, searchText, shuffled } from './engine.mjs';
+import { completed, makeQuestion, newCourse, searchText, shuffled } from './engine.mjs';
 import { checkpointQuestionCount, dueForLevel, journeyFor, path, workingLevel } from './journey.mjs';
 import { makeWordBank, tileWords, writingPhrases } from './word-bank.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
@@ -37,52 +37,171 @@ export function gapCandidates(entries, target) {
   return multiword.length ? multiword : entries;
 }
 
-function gapQuestion(entry, group, target, random) {
+const unitByPhrase = new Map(path.flatMap(step => step.units.flatMap(unit =>
+  unit.phrases.map(entry => [entry.id, unit])
+)));
+
+const englishObjectPronouns = new Set(['it', 'this', 'that']);
+
+function gapChoiceKey(word, target) {
+  const key = searchText(word);
+  // These can express the same referent in a translation. Avoid offering two
+  // of them as if their difference always determines the correct answer.
+  return target === 'en' && englishObjectPronouns.has(key) ? 'it' : key;
+}
+
+function gapQuestion(entry, group, index, base, target, random = Math.random, context = {}) {
   const phrase = entry.text[target];
   const tokens = wordTokens(phrase);
+  if (!tokens.length) return { ...makeQuestion(group, entry, index, base, target, random, context), task: 'translation' };
   const capitalized = word => /^\p{Lu}/u.test(word);
   // tileWords lower-cases a word that is only capitalized because it opens its
   // own sentence, so no option stands out by its case alone.
   // Each candidate keeps the reading aid for its own word, so an option in a
   // script the learner is still learning is not a bare shape.
   const aidFor = new Map();
-  const pool = group.filter(item => item.id !== entry.id).flatMap(item => {
+  const collectWords = items => items.filter(item => item.id !== entry.id && item.text?.[target]).flatMap(item => {
     const itemWords = tileWords(item.text[target], target);
     const itemAid = readingAid(item, target);
-    itemWords.forEach((word, index) => {
-      const roman = wordAid(word, target, itemAid, index);
+    itemWords.forEach((word, wordIndex) => {
+      const roman = wordAid(word, target, itemAid, wordIndex);
       if (roman && !aidFor.has(word)) aidFor.set(word, roman);
     });
     return itemWords;
-  }).filter(word => word.length > 1);
+  }).filter(word => word.length > 1 && (target !== 'ar' || aidFor.has(word)));
+
+  const unit = unitByPhrase.get(entry.id);
+  const localWords = collectWords([...(group ?? []), ...(unit?.distractors ?? [])]);
+  const level = entry.level ?? unit?.level ?? 1;
+  const { course = null, inLesson = false } = context;
+  let unlockedCache = null;
+  const unlockedWords = () => {
+    if (unlockedCache) return unlockedCache;
+    const sameLevel = path[level - 1]?.units.filter(other =>
+      other.id !== unit?.id && (course ? completed(other, course) : !inLesson)
+    ).flatMap(other => other.phrases) ?? [];
+    const earlier = [];
+    for (let prior = level - 1; prior >= 1; prior--) {
+      earlier.push(...(path[prior - 1]?.phrases ?? []));
+    }
+    unlockedCache = collectWords([...sameLevel, ...earlier]);
+    return unlockedCache;
+  };
+
+  const adaptInitial = word => {
+    const adapted = word[0].toLocaleUpperCase(target) + word.slice(1);
+    const roman = aidFor.get(word);
+    if (roman && !aidFor.has(adapted)) aidFor.set(adapted, roman[0].toUpperCase() + roman.slice(1));
+    return adapted;
+  };
+
+  const tiersFor = (token, curatedChoices = [], adaptCase = false) => {
+    const word = token[0];
+    const wantCap = capitalized(word);
+    const minLen = Math.max(2, Math.floor(word.length * 0.5));
+    const maxLen = Math.ceil(word.length * 1.8);
+    const inBand = candidate => candidate.length >= minLen && candidate.length <= maxLen;
+    const sameCase = candidate => capitalized(candidate) === wantCap;
+    const tiers = [
+      curatedChoices.filter(choice => choice.length > 1 && (target !== 'ar' || aidFor.has(choice))),
+      localWords.filter(candidate => sameCase(candidate) && inBand(candidate)),
+      localWords.filter(sameCase),
+      () => unlockedWords().filter(candidate => sameCase(candidate) && inBand(candidate)),
+      () => unlockedWords().filter(sameCase)
+    ];
+    if (adaptCase && wantCap) {
+      tiers.push(() => [...localWords, ...unlockedWords()]
+        .filter(candidate => !capitalized(candidate)).map(adaptInitial));
+    }
+    return tiers;
+  };
+
+  const hasThreeDistractors = (token, curatedChoices = [], adaptCase = false) => {
+    const seen = new Set([gapChoiceKey(token[0], target)]);
+    for (const rawTier of tiersFor(token, curatedChoices, adaptCase)) {
+      const tier = typeof rawTier === 'function' ? rawTier() : rawTier;
+      for (const candidate of tier) {
+        const key = gapChoiceKey(candidate, target);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        if (seen.size >= 4) return true;
+      }
+    }
+    return false;
+  };
+
+  let chosen = null;
+  let chosenChoices = [];
+  let chosenAdapt = false;
+
+  // 1. Curated grammar/collocation pivots on entry.gaps?.[target].
+  const curatedSpecs = Array.isArray(entry.gaps?.[target]) ? entry.gaps[target] : [];
+  if (curatedSpecs.length) {
+    const validCurated = curatedSpecs.flatMap(spec => {
+      const word = typeof spec === 'string' ? spec : spec?.word;
+      const choices = Array.isArray(spec?.choices) ? spec.choices : [];
+      return tokens.filter((token, idx) => (tokens.length === 1 || idx > 0) && token[0] === word &&
+        hasThreeDistractors(token, choices, tokens.length === 1))
+        .map(token => ({ token, choices, adapt: tokens.length === 1 }));
+    });
+    if (validCurated.length) {
+      const picked = randomItem(validCurated, random);
+      chosen = picked.token;
+      chosenChoices = picked.choices;
+      chosenAdapt = picked.adapt;
+    }
+  }
+
+  // 2. Content-length non-initial tokens weighted toward >= 4-letter content words.
+  if (!chosen && tokens.length > 1) {
+    const minContent = target === 'ar' ? 2 : 3;
+    const contentValid = tokens.slice(1)
+      .filter(token => token[0].length >= minContent && hasThreeDistractors(token));
+    if (contentValid.length) {
+      const weighted = contentValid.flatMap(token => token[0].length >= 4 ? [token, token, token] : [token]);
+      chosen = randomItem(weighted, random);
+    }
+  }
+
+  // 3. Short-phrase non-initial fallback, then initial/single-word fallback.
+  if (!chosen && tokens.length > 1) {
+    const shortValid = tokens.slice(1).filter(token => hasThreeDistractors(token));
+    if (shortValid.length) chosen = randomItem(shortValid, random);
+  }
+  if (!chosen && tokens.length === 1 && hasThreeDistractors(tokens[0], [], true)) {
+    chosen = tokens[0];
+    chosenAdapt = true;
+  }
+
+  // 4. Hard fallback to a standard 4-choice translation MCQ if < 3 distractors exist.
+  if (!chosen) {
+    return { ...makeQuestion(group, entry, index, base, target, random, context), task: 'translation' };
+  }
+
   const entryAid = readingAid(entry, target);
   const option = (id, text, roman) => ({ id, text: { [target]: text },
     ...(roman ? { [target === 'ru' ? 'russianAid' : 'romanization']: roman } : {}) });
-  // The opening word of a sentence carries a capital letter, so it is gapped
-  // only in a one-word phrase. Among the rest, prefer a word whose
-  // capitalization another option can share, so that a capital letter (a German
-  // noun or an English weekday, say) never points to the answer on its own.
-  const candidates = tokens.slice(tokens.length > 1 ? 1 : 0);
-  const shared = candidates.filter(([word]) => pool.some(other =>
-    capitalized(other) === capitalized(word) && searchText(other) !== searchText(word)));
-  const token = (shared.length ? shared : candidates)
-    .reduce((longest, current) => current[0].length > longest[0].length ? current : longest);
-  const correct = option('gap-correct', token[0], wordAid(token[0], target, entryAid, tokens.indexOf(token)));
-  const seen = new Set([searchText(token[0])]);
+  const correct = option('gap-correct', chosen[0], wordAid(chosen[0], target, entryAid, tokens.indexOf(chosen)));
+  const seen = new Set([gapChoiceKey(chosen[0], target)]);
   const choices = [correct];
-  const matching = word => capitalized(word) === capitalized(token[0]);
-  const distractors = shuffled(pool, random)
-    .sort((first, second) => Number(matching(second)) - Number(matching(first)));
-  for (const candidate of distractors) {
-    const key = searchText(candidate);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    choices.push(option('gap-' + choices.length, candidate, aidFor.get(candidate)));
+  for (const rawTier of tiersFor(chosen, chosenChoices, chosenAdapt)) {
+    const tier = typeof rawTier === 'function' ? rawTier() : rawTier;
+    if (!tier.length) continue;
+    for (const candidate of shuffled(tier, random)) {
+      const key = gapChoiceKey(candidate, target);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      choices.push(option('gap-' + choices.length, candidate, aidFor.get(candidate)));
+      if (choices.length === 4) break;
+    }
     if (choices.length === 4) break;
+  }
+  if (choices.length < 4) {
+    return { ...makeQuestion(group, entry, index, base, target, random, context), task: 'translation' };
   }
   return {
     task: 'gap', entry: correct, studyEntry: entry, to: target, from: target,
-    gap: { before: phrase.slice(0, token.index), after: phrase.slice(token.index + token[0].length) },
+    gap: { before: phrase.slice(0, chosen.index), after: phrase.slice(chosen.index + chosen[0].length) },
     options: shuffled(choices, random)
   };
 }
@@ -97,13 +216,13 @@ export function practiceSkill(mode) {
   return 'recognition';
 }
 
-export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id)) {
+export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id), context = {}) {
   if (!['translation', 'words', 'gap', 'listen'].includes(mode)) {
     throw new RangeError('Unknown practice question mode');
   }
-  if (mode === 'gap') return gapQuestion(entry, group, target, random);
-  if (mode === 'listen') return { ...makeQuestion(group, entry, 0, base, target, random), task: 'listen' };
-  return makeQuestion(group, entry, index, base, target, random);
+  if (mode === 'gap') return gapQuestion(entry, group, index, base, target, random, context);
+  if (mode === 'listen') return { ...makeQuestion(group, entry, 0, base, target, random, context), task: 'listen' };
+  return makeQuestion(group, entry, index, base, target, random, context);
 }
 
 function nearbySteps(level, maxLevel) {
@@ -119,7 +238,8 @@ export function practiceQuestions(mode, course, base, target, random = Math.rand
     random
   ));
   const pool = mode === 'gap' ? gapCandidates(entries, target) : entries;
-  return pool.slice(0, size).map((entry, index) => practiceQuestion(mode, entry, index, base, target, random));
+  return pool.slice(0, size).map((entry, index) =>
+    practiceQuestion(mode, entry, index, base, target, random, undefined, { course }));
 }
 
 export function mixedQuestions(course, base, target, random = Math.random, now = Date.now()) {
@@ -140,14 +260,15 @@ export function mixedQuestions(course, base, target, random = Math.random, now =
   const nearModes = ['gap', 'listen', 'translation'];
   const multiword = near.findIndex(entry => wordTokens(entry.text[target]).length > 1);
   if (multiword > 0) [near[0], near[multiword]] = [near[multiword], near[0]];
-  const questions = [...due, ...revisit].map((entry, index) => practiceQuestion('translation', entry, index, base, target, random));
+  const questions = [...due, ...revisit].map((entry, index) =>
+    practiceQuestion('translation', entry, index, base, target, random, undefined, { course }));
   for (const [index, entry] of near.entries()) {
     const mode = nearModes[index] ?? 'translation';
-    questions.push(practiceQuestion(mode, entry, questions.length, base, target, random));
+    questions.push(practiceQuestion(mode, entry, questions.length, base, target, random, undefined, { course }));
     used.add(entry.id);
   }
   const stretch = randomItem(gapCandidates(current.phrases.filter(entry => !used.has(entry.id)), target), random);
-  questions.push(practiceQuestion('gap', stretch, questions.length, base, target, random));
+  questions.push(practiceQuestion('gap', stretch, questions.length, base, target, random, undefined, { course }));
   return questions;
 }
 
@@ -166,9 +287,10 @@ export function writingQuestion(unit, entry, base, target, random = Math.random)
 // One phrase from every lesson, plus a second pass and vocabulary from four
 // different groups. Two lessons are tested by building their writing sentence
 // from word tiles. Tests stay at the chosen level and vary on each attempt.
-export function checkpointQuestions(level, base, target, random = Math.random) {
+export function checkpointQuestions(level, base, target, random = Math.random, course = null) {
   const step = path[level - 1];
   if (!Number.isInteger(level) || !step) throw new RangeError('Invalid test level');
+  const context = { course: course ?? newCourse() };
   const tasks = ['translation', 'gap', 'write', 'translation', 'translation', 'gap', 'write', 'translation'];
   const lessons = shuffled(step.units, random);
   const plan = lessons.map((unit, index) => {
@@ -183,9 +305,9 @@ export function checkpointQuestions(level, base, target, random = Math.random) {
   }
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'
     ? writingQuestion(unit, entry, base, target, random)
-    : practiceQuestion(task, entry, index, base, target, random));
+    : practiceQuestion(task, entry, index, base, target, random, unit.phrases, context));
   for (const group of shuffled(step.wordGroups, random).slice(0, 4)) {
-    questions.push(makeQuestion(group.words, randomItem(group.words, random), questions.length, base, target, random));
+    questions.push(makeQuestion(group.words, randomItem(group.words, random), questions.length, base, target, random, context));
   }
   return shuffled(questions, random);
 }

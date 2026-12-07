@@ -117,10 +117,11 @@ export const stories = [
         line('Çöntagidan xat çiqdi.', 'He found a note in his pocket.', 'Он нашёл записку в кармане.', 'وجد ملاحظة في جيبه.', 'Cebinde bir not buldu.', 'Er fand einen Zettel in seiner Tasche.'),
         line('Hamkasbi unga yozdi.', 'A colleague texted him.', 'Коллега написал ему.', 'أرسل له زميل رسالة.', 'Bir iş arkadaşı ona mesaj attı.', 'Ein Kollege schrieb ihm eine Nachricht.')),
       question(
-        line('Kalitlar aslida qayerda edi?', 'Where were the keys in the end?', 'Где в итоге оказались ключи?', 'أين كانت المفاتيح في النهاية؟', 'Anahtarlar sonunda nerede çıktı?', 'Wo waren die Schlüssel am Ende?'),
-        line('Döstining stoli ustida', 'On his friend’s table', 'На столе друга', 'على طاولة صديقه', 'Arkadaşının masasında', 'Auf dem Tisch seines Freundes'),
-        line('Işxonadagi eşik yonida', 'Next to the door at work', 'У двери на работе', 'بجانب الباب في العمل', 'İş yerinde kapının yanında', 'Neben der Tür bei der Arbeit'),
-        line('U bergan kitobning içida', 'Inside the book he gave away', 'Внутри книги, которую он отдал', 'داخل الكتاب الذي أعطاه', 'Verdiği kitabın içinde', 'In dem Buch, das er weitergegeben hatte'))
+        line('Nuri kalitlarini qayerda qoldirganini töğri eslaganini nima tasdiqladi?', 'What confirmed that Nuri had remembered the right place?', 'Что подтвердило, что Нури правильно вспомнил, где оставил ключи?', 'ما الذي أكّد أنّ نوري تذكّر المكان الذي ترك فيه مفاتيحه؟', 'Nuri’nin anahtarları nerede bıraktığını doğru hatırladığını ne gösterdi?', 'Woran erkannte Nuri, dass er sich an den richtigen Ort erinnert hatte?'),
+        line('Kalitlar hali ham döstining stolida, u qoldirgan joyda edi.', 'The keys were still on his friend’s table where he had left them.', 'Ключи всё ещё лежали на столе у друга, где он их оставил.', 'كانت المفاتيح لا تزال على طاولة صديقه حيث تركها.', 'Anahtarlar hâlâ arkadaşının masasında, onları bıraktığı yerdeydi.', 'Die Schlüssel lagen noch auf dem Tisch seines Freundes, wo er sie abgelegt hatte.'),
+        line('Hamkasbi kalitlar işdagi stol ustida ekanini aytdi.', 'A colleague told him the keys were on his desk at work.', 'Коллега сказал ему, что ключи лежат на его рабочем столе.', 'أخبره زميله أنّ المفاتيح على مكتبه في العمل.', 'Bir iş arkadaşı anahtarların iş yerindeki masasında olduğunu söyledi.', 'Ein Kollege sagte ihm, die Schlüssel lägen auf seinem Schreibtisch im Büro.'),
+        line('Döstiga qönğiroq qilişdan oldin kalitlarini paltosidan topdi.', 'He found the keys in his coat before he called his friend.', 'Он нашёл ключи в пальто, прежде чем позвонить другу.', 'وجد المفاتيح في معطفه قبل أن يتّصل بصديقه.', 'Arkadaşını aramadan önce anahtarları paltosunda buldu.', 'Er fand die Schlüssel in seinem Mantel, bevor er seinen Freund anrief.'),
+        'inference')
     ]),
   story('platform', 5, 'sand',
     line('Boşqa platforma', 'A change of platform', 'Смена платформы', 'تغيير الرصيف', 'Peron değişikliği', 'Ein Gleiswechsel'),
@@ -144,10 +145,11 @@ export const stories = [
         line('Opasi uni öşa yerda kutayotgan edi.', 'Her sister was waiting for her there.', 'Там её ждала сестра.', 'كانت أختها تنتظرها هناك.', 'Ablası onu orada bekliyordu.', 'Ihre Schwester wartete dort auf sie.'),
         line('U notöğri poyezdga çiqqan edi.', 'She had boarded the wrong train.', 'Она села не в тот поезд.', 'ركبت القطار الخطأ.', 'Yanlış trene binmişti.', 'Sie war in den falschen Zug gestiegen.')),
       question(
-        line('Safiya opasiga nima deb yozdi?', 'What did Safiya tell her sister?', 'Что Сафия написала сестре?', 'ماذا كتبت صفية لأختها؟', 'Safiye ablasına ne yazdı?', 'Was schrieb Safiya ihrer Schwester?'),
-        line('Keçroq yetib borişini', 'She would arrive later', 'Что приедет позже', 'أنها ستصل متأخّرة', 'Daha geç varacağını', 'Dass sie später ankommen würde'),
-        line('Uyiga qaytişini', 'She was going back home', 'Что возвращается домой', 'أنها ستعود إلى البيت', 'Eve döneceğini', 'Dass sie nach Hause zurückfahren würde'),
-        line('Çiptasini yöqotganini', 'She had lost her ticket', 'Что потеряла билет', 'أنها أضاعت تذكرتها', 'Biletini kaybettiğini', 'Dass sie ihre Fahrkarte verloren hatte'))
+        line('Hikoyadan Safiyaning opasi haqida qanday xulosa çiqariş mumkin?', 'What can we conclude about Safiya’s sister from the story?', 'Какой вывод о сестре Сафии можно сделать из рассказа?', 'ماذا يمكن أن نستنتج عن أخت صفية من القصّة؟', 'Hikâyeden Safiye’nin ablası hakkında ne çıkarılabilir?', 'Was lässt sich aus der Geschichte über Safiyas Schwester schließen?'),
+        line('U Safiyani avvalgi vaqtda kutayotgani uçun keçikiş haqida bilişi kerak edi.', 'She expected Safiya on the earlier schedule, so the delay mattered to her.', 'Она ждала Сафию к прежнему времени, поэтому задержка имела значение.', 'كانت تنتظر وصول صفية في الموعد الأوّل، فكان التأخّر يهمّها.', 'Safiye’yi önceki saate göre beklediği için gecikmeyi bilmesi gerekiyordu.', 'Sie erwartete Safiya zur ursprünglichen Zeit, daher war die Verspätung wichtig.'),
+        line('U ham öşa soat ikkidagi poyezdga çiqiş uçun törtinçi platformada kutayotgandi.', 'She was already waiting on platform four to board the same two o’clock train.', 'Она уже ждала на четвёртой платформе, чтобы сесть на тот же поезд.', 'كانت تنتظر بالفعل على الرصيف الرابع لتركب قطار الساعة الثانية نفسه.', 'Aynı saat iki trenine binmek için dördüncü peronda bekliyordu.', 'Sie wartete bereits an Gleis vier, um denselben Zug um zwei Uhr zu nehmen.'),
+        line('U vokzalda işlardi va Safiyaga poyezd qaysi platformadan ketişini aytdi.', 'She worked at the station and told Safiya which platform the train would use.', 'Она работала на вокзале и сообщила Сафии номер новой платформы.', 'كانت تعمل في المحطّة وأخبرت صفية بالرصيف الجديد للقطار.', 'İstasyonda çalışıyordu ve Safiye’ye trenin kalkacağı yeni peronu söyledi.', 'Sie arbeitete am Bahnhof und nannte Safiya das neue Abfahrtsgleis.'),
+        'inference')
     ]),
   story('team', 8, 'rose',
     line('Jamoaga yangi a’zo', 'New on the team', 'Новичок в команде', 'عضو جديد في الفريق', 'Ekibin yeni üyesi', 'Neu im Team'),
@@ -171,10 +173,11 @@ export const stories = [
         line('Boşqa vazifa', 'A different task', 'Другое задание', 'مهمّة أخرى', 'Başka bir görev', 'Eine andere Aufgabe'),
         line('Köproq vaqt', 'More time', 'Больше времени', 'مزيدًا من الوقت', 'Daha fazla zaman', 'Mehr Zeit')),
       question(
-        line('Lea nega öşa kuniyoq işni boşlay oldi?', 'Why could Lea start the same day?', 'Почему Леа смогла начать в тот же день?', 'لماذا تمكّنت ليا من البدء في اليوم نفسه؟', 'Lea neden aynı gün başlayabildi?', 'Warum konnte Lea noch am selben Tag anfangen?'),
-        line('Vazifa va birinçi qadam aniq böldi.', 'She understood the task and the first step.', 'Она поняла задачу и узнала, с чего начать.', 'فهمت المهمّة وعرفت الخطوة الأولى.', 'Görevi ve ilk adımı anladı.', 'Sie verstand die Aufgabe und wusste, womit sie anfangen sollte.'),
-        line('Hamkasbi hisobotni yozib bölgan edi.', 'Her colleague had already written the report.', 'Коллега уже написал отчёт.', 'كان زميلها قد كتب التقرير بالفعل.', 'İş arkadaşı raporu zaten yazmıştı.', 'Ihr Kollege hatte den Bericht schon geschrieben.'),
-        line('Yiğiliş bekor qilindi.', 'The meeting was canceled.', 'Совещание отменили.', 'أُلغي الاجتماع.', 'Toplantı iptal edildi.', 'Die Besprechung wurde abgesagt.'))
+        line('Leaga hisobotni keyinga qoldirmay öşa kuniyoq boşlaşga nima yordam berdi?', 'What helped Lea begin the report that day instead of putting it off?', 'Что помогло Леа приступить к отчёту в тот же день, не откладывая его?', 'ما الذي ساعد ليا على بدء التقرير في اليوم نفسه بدل تأجيله؟', 'Lea’nın raporu ertelemeden aynı gün başlamasına ne yardımcı oldu?', 'Was half Lea, noch am selben Tag mit dem Bericht zu beginnen?'),
+        line('Namuna va birinçi bölim haqidagi izoh unga aniq boşlaniş nuqtasini berdi.', 'A model report and advice on the first section gave her a clear start.', 'Образец и подсказка о первом разделе дали ей понятную точку старта.', 'منحها التقرير النموذجيّ وتوضيح القسم الأوّل نقطة انطلاق واضحة.', 'Örnek rapor ve ilk bölüme dair açıklama ona net bir başlangıç sağladı.', 'Ein Musterbericht und der Hinweis zum ersten Abschnitt gaben ihr Orientierung.'),
+        line('Hamkasbi kiriş bölimini yozib berişni va juma kuni tekşirişni taklif qildi.', 'Her colleague offered to write the opening section before Friday for her.', 'Коллега предложил сам написать введение к пятничному черновику.', 'عرض زميلها أن يكتب القسم الافتتاحيّ نيابةً عنها قبل يوم الجمعة.', 'İş arkadaşı cuma gününden önce giriş bölümünü onun yerine yazmayı önerdi.', 'Ihr Kollege bot an, den ersten Abschnitt bis Freitag selbst zu verfassen.'),
+        line('Jamoa hisobot hajmini qisqartirdi, şuning uçun faqat bitta jadval qoldi.', 'The team shortened the report at the meeting so only one table remained.', 'На совещании отчёт сократили, оставив в нём только одну таблицу.', 'اختصر الفريق التقرير خلال الاجتماع فلم يبقَ فيه سوى جدول واحد.', 'Ekip toplantıda raporu kısaltınca geriye yalnızca tek bir tablo kaldı.', 'Das Team kürzte den Bericht in der Sitzung auf eine einzige Tabelle.'),
+        'inference')
     ]),
   story('chairs', 1, 'mint',
     line('Uçta stul', 'Three chairs', 'Три стула', 'ثلاثة كراسٍ', 'Üç sandalye', 'Drei Stühle'),
@@ -252,10 +255,11 @@ export const stories = [
         line('Avtobus bekati yopiq edi.', 'The bus stop was closed.', 'Остановка была закрыта.', 'كان موقف الحافلات مغلقًا.', 'Otobüs durağı kapalıydı.', 'Die Bushaltestelle war gesperrt.'),
         line('U kurtkasini oliş uçun konsert zaliga qaytmoqçi edi.', 'He wanted to go back to the concert hall for his jacket.', 'Он хотел вернуться в концертный зал за курткой.', 'أراد العودة إلى قاعة الحفل لأخذ سترته.', 'Ceketini almak için konser salonuna dönmek istiyordu.', 'Er wollte seine Jacke aus der Konzerthalle holen.')),
       question(
-        line('Keyingi safar qaysi transportda ketişga kelişişdi?', 'Which transport did they agree to take next time?', 'На чём они решили поехать в следующий раз?', 'بأيّ وسيلة اتّفقا على العودة في المرّة القادمة؟', 'Bir dahaki sefere neye binmeye karar verdiler?', 'Womit wollten sie beim nächsten Mal fahren?'),
-        line('Poyezdda', 'The train', 'На поезде', 'بالقطار', 'Trene', 'Mit dem Zug'),
-        line('Avtobusda', 'The bus', 'На автобусе', 'بالحافلة', 'Otobüse', 'Mit dem Bus'),
-        line('Taksida', 'A taxi', 'На такси', 'بسيارة أجرة', 'Taksiye', 'Mit dem Taxi'))
+        line('Nega Ra’no va Emil keyingi safar ham poyezdda ketişga kelişib olişdi?', 'Why did Rana and Emil decide to take the train next time too?', 'Почему Рана и Эмиль решили и в следующий раз поехать на поезде?', 'لماذا اتّفقت رنا وإميل على ركوب القطار في المرّة القادمة أيضًا؟', 'Rana ve Emil neden bir dahaki sefere de trene binmeye karar verdi?', 'Warum beschlossen Rana und Emil, beim nächsten Mal wieder den Zug zu nehmen?'),
+        line('Ön daqiqalik piyoda yölga qaramay, poyezd tirbandlikdan tezroq böldi.', 'Even with a ten-minute walk, the train beat the traffic outside.', 'Даже с десятиминутной прогулкой поезд оказался быстрее пробки.', 'حتّى مع المشي عشر دقائق، كان القطار أسرع من الازدحام أمام القاعة.', 'On dakikalık yürüyüşe rağmen tren salon önündeki trafikten hızlıydı.', 'Trotz zehn Minuten Fußweg war der Zug schneller als der Stau vor der Halle.'),
+        line('Konsert zali oldidagi avtobus yönalişi kelasi haftadan yopilardi.', 'The bus route outside the concert hall was closing the next week.', 'Автобусный маршрут у концертного зала закрывался со следующей недели.', 'كان خطّ الحافلات أمام قاعة الحفل سيُغلق ابتداءً من الأسبوع التالي.', 'Konser salonunun önündeki otobüs hattı ertesi hafta kapatılacaktı.', 'Die Buslinie vor der Konzerthalle sollte ab der nächsten Woche entfallen.'),
+        line('Keçki konsertlardan söng şahar poyezdlari hamma uçun bepul edi.', 'Evening train rides after concerts were free for everyone in town.', 'Вечерние поездки на поезде после концертов были бесплатными для всех.', 'كانت رحلات القطار المسائيّة بعد الحفلات مجّانيّة لجميع سكّان المدينة.', 'Akşam konserlerinden sonra şehir trenleri herkes için ücretsizdi.', 'Abendliche Zugfahrten nach Konzerten waren in der Stadt für alle kostenlos.'),
+        'inference')
     ]),
   story('shelf-pilot', 8, 'lilac',
     line('Avval bitta javon', 'One shelf to start', 'Для начала одна полка', 'رفّ واحد في البداية', 'Başlangıç için bir raf', 'Ein Regal für den Anfang'),
@@ -280,10 +284,11 @@ export const stories = [
         line('Kiriş joyiga yozuv tayyorladi.', 'He made the sign for the entrance.', 'Сделал табличку для входа.', 'أعدّ اللافتة للمدخل.', 'Giriş için tabela hazırladı.', 'Er machte das Schild für den Eingang.'),
         line('Butun xonaga javonlar örnatdi.', 'He put up shelves throughout the room.', 'Поставил стеллажи во всей комнате.', 'ركّب رفوفًا في الغرفة كلّها.', 'Bütün odaya raflar yerleştirdi.', 'Er stellte im ganzen Raum Regale auf.')),
       question(
-        line('Nega ular ikkinçi javonni qöşişga qaror qilişdi?', 'Why did the group decide to add a second shelf?', 'Почему жители решили добавить вторую полку?', 'لماذا قرّرت المجموعة إضافة رفّ ثانٍ؟', 'Grup neden ikinci bir raf eklemeye karar verdi?', 'Warum beschloss die Gruppe, ein zweites Regal hinzuzufügen?'),
-        line('Köp kitob öquvçi topdi, javonga qaraş esa oson böldi.', 'Most books found readers, and the shelf took little time.', 'Книги нашли читателей, а полка требовала мало времени.', 'وجدت معظم الكتب قرّاءً، ولم يتطلّب الرفّ وقتًا طويلًا.', 'Kitapların çoğu okur buldu ve raf az vakit aldı.', 'Die meisten Bücher fanden Leser, und die Betreuung kostete wenig Zeit.'),
-        line('Hamma kitoblar javonda qolib ketdi.', 'All the books stayed on the shelf.', 'Все книги так и остались на полке.', 'بقيت جميع الكتب على الرفّ.', 'Bütün kitaplar rafta kaldı.', 'Alle Bücher blieben im Regal.'),
-        line('Sofiya ikkinçi böş xona topdi va yangi köngillilar qöşildi.', 'Sofia found a second empty room, and new volunteers joined.', 'София нашла вторую пустую комнату, и к группе присоединились новые волонтёры.', 'وجدت صوفيا غرفة فارغة ثانية، وانضمّ إلى المجموعة متطوّعون جدد.', 'Sofya ikinci boş bir oda buldu ve yeni gönüllüler katıldı.', 'Sofia hatte einen zweiten leeren Raum gefunden, und neue Freiwillige kamen dazu.'))
+        line('Ikki haftalik sinov nega guruhni ikkinçi javon qöşişga işontirdi?', 'Why did the two-week trial convince the group to add a second shelf?', 'Почему двухнедельный опыт убедил жителей добавить вторую полку?', 'لماذا أقنعت التجربة التي استمرّت أسبوعين المجموعة بإضافة رفّ ثانٍ؟', 'İki haftalık deneme grubu neden ikinci bir raf eklemeye ikna etti?', 'Warum überzeugte der zweiwöchige Versuch die Gruppe von einem zweiten Regal?'),
+        line('Kitoblar öquvçi topdi va Umar xavotirlanganidek köp vaqt ketmadi.', 'Readers used the books while volunteer upkeep stayed manageable.', 'Книги оказались востребованы, а опасения Омара о времени не оправдались.', 'أقبل القرّاء على الكتب من دون أن يستغرق الإشراف وقتًا يرهق المتطوّعين.', 'Kitaplar ilgi gördü ve Ömer’in çekindiği gibi fazla zaman almadı.', 'Die Bücher wurden genutzt, ohne den befürchteten Zeitaufwand zu verursachen.'),
+        line('Bitta javonga Sofiya aytgan böş xonadagidek köp kitob siğdi.', 'One shelf already held as many books as Sofia’s empty room.', 'На одной полке поместилось столько же книг, сколько в целой комнате.', 'اتّسع الرفّ الواحد للعدد نفسه من الكتب الذي تتّسع له الغرفة الفارغة.', 'Tek bir raf bile Sofya’nın önerdiği boş oda kadar kitap aldı.', 'Auf das eine Regal passten bereits genauso viele Bücher wie in den Raum.'),
+        line('Har juma yangi köngillilar kelib, butun xonada navbatçilik qilişdi.', 'New volunteers arrived every Friday to staff the whole empty room.', 'Каждую пятницу приходили новые волонтёры дежурить во всём помещении.', 'انضمّ متطوّعون جدد كلّ جمعة للإشراف على الغرفة الفارغة طوال اليوم.', 'Her cuma yeni gönüllüler gelerek boş odanın tamamında görev aldı.', 'Jeden Freitag kamen neue Freiwillige, um den gesamten Raum zu betreuen.'),
+        'analysis')
     ]),
   story('blue-cup', 1, 'mint',
     line('Kök piyola', 'The blue cup', 'Синяя чашка', 'الكوب الأزرق', 'Mavi fincan', 'Die blaue Tasse'),
@@ -379,10 +384,11 @@ export const stories = [
         line('Mobil telefon raqamini', 'His cell phone number', 'Номер мобильного телефона', 'رقم هاتفه المحمول', 'Cep telefonu numarasını', 'Um seine Handynummer'),
         line('Uy manzilini', 'His home address', 'Домашний адрес', 'عنوان منزله', 'Ev adresini', 'Um seine Wohnadresse')),
       question(
-        line('Timur neçta kitob oldi?', 'How many books did Timur borrow?', 'Сколько книг взял Тимур?', 'كم كتابًا استعار تيمور؟', 'Timur kaç kitap ödünç aldı?', 'Wie viele Bücher lieh Timur aus?'),
-        line('Ikkita', 'Two', 'Две', 'كتابين', 'İki', 'Zwei'),
-        line('Bitta', 'One', 'Одну', 'كتابًا واحدًا', 'Bir', 'Eins'),
-        line('Uçta', 'Three', 'Три', 'ثلاثة كتب', 'Üç', 'Drei')),
+        line('Timurning kutubxonaga borişi u reja qilganidan qanday farq qildi?', 'How did Timur’s visit turn out differently from his initial plan?', 'Чем поход Тимура в библиотеку отличался от его первоначального плана?', 'كيف اختلفت زيارة تيمور للمكتبة عمّا خطّط له في البداية؟', 'Timur’un kütüphane ziyareti ilk planından nasıl farklı sonuçlandı?', 'Wie verlief Timurs Besuch anders, als er ursprünglich vorhatte?'),
+        line('U bitta kitob olmoqçi edi, ammo ikkinçi qavatdan ikkitasini oldi.', 'He meant to take one book, but left with two from the second floor.', 'Он шёл за одной книгой, но со второго этажа ушёл сразу с двумя.', 'نوى استعارة كتاب واحد، لكنّه خرج بكتابين من الطابق الثاني.', 'Tek kitap almayı düşünürken ikinci kattan iki kitapla ayrıldı.', 'Er wollte nur ein Buch holen, nahm aber aus dem zweiten Stock zwei mit.'),
+        line('U ikkinçi qavatda öqimoqçi edi, lekin guvohnoma ololmadi.', 'He planned to study upstairs, but could not get a library card.', 'Он собирался заниматься наверху, но не смог получить билет.', 'خطّط للدراسة في الطابق الثاني، لكنّه لم يحصل على بطاقة المكتبة.', 'İkinci katta ders çalışmayı planladı ama kütüphane kartı alamadı.', 'Er wollte im zweiten Stock lernen, bekam aber keinen Ausweis.'),
+        line('U payşanba kuni kitob qaytarmoqçi edi, ammo ikkinçi qavat yopiq edi.', 'He came to return two books on Thursday, when upstairs was shut.', 'Он пришёл в четверг сдать две книги, когда верхний этаж был закрыт.', 'جاء يوم الخميس لإعادة كتابين، فوجد الطابق الثاني مغلقًا.', 'Perşembe günü iki kitap iade etmeye geldiğinde üst kat kapalıydı.', 'Er kam am Donnerstag zur Rückgabe, doch der zweite Stock war zu.'),
+        'inference'),
       question(
         line('Kitoblarni qaçon qaytariş kerak?', 'When are the books due?', 'Когда нужно вернуть книги?', 'متى يجب إعادة الكتب؟', 'Kitaplar ne zaman iade edilmeli?', 'Wann muss er die Bücher zurückgeben?'),
         line('Kelasi payşanba kuni', 'Next Thursday', 'В следующий четверг', 'يوم الخميس المقبل', 'Gelecek perşembe', 'Nächsten Donnerstag'),
@@ -436,10 +442,11 @@ export const stories = [
         line('Omborxona içiga', 'Inside the shed', 'В сарай', 'داخل المخزن', 'Kulübenin içine', 'In den Schuppen'),
         line('Omborxona tomiga', 'On the shed roof', 'На крышу сарая', 'على سطح المخزن', 'Kulübenin çatısına', 'Auf das Schuppendach')),
       question(
-        line('Boçka keyingi hafta nega qöl keldi?', 'Why did the barrel come in handy the following week?', 'Почему бочка пригодилась на следующей неделе?', 'لماذا كان البرميل مفيدًا في الأسبوع التالي؟', 'Fıçı ertesi hafta neden işe yaradı?', 'Warum war die Tonne in der folgenden Woche hilfreich?'),
-        line('Yomğir yoğmaganida ham suğoriş uçun suv bor edi.', 'They had water for the seedlings even without new rain.', 'У них была вода для рассады, хотя дождя не было.', 'كان لديهم ماء لريّ الشتلات رغم عدم هطول المطر.', 'Yağmur yağmasa da fideleri sulayacak suları vardı.', 'Sie hatten auch ohne neuen Regen Wasser für die Setzlinge.'),
-        line('Ortiqça yomğirni yiğib, tuproqning juda namlanib ketişiga yöl qöymadi.', 'It caught the extra rain, so the beds did not get too wet.', 'Она собирала лишний дождь, и почва не становилась слишком влажной.', 'جمع ماء المطر الزائد فلم تصبح التربة رطبة أكثر من اللازم.', 'Fazla yağmuru toplayıp toprağın aşırı ıslanmasını önledi.', 'Sie fing überschüssigen Regen auf, damit die Erde nicht zu nass wurde.'),
-        line('Ular unga yangi köçatlar ekişdi.', 'They planted new seedlings in it.', 'В неё посадили новую рассаду.', 'زرعوا فيها شتلات جديدة.', 'İçine yeni fideler diktiler.', 'Sie pflanzten neue Setzlinge hinein.'))
+        line('Boçka vaziyatni ötgan yozdagiga nisbatan qanday özgartirdi?', 'How did the barrel change things compared with the previous summer?', 'Как бочка изменила ситуацию по сравнению с прошлым летом?', 'كيف غيّر البرميل الوضع مقارنةً بالصيف الماضي؟', 'Fıçı durumu geçen yaza göre nasıl değiştirdi?', 'Wie veränderte die Tonne die Lage im Vergleich zum Vorjahr?'),
+        line('Bir marta yoqqan yomğir quruq haftada ham köçatlarga yetdi.', 'Water saved from one rain kept the seedlings watered in a dry week.', 'Воды после одного дождя хватило рассаде и на сухую неделю.', 'كفى الماء المجموع من مطر واحد لريّ الشتلات خلال أسبوع جافّ.', 'Tek bir yağmurdan biriken su kurak haftada fidelere yetti.', 'Das Wasser eines Regens reichte den Setzlingen in einer trockenen Woche.'),
+        line('Omborxona tomi hafta davomida boğga quyoş tuşişini tösib turdi.', 'The shed roof shaded the garden beds from the sun all week long.', 'Крыша сарая всю неделю закрывала грядки сада от яркого солнца.', 'حجب سطح المخزن أشعّة الشمس عن أحواض الحديقة طوال الأسبوع.', 'Kulübenin çatısı hafta boyunca bahçe toprağını güneşten korudu.', 'Das Schuppendach hielt die Sonne die ganze Woche von den Beeten fern.'),
+        line('Yomğir yoğmagan haftada qöşnilarning boğga kelişiga hojat qolmadi.', 'Neighbors no longer needed to visit the garden during dry weeks.', 'В сухие недели соседям больше вообще не приходилось ходить в сад.', 'لم يعد الجيران بحاجة إلى زيارة الحديقة إطلاقًا في الأسابيع الجافّة.', 'Yağmursuz haftalarda komşuların bahçeye uğramasına gerek kalmadı.', 'In trockenen Wochen mussten die Nachbarn gar nicht mehr in den Garten.'),
+        'inference')
     ]),
   story('leaking-tap', 7, 'sky',
     line('Tomçilayotgan jömrak', 'The dripping faucet', 'Капающий кран', 'الصنبور الذي يقطر', 'Damlatan musluk', 'Der tropfende Wasserhahn'),
@@ -462,10 +469,11 @@ export const stories = [
         line('Ertalab uyda bölmasdi.', 'She wouldn’t be home in the morning.', 'Утром её не было бы дома.', 'لن تكون في البيت صباحًا.', 'Sabah evde olmayacaktı.', 'Sie wäre morgens nicht zu Hause.'),
         line('Ustaning tuşdan keyingi taşrifi qimmatroq edi.', 'The technician’s afternoon visit cost more.', 'Визит мастера после обеда стоил дороже.', 'كانت زيارة الفنّيّ بعد الظهر أعلى تكلفة.', 'Teknisyenin öğleden sonraki ziyareti daha pahalıydı.', 'Der Besuch des Technikers am Nachmittag kostete mehr.')),
       question(
-        line('Jömrakning surati ustaga qanday yordam berişi mumkin edi?', 'How could the photo help the technician?', 'Как фотография могла помочь мастеру?', 'كيف كان للصورة أن تساعد الفنّيّ؟', 'Fotoğraf teknisyene nasıl yardımcı olabilirdi?', 'Wie konnte das Foto dem Techniker helfen?'),
-        line('U mos ehtiyot qismni olib kelişi mumkin edi.', 'He could bring the right spare part.', 'Он мог привезти нужную запчасть.', 'كان بإمكانه إحضار قطعة الغيار المناسبة.', 'Doğru yedek parçayı getirebilirdi.', 'Er konnte das passende Ersatzteil mitbringen.'),
-        line('U Malikaning manzilini topişi mumkin edi.', 'He could find Malika’s address.', 'Он мог узнать адрес Малики.', 'كان بإمكانه معرفة عنوان ماليكا.', 'Malika’nın adresini bulabilirdi.', 'Er konnte Malikas Adresse finden.'),
-        line('U ertaroq kelişi mumkin edi.', 'He could come earlier.', 'Он мог прийти раньше.', 'كان بإمكانه الحضور مبكّرًا.', 'Daha erken gelebilirdi.', 'Er konnte früher kommen.'))
+        line('Nega Malika usta kelişidan oldin unga jömrakning suratini yubordi?', 'Why did Malika send the photo before the technician arrived?', 'Зачем Малика заранее отправила мастеру фотографию крана?', 'لماذا أرسلت ماليكا صورة الصنبور قبل حضور الفنّيّ؟', 'Malika teknisyen gelmeden önce neden musluğun fotoğrafını gönderdi?', 'Warum schickte Malika das Foto schon vor dem Besuch des Technikers?'),
+        line('Ta’mir ertalabki bitta taşrifda qism izlamasdan tugaşi uçun.', 'So he could arrive with the needed part and finish that morning.', 'Чтобы он сразу приехал с нужной деталью и успел закончить утром.', 'كي يحضر ومعه القطعة المطلوبة وينهي الإصلاح في الزيارة الصباحيّة.', 'Gerekli parçayla gelip onarımı sabahki tek ziyarette bitirebilsin diye.', 'Damit er das passende Teil mitbrachte und vormittags fertig werden konnte.'),
+        line('Ta’mirlaş xizmati suratsiz ertalabga navbat yozmasligi sababli.', 'Because the service refused to book morning slots without a photo.', 'Потому что без фотографии служба не записывала на утреннее время.', 'لأنّ خدمة الصيانة كانت ترفض حجز المواعيد الصباحيّة من دون صورة.', 'Onarım servisi fotoğraf olmadan sabah randevusu vermediği için.', 'Weil der Reparaturdienst ohne Foto keinen Vormittagstermin vergab.'),
+        line('Usta tuşdan keyingi video uçraşuvda ta’mirni tuşuntirişi uçun.', 'So the technician could explain the fix during her afternoon call.', 'Чтобы мастер объяснил ход ремонта во время дневной видеовстречи.', 'حتّى يشرح لها الفنّيّ طريقة الإصلاح خلال اجتماع الفيديو بعد الظهر.', 'Teknisyen öğleden sonraki görüntülü toplantıda onarımı anlatsın diye.', 'Damit der Techniker die Reparatur in ihrer Videokonferenz erklären konnte.'),
+        'inference')
     ]),
   story('meeting-notes', 8, 'lilac',
     line('Uçraşuvdan keyingi xabar', 'After the meeting', 'После совещания', 'بعد الاجتماع', 'Toplantıdan sonra', 'Nach der Besprechung'),
@@ -488,10 +496,11 @@ export const stories = [
         line('Xaritadan foydalanişga ruxsat', 'Permission to use the map', 'Разрешение на использование карты', 'إذن استخدام الخريطة', 'Haritayı kullanma izni', 'Die Genehmigung zur Nutzung der Karte'),
         line('Bosmadan çiqqan yöl-yöriq', 'The printed guide', 'Напечатанный путеводитель', 'الدليل المطبوع', 'Basılı rehber', 'Der gedruckte Wegweiser')),
       question(
-        line('Nega Zarina xarita masalasi hali oçiq deb yozdi?', 'Why did Zarina say the map was still an open question?', 'Почему Зарина отметила, что вопрос с картой ещё открыт?', 'لماذا قالت زارينا إنّ مسألة الخريطة لا تزال عالقة؟', 'Zarina harita konusunun hâlâ açık olduğunu neden belirtti?', 'Warum schrieb Zarina, dass die Frage der Karte noch offen war?'),
-        line('Jamoa xaritadan foydalaniş uçun ruxsat olişi kerak edi.', 'The team still needed permission to use it.', 'Команде ещё нужно было получить разрешение на её использование.', 'كان الفريق لا يزال بحاجة إلى إذن لاستخدامها.', 'Ekibin haritayı kullanmak için hâlâ izin alması gerekiyordu.', 'Das Team brauchte noch die Genehmigung, die Karte zu verwenden.'),
-        line('Jamoa xaritadan voz keçgan edi.', 'The team had dropped the map.', 'Команда отказалась от карты.', 'كان الفريق قد تخلّى عن الخريطة.', 'Ekip haritadan vazgeçmişti.', 'Das Team hatte auf die Karte verzichtet.'),
-        line('Yusuf xaritani çizib tugatmagan edi.', 'Yusuf hadn’t finished drawing it.', 'Юсуф ещё не закончил её рисовать.', 'لم يكن يوسف قد انتهى من رسمها.', 'Yusuf haritayı çizmeyi bitirmemişti.', 'Yusuf hatte die Karte noch nicht fertig gezeichnet.'))
+        line('Nega Zarina xabarida matn qoralamasi bilan xarita masalasini alohida körsatdi?', 'Why did Zarina separate the text draft from the map in her note?', 'Почему Зарина разделила черновик текста и вопрос с картой в сообщении?', 'لماذا فصلت زارينا في رسالتها بين مسوّدة النصّ ومسألة الخريطة؟', 'Zarina mesajında metin taslağıyla harita konusunu neden ayırdı?', 'Warum trennte Zarina in ihrer Nachricht Textentwurf und Kartenfrage?'),
+        line('Matnni jumagaça yoziş mumkin edi, xarita esa ruxsatga boğliq edi.', 'The text could move ahead for Friday, while the map awaited permission.', 'Текст можно было писать к пятнице, а карта ещё зависела от разрешения.', 'كان بالإمكان كتابة النصّ للجمعة، بينما بقيت الخريطة بانتظار الإذن.', 'Metin cumaya kadar yazılabilirdi, harita ise henüz izne bağlıydı.', 'Der Text konnte bis Freitag entstehen, die Karte hing von der Erlaubnis ab.'),
+        line('Jamoa yöl-yöriqni juma kuni umuman xaritasiz çop etişga kelişgandi.', 'The team had decided to publish the visitor guide on Friday with no map.', 'Команда решила выпустить путеводитель в пятницу совсем без карты.', 'كان الفريق قد قرّر نشر دليل الزوّار يوم الجمعة من دون أيّ خريطة.', 'Ekip ziyaretçi rehberini cuma günü haritasız yayımlamaya karar vermişti.', 'Das Team hatte beschlossen, den Wegweiser am Freitag ohne Karte zu drucken.'),
+        line('Yusuf ruxsat söraşdan oldin Zarinaning tayyor matnini kutişi kerak edi.', 'Yusuf needed Zarina’s finished text before asking permission for the map.', 'Юсуфу нужен был готовый текст Зарины, прежде чем просить разрешение.', 'كان يوسف يحتاج إلى نصّ زارينا الكامل قبل أن يطلب إذن استخدام الخريطة.', 'Yusuf’un harita izni istemeden önce Zarina’nın bitmiş metnine ihtiyacı vardı.', 'Yusuf brauchte erst Zarinas fertigen Text, um die Genehmigung einzuholen.'),
+        'analysis')
     ]),
   story('pharmacy-queue', 4, 'sky',
     line('Köprik yonidagi dorixona', 'The pharmacy by the bridge', 'Аптека у моста', 'الصيدليّة قرب الجسر', 'Köprü yanındaki eczane', 'Die Apotheke an der Brücke'),
@@ -522,10 +531,11 @@ export const stories = [
         line('Oldindan yoziliş', 'Make an appointment', 'Записаться заранее', 'أن تحجز موعدًا', 'Randevu almak', 'Einen Termin vereinbaren'),
         line('Manzilini yozib beriş', 'Write down her address', 'Записать свой адрес', 'أن تكتب عنوانها', 'Adresini yazmak', 'Ihre Adresse aufschreiben')),
       question(
-        line('Keyingi taşrif osonroq bölişi uçun u nima qildi?', 'What did she do so that the next visit would be easier?', 'Что она сделала, чтобы следующий визит был проще?', 'ماذا فعلت كي تكون الزيارة القادمة أسهل؟', 'Bir sonraki ziyaretin daha kolay olması için ne yaptı?', 'Was tat sie, damit der nächste Besuch leichter wird?'),
-        line('Iş vaqtini yozib qöydi.', 'She noted the hours.', 'Записала часы работы.', 'دوّنت ساعات العمل.', 'Çalışma saatlerini not etti.', 'Sie notierte die Öffnungszeiten.'),
-        line('Ikkinçi qutini ham sotib oldi.', 'She bought a second box.', 'Купила вторую упаковку.', 'اشترت علبة ثانية.', 'İkinci bir kutu aldı.', 'Sie kaufte eine zweite Packung.'),
-        line('Qöşnisining raqamini söradi.', 'She asked for the neighbor’s number.', 'Попросила номер соседки.', 'طلبت رقم جارتها.', 'Komşusunun numarasını istedi.', 'Sie fragte nach der Nummer der Nachbarin.'))
+        line('Nega Aziza ketişdan oldin dorixonaning iş vaqtini yozib oldi?', 'Why did Aziza write down the pharmacy’s hours before leaving?', 'Зачем Азиза перед уходом записала часы работы аптеки?', 'لماذا دوّنت عزيزة ساعات عمل الصيدليّة قبل مغادرتها؟', 'Aziza ayrılmadan önce eczanenin çalışma saatlerini neden not etti?', 'Warum notierte sich Aziza vor dem Gehen die Öffnungszeiten der Apotheke?'),
+        line('Dam oliş kunlari yana dori kerak bölsa, qaçon oçiqligini biliş uçun.', 'So she would know when it was open if they needed weekend medicine again.', 'Чтобы знать, когда она открыта, если лекарство снова понадобится в выходной.', 'لتعرف متى تكون مفتوحة إذا احتاجت أسرتها إلى دواء في عطلة أخرى.', 'Hafta sonu yine ilaç gerekirse ne zaman açık olduğunu bilmek için.', 'Damit sie wusste, wann geöffnet ist, falls am Wochenende wieder etwas fehlt.'),
+        line('Xizmat oynasidagi xodim duşanba kungi vaqtni tasdiqlaşni söragani uçun.', 'Because the counter clerk asked every visitor to confirm Monday’s hours.', 'Потому что сотрудник у окна просил всех подтвердить часы работы в понедельник.', 'لأنّ موظّف الشبّاك طلب من كلّ مراجع تأكيد مواعيد عمل يوم الاثنين.', 'Gişedeki görevli herkesten pazartesi saatlerini teyit etmesini istediği için.', 'Weil der Mitarbeiter am Schalter darum bat, die Montagszeiten zu bestätigen.'),
+        line('Foydalanilmagan navbat raqamini yopilişdan oldin topşiriş kerakligi uçun.', 'So she could return her queue slip before the bridge pharmacy closed.', 'Чтобы вернуть талон очереди до закрытия аптеки рядом с мостом.', 'كي تعيد رقم الانتظار إلى الشبّاك قبل أن تغلق صيدليّة الجسر أبوابها.', 'Köprü yanındaki eczane kapanmadan önce sıra fişini geri vermek için.', 'Um die Wartenummer noch vor der Schließung der Apotheke zurückzugeben.'),
+        'inference')
     ]),
   story('mistake-notebook', 7, 'peach',
     line('Xatolar daftari', 'The mistake notebook', 'Тетрадь ошибок', 'دفتر الأخطاء', 'Hata defteri', 'Das Fehlerheft'),
@@ -568,6 +578,7 @@ stories.push(...moreStories, ...extendedStories);
 
 export const storyLines = stories.flatMap(story => story.lines);
 
-export function storyPassed(story, score = 0) {
-  return score >= Math.ceil(story.questions.length * 2 / 3);
+export function storyPassed(story, score = 0, course = null) {
+  return score >= Math.ceil(story.questions.length * 2 / 3) ||
+    Boolean(course?.journey?.evidence?.['reading:' + story.id]);
 }

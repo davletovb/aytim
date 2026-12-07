@@ -15,9 +15,10 @@ import { authRows } from '../dist/auth-copy.mjs';
 import { vocabularyRows } from '../dist/vocabulary-copy.mjs';
 import { skillRows } from '../dist/skills-copy.mjs';
 import { lessonRows } from '../dist/lesson-copy.mjs';
-import { path, journeyFor, nextActivity, recordJourney } from '../dist/journey.mjs';
+import { path, journeyFor, lessonVocabulary, nextActivity, recordJourney } from '../dist/journey.mjs';
 import { modes, checkpointQuestions, practiceQuestions, mixedQuestions, readingQuestions, matchRound, practiceSkill, normalizeSpelling, gapCandidates, practiceQuestion } from '../dist/practice.mjs';
-import { defaultPair, lessonQuestions, newCourse, preferredPair, recordPractice, reviewQueue, searchText, validPair } from '../dist/engine.mjs';
+import { completed, defaultPair, lessonQuestions, makeQuestion, newCourse, preferredPair, recordPractice, reviewQueue, searchText, sentencePunctuationClass, validPair, vocabShape } from '../dist/engine.mjs';
+import { readingAid } from '../dist/reading-aid.mjs';
 import { launchLanguage } from '../dist/auth.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { activitySummary, activityXp, recordActivity, xpPerActivity } from '../dist/home-progress.mjs';
@@ -151,6 +152,36 @@ test('level tests, new lessons, stories and adaptive activities work in all 30 d
   }
   assert.notDeepEqual(checkpointQuestions(8, 'uz', 'tr', randomSource(1)), checkpointQuestions(8, 'uz', 'tr', randomSource(2)));
   for (const level of [0, 9, 1.5, '2', NaN]) assert.throws(() => checkpointQuestions(level, 'uz', 'tr'), RangeError);
+});
+
+test('checkpoint choices include another lesson example and use only permitted extra distractors', () => {
+  for (const step of path) {
+    const teaching = new Map(step.units.flatMap(unit =>
+      [...unit.phrases, ...(unit.distractors ?? []), ...lessonVocabulary(unit)]
+        .map(entry => [entry.id, unit])
+    ));
+    const cold = courseAt(step.level);
+    const returning = courseAt(step.level);
+    returning.best[step.units[0].id] = 100;
+    for (const course of [cold, returning]) {
+      for (const base of codes) for (const target of codes.filter(code => code !== base)) {
+        for (const question of checkpointQuestions(step.level, base, target, randomSource(4), course)) {
+          if (!question.options || question.gap) continue;
+          const unit = teaching.get(question.entry.id);
+          for (const option of question.options) {
+            const teacher = teaching.get(option.id);
+            assert.ok(option.level < step.level || teacher === unit || completed(teacher, course),
+              `Level ${step.level} ${question.entry.id} revealed ${option.id} from an uncompleted lesson`);
+          }
+          if (unit.phrases.includes(question.entry)) {
+            assert.ok(question.options.some(option => option !== question.entry &&
+              (unit.phrases.includes(option) || unit.distractors?.includes(option))),
+              `Level ${step.level} ${question.entry.id} was the sole lesson example in the choices`);
+          }
+        }
+      }
+    }
+  }
 });
 
 test('four-question stories require three correct answers, without bypassing mandatory checkpoints', () => {
@@ -428,4 +459,132 @@ test('Arabic story text uses the Arabic question mark', () => {
     }
     for (const question of story.questions) assert.match(question.prompt.ar, /؟$/, story.id + ': ' + question.prompt.ar);
   }
+});
+
+test('vocabShape avoids Turkish -mak/-mek noun false positives and matches POS across distractors', () => {
+  for (const english of ['bread', 'lentils', 'dish', 'main course', 'baguette', 'takeout']) {
+    const entry = words.find(word => word.text.en === english);
+    assert.ok(entry, english);
+    assert.equal(vocabShape(entry), 'noun', english + ' (' + entry.text.tr + ')');
+  }
+  const cumulativeVerbs = path.map(step => words.filter(word => word.level <= step.level && vocabShape(word) === 'verb').length);
+  assert.deepEqual(cumulativeVerbs, [8, 14, 16, 24, 25, 33, 40, 41]);
+  for (const groupId of ['ordering', 'takeaway-words', 'garden', 'repairs', 'messaging']) {
+    const group = wordGroups.find(candidate => candidate.id === groupId);
+    const verb = group.words.find(word => vocabShape(word) === 'verb');
+    assert.ok(verb, groupId);
+    for (const base of codes) for (const target of codes.filter(code => code !== base)) {
+      const q = makeQuestion(group.words, verb, 0, base, target, randomSource(11));
+      assert.equal(q.options.length, 4);
+      for (const option of q.options) {
+        assert.equal(vocabShape(option), 'verb', groupId + ' ' + base + '>' + target + ': ' + option.text.en);
+      }
+    }
+  }
+});
+
+test('3-way terminal punctuation matches across all 4 MCQ options', () => {
+  for (const unit of units) {
+    for (const distractor of unit.distractors ?? []) {
+      translated(distractor.text);
+      assert.ok(readingAid(distractor, 'ar'), distractor.id + ': missing aligned Arabic reading aid');
+      assert.ok(readingAid(distractor, 'ru'), distractor.id + ': missing Russian reading aid');
+    }
+    for (const base of codes) for (const target of codes.filter(code => code !== base)) {
+      const questions = lessonQuestions(unit, base, target, randomSource(17));
+      for (const q of questions) {
+        assert.equal(q.options.length, 4, unit.id);
+        const expectedClass = sentencePunctuationClass(q.entry.text[q.to]);
+        for (const option of q.options) {
+          assert.equal(
+            sentencePunctuationClass(option.text[q.to]),
+            expectedClass,
+            `${unit.id} (${base}>${target} -> ${q.to}): expected ${expectedClass} for "${q.entry.text[q.to]}", got "${option.text[q.to]}"`
+          );
+        }
+        const distinct = q.options.map(option => searchText(option.text[q.to]));
+        assert.equal(new Set(distinct).size, 4, unit.id + ' duplicate option');
+      }
+    }
+  }
+});
+
+test('gapQuestion handles all 384x6 translations, uses curated pivots, and falls back to translation when scarce', () => {
+  for (const target of codes) {
+    const base = codes.find(code => code !== target);
+    for (const entry of phrases) {
+      const q = practiceQuestion('gap', entry, 0, base, target, randomSource(9));
+      playable(q);
+      assert.equal(q.options.length, 4, entry.id + ' ' + target);
+      if (q.gap && target === 'en') {
+        const referringToAnObject = q.options.filter(option => ['it', 'this', 'that'].includes(searchText(option.text.en)));
+        assert.ok(referringToAnObject.length <= 1, entry.id + ': interchangeable pronouns');
+      }
+    }
+  }
+  for (let seed = 1; seed <= 8; seed++) {
+    const numGap = practiceQuestion('gap', phrases.find(p => p.id === 'numbers-4'), 0, 'en', 'de', randomSource(seed));
+    assert.ok(['lautet', 'Ihre'].includes(numGap.entry.text.de), numGap.entry.text.de);
+    const delivGap = practiceQuestion('gap', phrases.find(p => p.id === 'delivery-problem-1'), 0, 'en', 'de', randomSource(seed));
+    assert.ok(['wurde', 'zugestellt'].includes(delivGap.entry.text.de), delivGap.entry.text.de);
+  }
+  // Synthetic scarcity fallback: when < 3 multi-character distractors exist anywhere, fall back to translation MCQ.
+  const lone = { id: 'synthetic-gap-1', level: 0, text: { uz: 'ab cd', en: 'ab cd', ru: 'аб вг', ar: 'اب جد', tr: 'ab cd', de: 'ab cd' }, romanization: 'ab jd' };
+  const otherA = { id: 'synthetic-gap-2', level: 0, text: { uz: 'x', en: 'x', ru: 'х', ar: 'خ', tr: 'x', de: 'x' }, romanization: 'kh' };
+  const otherB = { id: 'synthetic-gap-3', level: 0, text: { uz: 'y', en: 'y', ru: 'у', ar: 'ي', tr: 'y', de: 'y' }, romanization: 'y' };
+  const otherC = { id: 'synthetic-gap-4', level: 0, text: { uz: 'z', en: 'z', ru: 'з', ar: 'ز', tr: 'z', de: 'z' }, romanization: 'z' };
+  const scarceGroup = [lone, otherA, otherB, otherC];
+  const fallback = practiceQuestion('gap', scarceGroup[0], 0, 'uz', 'en', randomSource(3), scarceGroup);
+  assert.equal(fallback.task, 'translation');
+  assert.equal(fallback.options.length, 4);
+
+  const opening = { id: 'synthetic-opening', level: 0, text: { uz: 'Qarang, Ada.', en: 'Look, Ada.' } };
+  const pool = [opening, ...[['Töxtang.', 'stop.'], ['Kuting.', 'wait.'], ['Qoling.', 'stay.']]
+    .map(([uz, en]) => ({ id: en, level: 0, text: { uz, en } }))];
+  const sentenceFallback = practiceQuestion('gap', opening, 0, 'uz', 'en', randomSource(3), pool);
+  assert.equal(sentenceFallback.task, 'translation');
+  assert.equal(sentenceFallback.options.length, 4);
+});
+
+test('reviewed English gap choices never compete with an equivalent pronoun', () => {
+  const entry = {
+    id: 'gap-pronoun', level: 0, text: { en: 'I’ll take this.', ru: 'Я возьму это.' },
+    gaps: { en: [{ word: 'this', choices: ['it', 'that', 'later', 'home', 'today'] }] }
+  };
+  for (let seed = 1; seed <= 4; seed++) {
+    const question = practiceQuestion('gap', entry, 0, 'ru', 'en', randomSource(seed), [entry]);
+    assert.equal(question.task, 'gap');
+    assert.deepEqual(question.options.map(option => option.text.en).sort(), ['home', 'later', 'this', 'today']);
+  }
+});
+
+test('all 14 upper stories and 7 middle-band stories include higher-order questions and preserve completion credit', () => {
+  const higherOrderKinds = new Set(['inference', 'analysis', 'evidence', 'evaluation', 'synthesis', 'application']);
+  const middleIds = ['quiet-evening', 'shared-dinner', 'library-card', 'pharmacy-queue', 'new-meeting-time', 'platform', 'baggage-report'];
+  const upperStories = stories.filter(story => story.level >= 6);
+  assert.equal(upperStories.length, 14);
+  for (const story of [...upperStories, ...middleIds.map(id => stories.find(item => item.id === id))]) {
+    assert.ok(story, 'expected story');
+    assert.ok(
+      story.questions.some(question => higherOrderKinds.has(question.kind)),
+      story.id + ' missing higher-order question'
+    );
+  }
+  const sample = stories.find(story => story.id === 'keys');
+  assert.equal(sample.questions.length, 3);
+  assert.equal(storyPassed(sample, 2), true);
+  assert.equal(storyPassed(sample, 0, { journey: { evidence: { 'reading:keys': 1 } } }), true);
+  assert.equal(storyPassed(sample, 0, { journey: { evidence: {} } }), false);
+});
+
+test('the learning path skips a story completed through saved reading evidence alone', () => {
+  const step = path.at(-1);
+  const course = courseAt(step.level);
+  for (const unit of step.units) course.best[unit.id] = 100;
+  course.practiceBest['checkpoint-' + step.level] = 10;
+  assert.equal(nextActivity(course).story, step.stories[0]);
+
+  course.journey.evidence['reading:' + step.stories[0].id] = 1;
+  assert.equal(nextActivity(course).story, step.stories[1]);
+  assert.equal(storyPassed(step.stories[0], 0), false);
 });

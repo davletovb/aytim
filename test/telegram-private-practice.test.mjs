@@ -6,7 +6,7 @@ import { codes } from '../dist/content.mjs';
 import { newCourse, seededRandom } from '../dist/engine.mjs';
 import { dialogueExercise } from '../src/telegram-dialogues.mjs';
 import { createPrivateExercise } from '../src/telegram-private-practice.mjs';
-import { orderedUnits } from '../dist/journey.mjs';
+import { lessonUnlocked, orderedUnits } from '../dist/journey.mjs';
 
 test('private exercises use the shared curriculum across all directed pairs', () => {
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
@@ -29,6 +29,35 @@ test('private exercises use the shared curriculum across all directed pairs', ()
   const english = dialogueExercise(cafe, 'tr', seededRandom(11), 'en');
   assert.equal(english.turns.start.goal, 'Order tea or ask for the menu.');
   assert.deepEqual(english.turns.start.options, turns.start.options);
+});
+
+test('the English apology gap avoids scoring interchangeable pronouns in chat', () => {
+  const index = orderedUnits.findIndex(unit => unit.id === 'apologising');
+  const { level } = orderedUnits[index];
+  const course = newCourse();
+  course.journey = { level };
+  for (const unit of orderedUnits.slice(0, index).filter(item => item.level === level)) {
+    course.best[unit.id] = 100;
+  }
+  const { unit, exercise } = createPrivateExercise('gap', course, 'ru', 'en', [], seededRandom(706));
+  assert.equal(unit.id, 'apologising');
+  assert.equal(exercise.prompt, 'I did not mean for this to ____.');
+  assert.equal(exercise.options[exercise.correct], 'happen');
+});
+
+test('private gap practice uses learner progress when looking for extra options', () => {
+  const course = newCourse();
+  course.journey = { level: 4 };
+  course.best.directions = 100;
+  assert.equal(lessonUnlocked(course, orderedUnits.find(unit => unit.id === 'changing-plans')), false);
+
+  const { unit, exercise } = createPrivateExercise('gap', course, 'en', 'de', [], seededRandom(10));
+  assert.equal(unit.id, 'plans');
+  assert.equal(exercise.prompt, 'Haben Sie morgen ____?');
+  assert.equal(exercise.meaning, 'Do you have time tomorrow?');
+  assert.equal(exercise.options[exercise.correct], 'Zeit');
+  assert.equal(exercise.options.length, 4);
+  assert.ok(!exercise.options.includes('Bescheid'));
 });
 
 test('private chat grades word banks and gaps, branches dialogues and targets misses without changing shared grades', async () => {
@@ -79,6 +108,7 @@ test('private chat grades word banks and gaps, branches dialogues and targets mi
     for (let attempt = 0; attempt < 2; attempt++) {
       await tap('nav:gap');
       const exercise = JSON.parse((await read()).exercise_json);
+      assert.ok(exercise.meaning && outgoing.text.includes(exercise.meaning));
       await tap(find(':pick' + ((exercise.correct + 1) % exercise.options.length)));
       assert.equal((await read()).correct, 0);
     }

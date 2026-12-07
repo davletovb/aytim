@@ -1,4 +1,4 @@
-import { codes, languages, lessonExamples, phrase, phrases, units } from './content.mjs';
+import { codes, languages, lessonDistractors, lessonExamples, phrase, phrases, units } from './content.mjs';
 import { copy } from './copy.mjs';
 import { pluralText } from './plurals.mjs';
 import { CloudSync } from './cloud-sync.mjs';
@@ -166,7 +166,8 @@ const timedPages = new Set(['quiz', 'reading', 'vocab-review', 'match', 'skill']
 // Screens built around a question card. On a phone they hide the tab bar (styles.css).
 const exercisePages = new Set(['quiz', 'vocab-review', 'match', 'skill']);
 const bridgeEntries = words.filter(entry => entry.level === 1).slice(0, 4);
-const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples].map(entry => [entry.id, entry]));
+const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples, ...lessonDistractors]
+  .map(entry => [entry.id, entry]));
 
 function persist() {
   writeLocalState();
@@ -540,7 +541,7 @@ function renderHome(progress) {
   const duration = minutes(next.type === 'review' ? Math.ceil(next.queue.length / 2)
     : { lesson: 3, checkpoint: 5, story: 4, mixed: 2 }[next.type]);
   const reading = path[workingLevel(current, 'reading') - 1].stories;
-  const story = reading.find(entry => !storyPassed(entry, current.storyBest?.[entry.id])) ?? reading[0];
+  const story = reading.find(entry => !storyPassed(entry, current.storyBest?.[entry.id], current)) ?? reading[0];
   const date = homeDate(progress.date);
   main.innerHTML = `
     <div class="page-intro home-intro" ${showIntro ? '' : 'hidden'}>
@@ -632,7 +633,7 @@ function renderProgress({ xp, streak, today, week, wins }) {
   const current = course();
   const level = journeyStatus(current);
   const lessons = orderedUnits.filter(unit => completed(unit, current)).length;
-  const storyQuizzes = stories.filter(story => storyPassed(story, current.storyBest[story.id])).length;
+  const storyQuizzes = stories.filter(story => storyPassed(story, current.storyBest[story.id], current)).length;
   const wordCount = reviewStats(current, words).practiced;
   const stats = [
     { label: 'progressLevel', value: levelLabel(level.current.level), icon: 'progress', tone: 'mint', fill: level.fill },
@@ -2793,8 +2794,10 @@ function startMode(mode) {
 }
 
 function startCheckpoint(level) {
-  if (!Number.isInteger(level) || !checkpointUnlocked(course(), level)) return;
-  const questions = checkpointQuestions(level, state.base, state.target);
+  if (!Number.isInteger(level)) return;
+  const current = course();
+  if (!checkpointUnlocked(current, level)) return;
+  const questions = checkpointQuestions(level, state.base, state.target, Math.random, current);
   go('quiz', { kind: 'checkpoint', level, questions, index: 0, answers: [] });
 }
 
