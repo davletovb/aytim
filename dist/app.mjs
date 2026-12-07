@@ -1,4 +1,4 @@
-import { codes, languages, lessonExamples, phrase, phrases, units } from './content.mjs';
+import { codes, languages, lessonDistractors, lessonExamples, phrase, phrases, units } from './content.mjs';
 import { copy } from './copy.mjs';
 import { pluralText } from './plurals.mjs';
 import { CloudSync } from './cloud-sync.mjs';
@@ -166,7 +166,8 @@ const timedPages = new Set(['quiz', 'reading', 'vocab-review', 'match', 'skill']
 // Screens built around a question card. On a phone they hide the tab bar (styles.css).
 const exercisePages = new Set(['quiz', 'vocab-review', 'match', 'skill']);
 const bridgeEntries = words.filter(entry => entry.level === 1).slice(0, 4);
-const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples].map(entry => [entry.id, entry]));
+const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples, ...lessonDistractors]
+  .map(entry => [entry.id, entry]));
 
 function persist() {
   writeLocalState();

@@ -290,7 +290,7 @@ export function writingQuestion(unit, entry, base, target, random = Math.random)
 export function checkpointQuestions(level, base, target, random = Math.random, course = null) {
   const step = path[level - 1];
   if (!Number.isInteger(level) || !step) throw new RangeError('Invalid test level');
-  const context = { course: course ?? newCourse(), askedPhrases: new Set() };
+  const context = { course: course ?? newCourse() };
   const tasks = ['translation', 'gap', 'write', 'translation', 'translation', 'gap', 'write', 'translation'];
   const lessons = shuffled(step.units, random);
   const plan = lessons.map((unit, index) => {

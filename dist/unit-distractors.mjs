@@ -1,9 +1,7 @@
 import { phrase } from './catalog.mjs';
 
-// Topic-coherent, punctuation-matched distractors for units that have fewer
-// than four phrases of a terminal punctuation class (?/؟, !, or .), so in-lesson
-// multiple-choice questions never give away the answer by punctuation or by
-// contrasting one previewed sentence against three off-topic lessons.
+// Topic-coherent, punctuation-matched choices for units short on phrases of
+// a punctuation class (?/؟, !, or .). The lesson preview includes these choices.
 export const unitDistractors = {
   greetings: [
     phrase('Bugun hamma şu yerdami?', 'Is everyone here today?', 'Сегодня все здесь?', 'هل الجميع هنا اليوم؟', 'Bugün herkes burada mı?', 'Sind heute alle hier?', 'Hal al-jamīʿu hunā al-yawm?'),

@@ -154,7 +154,7 @@ test('level tests, new lessons, stories and adaptive activities work in all 30 d
   for (const level of [0, 9, 1.5, '2', NaN]) assert.throws(() => checkpointQuestions(level, 'uz', 'tr'), RangeError);
 });
 
-test('checkpoint choices include another taught phrase and use only permitted extra distractors', () => {
+test('checkpoint choices include another lesson example and use only permitted extra distractors', () => {
   for (const step of path) {
     const teaching = new Map(step.units.flatMap(unit =>
       [...unit.phrases, ...(unit.distractors ?? []), ...lessonVocabulary(unit)]
@@ -174,8 +174,9 @@ test('checkpoint choices include another taught phrase and use only permitted ex
               `Level ${step.level} ${question.entry.id} revealed ${option.id} from an uncompleted lesson`);
           }
           if (unit.phrases.includes(question.entry)) {
-            assert.ok(question.options.filter(option => unit.phrases.includes(option)).length >= 2,
-              `Level ${step.level} ${question.entry.id} was the sole taught phrase in the choices`);
+            assert.ok(question.options.some(option => option !== question.entry &&
+              (unit.phrases.includes(option) || unit.distractors?.includes(option))),
+              `Level ${step.level} ${question.entry.id} was the sole lesson example in the choices`);
           }
         }
       }
@@ -482,7 +483,7 @@ test('vocabShape avoids Turkish -mak/-mek noun false positives and matches POS a
   }
 });
 
-test('3-way terminal punctuation matches across all 4 MCQ options, including ?/ØŸ and polite-requests-3 (!)', () => {
+test('3-way terminal punctuation matches across all 4 MCQ options', () => {
   for (const unit of units) {
     for (const distractor of unit.distractors ?? []) {
       translated(distractor.text);
@@ -506,10 +507,6 @@ test('3-way terminal punctuation matches across all 4 MCQ options, including ?/Ø
       }
     }
   }
-  const exclam = phrases.find(entry => entry.id === 'polite-requests-3');
-  assert.equal(sentencePunctuationClass(exclam.text.en), 'exclamation');
-  const exclamQ = makeQuestion(units.find(u => u.id === 'polite-requests').phrases, exclam, 1, 'uz', 'en', randomSource(5), { inLesson: true });
-  assert.ok(exclamQ.options.every(opt => sentencePunctuationClass(opt.text.en) === 'exclamation'));
 });
 
 test('gapQuestion handles all 384x6 translations, uses curated pivots, and falls back to translation when scarce', () => {

@@ -37,10 +37,18 @@ function objective(unit, entry, base, target, random, context, type = 'translati
   };
 }
 
-// Preview all lesson phrases before testing, so learners have a predictable
-// sequence and no hidden subscore or special withholding rule.
-function intro(entry, examples) {
-  return { task: 'intro', entry, examples, core: false };
+function intro(unit, entry, activities, random) {
+  const choices = activities.flatMap(({ entry, gap, options }) =>
+    gap || entry.id?.startsWith('word-') ? [] : options ?? []);
+  const unique = new Map([...unit.phrases, ...(unit.distractors ?? []), ...choices]
+    .map(example => [example.id, example]));
+  const taught = new Set(unit.phrases.map(phrase => phrase.id));
+  let nextPhrase = 0;
+  // Mix extra examples into the preview while retaining the teaching order.
+  const examples = unique.size === taught.size ? unit.phrases
+    : shuffled([...unique.values()], random)
+      .map(phrase => taught.has(phrase.id) ? unit.phrases[nextPhrase++] : phrase);
+  return { task: 'intro', entry, examples: [...examples, ...(unit.examples ?? [])], core: false };
 }
 
 // Keep each vocabulary preview card within one topic group and at most eight
@@ -67,7 +75,7 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
   }
   const phrases = shuffled(unit.phrases, random);
   if (phrases.length < 5) throw new RangeError('Lesson requires at least five phrases');
-  const context = { course, inLesson: true, askedPhrases: new Set() };
+  const context = { course, inLesson: true };
   // Never show a single-tile ordering exercise. Writing uses the lesson's longest
   // phrase (ties in lesson order), whose accepted word orders are listed in word-orders.mjs.
   const bankEntries = writingPhrases(unit.phrases, target);
@@ -99,7 +107,6 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
     ? phrases[2]
     : (gapPool.find(entry => entry !== phrases[0] && entry !== phrases[1]) ?? gapPool[0]);
   const lesson = [
-    intro(phrases[0], [...unit.phrases, ...(unit.examples ?? [])]),
     objective(unit, phrases[0], base, target, random, context),
     { ...practiceQuestion('listen', phrases[1], 1, base, target, random, unit.phrases, context), core: true },
     { ...practiceQuestion('gap', gapEntry, 2, base, target, random, unit.phrases, context), core: true },
@@ -119,6 +126,7 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
   } else if (needsSupport(course, 'reading')) {
     lesson.splice(-1, 0, objective(unit, phrases[2], base, target, random, context, 'reading-practice'));
   }
+  lesson.unshift(intro(unit, phrases[0], lesson, random));
   if (lessonQuestionTotal(lesson) < 1 || lesson.some(task => task.core !== isQuestion(task))) {
     throw new Error('Invalid lesson questions');
   }

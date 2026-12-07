@@ -672,3 +672,4 @@ for (const unit of units) {
 
 export const phrases = units.flatMap(unit => unit.phrases);
 export const lessonExamples = units.flatMap(unit => unit.examples ?? []);
+export const lessonDistractors = units.flatMap(unit => unit.distractors ?? []);

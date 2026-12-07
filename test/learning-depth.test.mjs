@@ -68,7 +68,9 @@ test('all 64 lessons across 30 language directions preview all six phrases witho
       const tasks = buildLessonActivities(unit, newCourse(), base, target, () => 0.37);
       assert.equal(lessonQuestionTotal(tasks), 8, unit.id + ' ' + base + '>' + target);
       assert.equal(tasks[0].task, 'intro');
-      assert.deepEqual(tasks[0].examples, [...unit.phrases, ...(unit.examples ?? [])]);
+      const taught = [...unit.phrases, ...(unit.examples ?? [])];
+      assert.deepEqual(tasks[0].examples.filter(entry => taught.includes(entry)), taught);
+      assert.ok((unit.distractors ?? []).every(entry => tasks[0].examples.includes(entry)));
       assert.equal(tasks.some(task => task.firstEncounter), false);
       assert.equal(tasks.filter(task => task.task === 'write').length, 1);
       assert.equal(tasks.filter(task => task.task === 'dictation').length, 1);

@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { codes, units } from '../dist/content.mjs';
 import { path, lessonUnlocked, accessibleLevel, lessonVocabulary, lessonVocabularyGroups } from '../dist/journey.mjs';
-import { newCourse, saveLesson, completed, recordPractice, seededRandom } from '../dist/engine.mjs';
+import { newCourse, saveLesson, completed, recordPractice, seededRandom, sentencePunctuationClass } from '../dist/engine.mjs';
 import { buildLessonActivities, recoveryActivity, lessonScore, lessonPassingScore, lessonQuestionTotal, lessonReferenceMatch, lessonQuestionProgress, lessonSequenceSignature, replaySavedLesson } from '../dist/lesson-flow.mjs';
+import { checkpointQuestions } from '../dist/practice.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
 import { resolveAudio } from '../src/speech.mjs';
@@ -502,8 +503,7 @@ test('an interrupted lesson resumes only for the learner who left it', () => {
   assert.doesNotMatch(app, /learnerKey = null/);
 });
 
-test('German plural pronoun "they" carries sentence context in scored questions', async () => {
-  const { checkpointQuestions } = await import('../dist/practice.mjs');
+test('German plural pronoun "they" carries sentence context in scored questions', () => {
   const questions = checkpointQuestions(1, 'en', 'de', seededRandom(7));
   const theyQuestion = questions.find(question => (question.studyEntry ?? question.entry)?.id === 'word-pronouns-5');
   assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 7 checkpoint');
@@ -511,7 +511,7 @@ test('German plural pronoun "they" carries sentence context in scored questions'
   assert.notEqual(theyQuestion.entry.text.de, 'sie');
 });
 
-test('lesson gaps have context and choices include a second previewed phrase without revealing later lessons', () => {
+test('lesson gaps have context and all phrase choices are previewed without revealing later lessons', () => {
   const wordCount = text => [...text.matchAll(/[\p{L}\p{M}]+(?:[’‘'-][\p{L}\p{M}]+)*/gu)].length;
   for (const unit of units) {
     const allowedUnitIds = new Set([
@@ -523,6 +523,7 @@ test('lesson gaps have context and choices include a second previewed phrase wit
       for (const seed of [1, 2, 3, 4]) {
         const activities = buildLessonActivities(unit, newCourse(), base, target, seededRandom(seed));
         const previewed = new Set(activities[0].examples.map(entry => entry.id));
+        assert.equal(previewed.size, activities[0].examples.length, unit.id + ': duplicate preview row');
         const asked = new Set();
         const gapTask = activities.find(item => item.task === 'gap');
         assert.ok(gapTask, unit.id + ' ' + target);
@@ -532,9 +533,9 @@ test('lesson gaps have context and choices include a second previewed phrase wit
         );
         for (const item of activities.filter(task => task.options)) {
           if (item.task === 'gap') continue;
-          if (previewed.has(item.entry.id)) {
-            assert.ok(item.options.filter(option => previewed.has(option.id)).length >= 2,
-              `${unit.id} (${base}>${target}) offered only the answer from the preview: ${item.entry.id}`);
+          if (!item.entry.id.startsWith('word-')) {
+            assert.ok(item.options.every(option => previewed.has(option.id)),
+              `${unit.id} (${base}>${target}) included a choice absent from the preview: ${item.entry.id}`);
             const key = item.to + ':' + item.entry.id;
             assert.ok(!asked.has(key), `${unit.id} (${base}>${target}) repeated ${key}`);
             asked.add(key);
@@ -545,6 +546,35 @@ test('lesson gaps have context and choices include a second previewed phrase wit
               `${unit.id} (${base}>${target}) leaked uncompleted option ${option.id} (L${option.level})`
             );
           }
+        }
+      }
+    }
+  }
+});
+
+test('the greetings question and polite exclamation are graded against authored choices in lessons and checkpoints', () => {
+  for (const [unitId, punctuation, checkpointSeed] of [
+    ['greetings', 'question', 15],
+    ['polite-requests', 'exclamation', 2]
+  ]) {
+    const unit = units.find(item => item.id === unitId);
+    const id = unitId + '-3';
+    for (const target of codes) {
+      const base = target === 'uz' ? 'en' : 'uz';
+      const course = newCourse();
+      const isChoice = item => item.options && !item.gap && item.entry.id === id && item.to === target;
+      const [preview, ...activities] = buildLessonActivities(unit, course, base, target, seededRandom(11));
+      const lesson = activities.find(isChoice);
+      const checkpoint = checkpointQuestions(unit.level, base, target, seededRandom(checkpointSeed), course).find(isChoice);
+      assert.ok(lesson?.core, id + ' missing from graded lesson choices in ' + target);
+      assert.ok(checkpoint, id + ' missing from checkpoint choices in ' + target);
+      for (const item of [lesson, checkpoint]) {
+        assert.equal(item.options.length, 4);
+        for (const option of item.options) {
+          assert.equal(sentencePunctuationClass(option.text[target]), punctuation);
+          assert.ok(option.id === id || unit.distractors.includes(option));
+          assert.ok(preview.examples.includes(option));
+          assert.equal(resolveAudio(option.id, target, 'f').text, option.text[target]);
         }
       }
     }
