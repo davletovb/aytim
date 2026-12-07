@@ -31,6 +31,20 @@ test('private exercises use the shared curriculum across all directed pairs', ()
   assert.deepEqual(english.turns.start.options, turns.start.options);
 });
 
+test('the English apology gap avoids scoring interchangeable pronouns in chat', () => {
+  const index = orderedUnits.findIndex(unit => unit.id === 'apologising');
+  const { level } = orderedUnits[index];
+  const course = newCourse();
+  course.journey = { level };
+  for (const unit of orderedUnits.slice(0, index).filter(item => item.level === level)) {
+    course.best[unit.id] = 100;
+  }
+  const { unit, exercise } = createPrivateExercise('gap', course, 'ru', 'en', [], seededRandom(706));
+  assert.equal(unit.id, 'apologising');
+  assert.equal(exercise.prompt, 'I did not mean for this to ____.');
+  assert.equal(exercise.options[exercise.correct], 'happen');
+});
+
 test('private chat grades word banks and gaps, branches dialogues and targets misses without changing shared grades', async () => {
   const mf = new Miniflare(convertV4MiniflareOptions(workerOptions));
   const originalFetch = globalThis.fetch;

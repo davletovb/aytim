@@ -202,7 +202,7 @@ export function nextActivity(course, now = Date.now()) {
     return { type: 'checkpoint', level: step.level };
   }
   const story = path[workingLevel(course, 'reading') - 1].stories
-    .find(item => !storyPassed(item, course.storyBest?.[item.id]));
+    .find(item => !storyPassed(item, course.storyBest?.[item.id], course));
   if (story && journey.lastActivity !== 'reading') return { type: 'story', story };
   return { type: 'mixed' };
 }

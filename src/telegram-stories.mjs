@@ -25,7 +25,7 @@ export const storyQuestions = {
   platform: [1, 2, 4],
   'missed-coach': [2, 3],
   'baggage-report': [1, 1],
-  keys: [1, 2, 3],
+  keys: [2, 2, 3, 4],
   'route-home': [1, 1, 3],
   'rain-barrel': [2, 0, 2, 3],
   'old-photo': [3, 1, 3, 5],

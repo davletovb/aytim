@@ -30,9 +30,9 @@ function choose(entries, random) {
   return entries[Math.floor(random() * entries.length)];
 }
 
-function objective(unit, entry, base, target, random, type = 'translation', course = null) {
+function objective(unit, entry, base, target, random, context, type = 'translation') {
   return {
-    ...makeQuestion(unit.phrases, entry, type === 'reverse-translation' ? 1 : 0, base, target, random, { course, inLesson: true }),
+    ...makeQuestion(unit.phrases, entry, type === 'reverse-translation' ? 1 : 0, base, target, random, context),
     task: type, core: true
   };
 }
@@ -67,7 +67,7 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
   }
   const phrases = shuffled(unit.phrases, random);
   if (phrases.length < 5) throw new RangeError('Lesson requires at least five phrases');
-  const context = { course, inLesson: true };
+  const context = { course, inLesson: true, askedPhrases: new Set() };
   // Never show a single-tile ordering exercise. Writing uses the lesson's longest
   // phrase (ties in lesson order), whose accepted word orders are listed in word-orders.mjs.
   const bankEntries = writingPhrases(unit.phrases, target);
@@ -77,7 +77,7 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
     task: 'write', entry: writingEntry, core: true, openEnded: false, from: base, to: target,
     wordBank: makeWordBank(writingEntry, target, random, unit.phrases)
   });
-  const writingTask = writingEntry ? writeTask() : objective(unit, phrases[3], base, target, random, 'translation', course);
+  const writingTask = writingEntry ? writeTask() : objective(unit, phrases[3], base, target, random, context);
   const dictationTask = dictationEntry
     ? { task: 'dictation', entry: dictationEntry, core: true, from: target, to: target,
         wordBank: makeWordBank(dictationEntry, target, random, unit.phrases) }
@@ -93,31 +93,31 @@ export function buildLessonActivities(unit, course, base, target, random = Math.
        })),
        { ...practiceQuestion('words', choose(vocabulary, random), 0, base, target, random, undefined, context),
          task: 'word-meaning', core: true }]
-    : [objective(unit, phrases[3], base, target, random, 'translation', course)];
+    : [objective(unit, phrases[3], base, target, random, context)];
   const gapPool = gapCandidates(phrases, target);
   const gapEntry = gapPool.includes(phrases[2])
     ? phrases[2]
     : (gapPool.find(entry => entry !== phrases[0] && entry !== phrases[1]) ?? gapPool[0]);
   const lesson = [
     intro(phrases[0], [...unit.phrases, ...(unit.examples ?? [])]),
-    objective(unit, phrases[0], base, target, random, 'translation', course),
+    objective(unit, phrases[0], base, target, random, context),
     { ...practiceQuestion('listen', phrases[1], 1, base, target, random, unit.phrases, context), core: true },
     { ...practiceQuestion('gap', gapEntry, 2, base, target, random, unit.phrases, context), core: true },
     writingTask,
-    objective(unit, phrases[4], base, target, random, 'reverse-translation', course),
+    objective(unit, phrases[4], base, target, random, context, 'reverse-translation'),
     dictationTask,
     { task: 'speak', entry: phrases[0], core: false },
     ...vocabularyCards,
-    objective(unit, phrases[phrases.length - 1], base, target, random, 'final-choice', course)
+    objective(unit, phrases[phrases.length - 1], base, target, random, context, 'final-choice')
   ];
   // Target an observable weakness with a scored, objectively graded question. Its inclusion is
   // reflected in the displayed total and the 80% passing threshold.
   if (needsSupport(course, 'listening')) {
     lesson.splice(-1, 0, { ...practiceQuestion('listen', choose(phrases, random), 0, base, target, random, unit.phrases, context), core: true });
   } else if (needsSupport(course, 'recall')) {
-    lesson.splice(-1, 0, writingEntry ? writeTask() : objective(unit, phrases[2], base, target, random, 'translation', course));
+    lesson.splice(-1, 0, writingEntry ? writeTask() : objective(unit, phrases[2], base, target, random, context));
   } else if (needsSupport(course, 'reading')) {
-    lesson.splice(-1, 0, { ...objective(unit, phrases[2], base, target, random, 'reading-practice', course), core: true });
+    lesson.splice(-1, 0, objective(unit, phrases[2], base, target, random, context, 'reading-practice'));
   }
   if (lessonQuestionTotal(lesson) < 1 || lesson.some(task => task.core !== isQuestion(task))) {
     throw new Error('Invalid lesson questions');

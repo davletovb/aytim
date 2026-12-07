@@ -88,9 +88,33 @@ export function shuffled(items, random = Math.random) {
   return result;
 }
 
-export function makeQuestion(entries, entry, index, base, target, random = Math.random, { course = null, inLesson = false } = {}) {
+// In lessons and checkpoints, a second taught sentence prevents familiarity
+// alone from identifying the correct option.
+function phraseWithLessonDistractor(entries, entry, language, random, askedPhrases) {
+  const key = phrase => language + ':' + phrase.id;
+  const hasPeer = phrase => entries.some(other =>
+    other.id !== phrase.id &&
+    sentencePunctuationClass(other.text[language]) === sentencePunctuationClass(phrase.text[language]) &&
+    searchText(other.text[language]) !== searchText(phrase.text[language])
+  );
+  const eligible = entries.filter(hasPeer);
+  const fresh = eligible.filter(phrase => !askedPhrases.has(key(phrase)));
+  const available = fresh.length ? fresh : eligible;
+  if (available.length && !available.some(phrase => phrase.id === entry.id)) {
+    entry = available[Math.floor(random() * available.length)];
+  }
+  askedPhrases.add(key(entry));
+  return entry;
+}
+
+export function makeQuestion(entries, entry, index, base, target, random = Math.random, {
+  course = null, inLesson = false, askedPhrases
+} = {}) {
   const from = index % 2 === 0 ? target : base;
   const to = from === target ? base : target;
+  if (askedPhrases && !entry.id?.startsWith('word-')) {
+    entry = phraseWithLessonDistractor(entries, entry, to, random, askedPhrases);
+  }
   const pickDistinct = tiers => {
     const seen = new Set([searchText(entry.text[to])]);
     const picked = [];
@@ -152,8 +176,9 @@ export function makeQuestion(entries, entry, index, base, target, random = Math.
 }
 
 export function lessonQuestions(unit, base, target, random = Math.random, course = null) {
+  const context = { course, inLesson: true, askedPhrases: new Set() };
   return shuffled(unit.phrases, random).map((entry, index) =>
-    makeQuestion(unit.phrases, entry, index, base, target, random, { course, inLesson: true }));
+    makeQuestion(unit.phrases, entry, index, base, target, random, context));
 }
 
 export function saveLesson(course, unit, answers, now = Date.now()) {

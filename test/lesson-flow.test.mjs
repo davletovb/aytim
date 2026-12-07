@@ -511,7 +511,7 @@ test('German plural pronoun "they" carries sentence context in scored questions'
   assert.notEqual(theyQuestion.entry.text.de, 'sie');
 });
 
-test('lessons never pick single-word utterances for gap or pull distractors from uncompleted future lessons', () => {
+test('lesson gaps have context and choices include a second previewed phrase without revealing later lessons', () => {
   const wordCount = text => [...text.matchAll(/[\p{L}\p{M}]+(?:[’‘'-][\p{L}\p{M}]+)*/gu)].length;
   for (const unit of units) {
     const allowedUnitIds = new Set([
@@ -522,6 +522,8 @@ test('lessons never pick single-word utterances for gap or pull distractors from
     for (const base of codes) for (const target of codes.filter(code => code !== base)) {
       for (const seed of [1, 2, 3, 4]) {
         const activities = buildLessonActivities(unit, newCourse(), base, target, seededRandom(seed));
+        const previewed = new Set(activities[0].examples.map(entry => entry.id));
+        const asked = new Set();
         const gapTask = activities.find(item => item.task === 'gap');
         assert.ok(gapTask, unit.id + ' ' + target);
         assert.ok(
@@ -530,6 +532,13 @@ test('lessons never pick single-word utterances for gap or pull distractors from
         );
         for (const item of activities.filter(task => task.options)) {
           if (item.task === 'gap') continue;
+          if (previewed.has(item.entry.id)) {
+            assert.ok(item.options.filter(option => previewed.has(option.id)).length >= 2,
+              `${unit.id} (${base}>${target}) offered only the answer from the preview: ${item.entry.id}`);
+            const key = item.to + ':' + item.entry.id;
+            assert.ok(!asked.has(key), `${unit.id} (${base}>${target}) repeated ${key}`);
+            asked.add(key);
+          }
           for (const option of item.options) {
             assert.ok(
               allowedUnitIds.has(option.id) || (option.level ?? 0) < unit.level,
@@ -540,4 +549,12 @@ test('lessons never pick single-word utterances for gap or pull distractors from
       }
     }
   }
+});
+
+test('the English apology gap tests the verb instead of the interchangeable pronoun', () => {
+  const unit = units.find(item => item.id === 'apologising');
+  const activities = buildLessonActivities(unit, newCourse(), 'ru', 'en', seededRandom(38));
+  const gap = activities.find(item => item.studyEntry?.id === 'apologising-3');
+  assert.equal(gap?.entry.text.en, 'happen');
+  assert.equal(gap.gap.before, 'I did not mean for this to ');
 });

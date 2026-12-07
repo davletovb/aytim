@@ -11,7 +11,7 @@ export const unitDistractors = {
     phrase('Ismingiz röyxatda bormi?', 'Is your name on the list?', 'Ваше имя есть в списке?', 'هل اسمك في القائمة؟', 'Adınız listede var mı?', 'Steht Ihr Name auf der Liste?', 'Hal ismuka fī al-qāʾima?'),
     phrase('Xayrli oqşom!', 'Good evening!', 'Добрый вечер!', 'مساء الخير!', 'İyi akşamlar!', 'Guten Abend!', 'Masāʾu al-khayr!'),
     phrase('Bugun havo oçiq.', 'The weather is clear today.', 'Сегодня ясная погода.', 'الجوّ صافٍ اليوم.', 'Bugün hava açık.', 'Heute ist das Wetter klar.', 'Al-jawwu ṣāfin al-yawm.'),
-    phrase('Men ertaroq keldim.', 'I arrived early.', 'Я пришёл пораньше.', 'وصلت مبكّرًا.', 'Ben erken geldim.', 'Ich bin früh angekommen.', 'Waṣaltu mubakkiran.')
+    phrase('Men allaqaçon şu yerdaman.', 'I’m already here.', 'Я уже здесь.', 'أنا هنا بالفعل.', 'Ben zaten buradayım.', 'Ich bin schon da.', 'Anā hunā bil-fiʿl.')
   ],
   introductions: [
     phrase('Siz şu şaharda işlaysizmi?', 'Do you work in this city?', 'Вы работаете в этом городе?', 'هل تعمل في هذه المدينة؟', 'Bu şehirde mi çalışıyorsunuz?', 'Arbeiten Sie in dieser Stadt?', 'Hal taʿmalu fī hādhihi al-madīna?'),
@@ -236,6 +236,10 @@ export const phraseGaps = {
     ar: ['التنقيط', 'مغلقًا'],
     tr: ['kapalıyken', 'damlatıyor'],
     de: ['tropft', 'zugedreht']
+  },
+  // "It" and "this" are both valid in this sentence. Test the verb instead.
+  'apologising-3': {
+    en: ['happen']
   },
   'decisions-3': {
     uz: ['boşlab', 'körib'],

@@ -1,4 +1,4 @@
-import { completed, makeQuestion, searchText, shuffled } from './engine.mjs';
+import { completed, makeQuestion, newCourse, searchText, shuffled } from './engine.mjs';
 import { checkpointQuestionCount, dueForLevel, journeyFor, path, workingLevel } from './journey.mjs';
 import { makeWordBank, tileWords, writingPhrases } from './word-bank.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
@@ -278,9 +278,10 @@ export function writingQuestion(unit, entry, base, target, random = Math.random)
 // One phrase from every lesson, plus a second pass and vocabulary from four
 // different groups. Two lessons are tested by building their writing sentence
 // from word tiles. Tests stay at the chosen level and vary on each attempt.
-export function checkpointQuestions(level, base, target, random = Math.random) {
+export function checkpointQuestions(level, base, target, random = Math.random, course = null) {
   const step = path[level - 1];
   if (!Number.isInteger(level) || !step) throw new RangeError('Invalid test level');
+  const context = { course: course ?? newCourse(), askedPhrases: new Set() };
   const tasks = ['translation', 'gap', 'write', 'translation', 'translation', 'gap', 'write', 'translation'];
   const lessons = shuffled(step.units, random);
   const plan = lessons.map((unit, index) => {
@@ -295,9 +296,9 @@ export function checkpointQuestions(level, base, target, random = Math.random) {
   }
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'
     ? writingQuestion(unit, entry, base, target, random)
-    : practiceQuestion(task, entry, index, base, target, random));
+    : practiceQuestion(task, entry, index, base, target, random, unit.phrases, context));
   for (const group of shuffled(step.wordGroups, random).slice(0, 4)) {
-    questions.push(makeQuestion(group.words, randomItem(group.words, random), questions.length, base, target, random));
+    questions.push(makeQuestion(group.words, randomItem(group.words, random), questions.length, base, target, random, context));
   }
   return shuffled(questions, random);
 }

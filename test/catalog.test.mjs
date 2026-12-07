@@ -15,9 +15,9 @@ import { authRows } from '../dist/auth-copy.mjs';
 import { vocabularyRows } from '../dist/vocabulary-copy.mjs';
 import { skillRows } from '../dist/skills-copy.mjs';
 import { lessonRows } from '../dist/lesson-copy.mjs';
-import { path, journeyFor, nextActivity, recordJourney } from '../dist/journey.mjs';
+import { path, journeyFor, lessonVocabulary, nextActivity, recordJourney } from '../dist/journey.mjs';
 import { modes, checkpointQuestions, practiceQuestions, mixedQuestions, readingQuestions, matchRound, practiceSkill, normalizeSpelling, gapCandidates, practiceQuestion } from '../dist/practice.mjs';
-import { defaultPair, lessonQuestions, makeQuestion, newCourse, preferredPair, recordPractice, reviewQueue, searchText, sentencePunctuationClass, validPair, vocabShape } from '../dist/engine.mjs';
+import { completed, defaultPair, lessonQuestions, makeQuestion, newCourse, preferredPair, recordPractice, reviewQueue, searchText, sentencePunctuationClass, validPair, vocabShape } from '../dist/engine.mjs';
 import { readingAid } from '../dist/reading-aid.mjs';
 import { launchLanguage } from '../dist/auth.mjs';
 import { validateState } from '../dist/progress-data.mjs';
@@ -152,6 +152,35 @@ test('level tests, new lessons, stories and adaptive activities work in all 30 d
   }
   assert.notDeepEqual(checkpointQuestions(8, 'uz', 'tr', randomSource(1)), checkpointQuestions(8, 'uz', 'tr', randomSource(2)));
   for (const level of [0, 9, 1.5, '2', NaN]) assert.throws(() => checkpointQuestions(level, 'uz', 'tr'), RangeError);
+});
+
+test('checkpoint choices include another taught phrase and use only permitted extra distractors', () => {
+  for (const step of path) {
+    const teaching = new Map(step.units.flatMap(unit =>
+      [...unit.phrases, ...(unit.distractors ?? []), ...lessonVocabulary(unit)]
+        .map(entry => [entry.id, unit])
+    ));
+    const cold = courseAt(step.level);
+    const returning = courseAt(step.level);
+    returning.best[step.units[0].id] = 100;
+    for (const course of [cold, returning]) {
+      for (const base of codes) for (const target of codes.filter(code => code !== base)) {
+        for (const question of checkpointQuestions(step.level, base, target, randomSource(4), course)) {
+          if (!question.options || question.gap) continue;
+          const unit = teaching.get(question.entry.id);
+          for (const option of question.options) {
+            const teacher = teaching.get(option.id);
+            assert.ok(option.level < step.level || teacher === unit || completed(teacher, course),
+              `Level ${step.level} ${question.entry.id} revealed ${option.id} from an uncompleted lesson`);
+          }
+          if (unit.phrases.includes(question.entry)) {
+            assert.ok(question.options.filter(option => unit.phrases.includes(option)).length >= 2,
+              `Level ${step.level} ${question.entry.id} was the sole taught phrase in the choices`);
+          }
+        }
+      }
+    }
+  }
 });
 
 test('four-question stories require three correct answers, without bypassing mandatory checkpoints', () => {
@@ -526,4 +555,16 @@ test('all 14 upper stories and 7 middle-band stories include higher-order questi
   assert.equal(storyPassed(sample, 2), true);
   assert.equal(storyPassed(sample, 0, { journey: { evidence: { 'reading:keys': 1 } } }), true);
   assert.equal(storyPassed(sample, 0, { journey: { evidence: {} } }), false);
+});
+
+test('the learning path skips a story completed through saved reading evidence alone', () => {
+  const step = path.at(-1);
+  const course = courseAt(step.level);
+  for (const unit of step.units) course.best[unit.id] = 100;
+  course.practiceBest['checkpoint-' + step.level] = 10;
+  assert.equal(nextActivity(course).story, step.stories[0]);
+
+  course.journey.evidence['reading:' + step.stories[0].id] = 1;
+  assert.equal(nextActivity(course).story, step.stories[1]);
+  assert.equal(storyPassed(step.stories[0], 0), false);
 });
