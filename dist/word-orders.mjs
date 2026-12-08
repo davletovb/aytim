@@ -19,6 +19,11 @@ export const alternativeOrders = {
     de: ['Einen Tee hätte ich gern.'],
     uz: ['Iltimos, çoy bersangiz.']
   },
+  'cafe-5': { de: ['Bitte die Rechnung.'] },
+  'numbers-6': {
+    uz: ['Uni yozib qöying, iltimos.'],
+    ru: ['Пожалуйста, запишите его.']
+  },
   'plans-1': {
     ar: ['هل لديك غدًا وقت؟'],
     ru: ['Завтра у вас есть время?'],
@@ -73,6 +78,10 @@ export const alternativeOrders = {
     ru: ['Я читаю книгу вечером.', 'Я вечером читаю книгу.'],
     ar: ['في المساء أقرأ كتابًا.'],
     de: ['Ich lese abends ein Buch.']
+  },
+  'routine-6': {
+    en: ['Today I’ll go to bed earlier.'],
+    de: ['Ich gehe heute früher ins Bett.']
   },
   'market-1': {
     uz: ['Iltimos, bir kilo olma bering.'],

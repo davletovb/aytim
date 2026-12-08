@@ -4,7 +4,7 @@ import { lessonTopics } from './lesson-words.mjs';
 import { stories, storyPassed } from './stories.mjs';
 import { completed, reviewQueue } from './engine.mjs';
 import { reviewRoundSize } from './vocabulary-review.mjs';
-import { checkpointKey, usesLegacyAssessments } from './curriculum-version.mjs';
+import { checkpointKey, legacyLevelFor, usesLegacyAssessments } from './curriculum-version.mjs';
 
 const stepDescriptions = [
   localized('Salomlaşiş va özingizni taniştirişni maşq qilyapsiz.', 'You’re practicing greetings and introducing yourself.', 'Вы учитесь здороваться и представляться.', 'تتدرّب على إلقاء التحية والتعريف بنفسك.', 'Selamlaşmayı ve kendini tanıtmayı çalışıyorsun.', 'Du übst, jemanden zu begrüßen und dich vorzustellen.'),
@@ -78,8 +78,11 @@ export function checkpointUnlocked(course, level) {
 export function accessibleLevel(course) {
   // Read-only access checks must not mutate a saved course (e.g., while browsing
   // vocabulary). Persist advancement when the journey is explicitly accessed.
-  const legacyLevel = usesLegacyAssessments(course) ? course.legacyUnlockedV1Level ?? 1 : 1;
-  let level = Math.min(maxLevel, Math.max(legacyLevel, course.journey?.level ?? 1));
+  const savedLevel = course.journey?.level ?? 1;
+  const reached = usesLegacyAssessments(course)
+    ? Math.max(legacyLevelFor(savedLevel), course.legacyUnlockedV1Level ?? 1)
+    : savedLevel;
+  let level = Math.min(maxLevel, Math.max(1, reached));
   while (level < maxLevel && levelComplete(course, level)) level++;
   return level;
 }

@@ -293,21 +293,31 @@ export function checkpointQuestions(level, base, target, random = Math.random, c
   const context = { course: course ?? newCourse() };
   const tasks = ['translation', 'gap', 'write', 'translation', 'translation', 'gap', 'write', 'translation'];
   const lessons = shuffled(step.units, random);
+  const extraTasks = tasks.slice(lessons.length);
+  const writingFor = unit => writingPhrases(unit.phrases, target)[0];
+  const extraWritingCount = extraTasks.filter(task => task === 'write').length;
+  // Save an established writing prompt for each extra writing slot when available.
+  const reservedWriting = extraWritingCount ? new Set(lessons
+    .filter((unit, index) => tasks[index] !== 'write' && unit.phrases.length > 1)
+    .map(writingFor).filter(Boolean).slice(0, extraWritingCount)) : new Set();
   const plan = lessons.map((unit, index) => {
-    const writing = tasks[index] === 'write' && writingPhrases(unit.phrases, target)[0];
-    return writing ? { unit, entry: writing, task: 'write' }
-      : { unit, entry: randomItem(tasks[index] === 'gap' ? gapCandidates(unit.phrases, target) : unit.phrases, random),
-          task: tasks[index] === 'write' ? 'translation' : tasks[index] };
+    const task = tasks[index];
+    const writing = task === 'write' && writingFor(unit);
+    if (writing) return { unit, entry: writing, task };
+    const pool = unit.phrases.filter(entry => !reservedWriting.has(entry));
+    const entry = randomItem(task === 'gap' ? gapCandidates(pool, target) : pool, random);
+    return { unit, entry, task: task === 'write' ? 'translation' : task };
   });
   const used = new Set(plan.map(item => item.entry.id));
   const extraPhrases = shuffled(step.phrases.filter(entry => !used.has(entry.id)), random);
-  for (const task of tasks.slice(plan.length)) {
-    const candidates = task === 'write' ? writingPhrases(extraPhrases, target)
-      : task === 'gap' ? gapCandidates(extraPhrases, target) : extraPhrases;
-    const entry = candidates[0] ?? extraPhrases[0];
+  for (const task of extraTasks) {
+    const pool = extraPhrases.filter(entry => !reservedWriting.has(entry));
+    const candidate = task === 'write' ? extraPhrases.find(entry => reservedWriting.has(entry))
+      : task === 'gap' ? gapCandidates(pool, target)[0] : pool[0];
+    const entry = candidate ?? pool[0];
     if (!entry) break;
     plan.push({ unit: step.units.find(unit => unit.phrases.includes(entry)), entry,
-      task: candidates.length ? task : 'translation' });
+      task: candidate ? task : 'translation' });
     extraPhrases.splice(extraPhrases.indexOf(entry), 1);
   }
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'

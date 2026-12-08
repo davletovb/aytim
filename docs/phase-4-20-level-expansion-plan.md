@@ -92,9 +92,9 @@ flowchart LR
 - **`[NEW]` `dist/curriculum-version.mjs` & `[MODIFY]` [`dist/progress-data.mjs`](../dist/progress-data.mjs#L65-L117), [`dist/progress-merge.mjs`](../dist/progress-merge.mjs), [`dist/journey.mjs`](../dist/journey.mjs#L46-L83):**
   - `progress-data.mjs` accepts `journey.level` (`1..20`), `skills[skill].tests` (`1..20`, cap `20`), and `vocabProgress` (cap `5000`), and **preserves** optional `curriculumVersion` (`1..2`), `legacyUnlockedV1Level` (`1..9`), `practiceBest['legacy-checkpoint-1..8']`, and `skills[s].legacyTests['1'..'8']` whenever present — while **never adding `curriculumVersion` to `newCourse()` and never migrating anything in Stage 2**.
   - `progress-merge.mjs` settles `curriculumVersion` and `legacyUnlockedV1Level` with `Math.max(local, remote)` and merges `legacyTests` identically to `tests`.
-  - In [`journeyFor`](../dist/journey.mjs#L49) and [`accessibleLevel`](../dist/journey.mjs#L79), clamp only the *effective* index lookup `Math.min(maxLevel, Math.max(1, journey.level))` **without overwriting `course.journey.level` downward** when `journey.level > maxLevel` — so if Stage 5 ever rolls back to Stage 2, a learner's saved `level: 13` is neither rejected nor overwritten with `8`!
-- **`[MODIFY]` [`dist/cloud-sync.mjs`](../dist/cloud-sync.mjs#L70-L82):**
-  - Teach `CloudSync.fail()` to recognize `error.status === 409 && error.data?.reloadRequired` by stopping background sync retries and surfacing a clean refresh-required status.
+  - In [`journeyFor`](../dist/journey.mjs) and [`accessibleLevel`](../dist/journey.mjs), limit the effective level to the active catalog while preserving the saved level. On rollback, use the highest old level whose `v1ToV2Level` mapping is at or below the saved expanded level, up to old Level 8. Take the higher of that level and `legacyUnlockedV1Level`, then apply legacy checkpoint credit. A saved expanded Level 13 opens old Level 6 by default and keeps 13 in the save.
+- **`[MODIFY]` [`dist/cloud-sync.mjs`](../dist/cloud-sync.mjs#L70-L82) and [`src/worker.mjs`](../src/worker.mjs):**
+  - Teach `CloudSync.fail()` to recognize `error.status === 409 && error.data?.reloadRequired` by stopping background sync retries and surfacing a clean refresh-required status. The Worker sets that flag when a stale tab tries to write after a curriculum reset.
 
 ### 2.2 Dynamic Tones, Explicit Word IDs, 5-Lesson Guards & `word-orders.mjs` Audit
 - **`[MODIFY]` [`dist/catalog.mjs`](../dist/catalog.mjs#L12-L18) & [`dist/words.mjs`](../dist/words.mjs#L5-L8):**
@@ -103,8 +103,8 @@ flowchart LR
 - **`[MODIFY]` [`dist/extended-stories.mjs`](../dist/extended-stories.mjs#L426-L431), [`src/telegram-copy.mjs`](../src/telegram-copy.mjs#L33), [`src/telegram-bot.mjs`](../src/telegram-bot.mjs#L82):**
   - Move `kind` labels onto each `q(...)` call in `extended-stories.mjs`, and change Telegram's `{level}/8` copy to `{level}/{total}` (`total: path.length`).
 - **`[MODIFY]` [`dist/practice.mjs`](../dist/practice.mjs#L169-L191), [`dist/skill-lab.mjs`](../dist/skill-lab.mjs#L23-L37), [`dist/word-orders.mjs`](../dist/word-orders.mjs):**
-  - Guard `checkpointQuestions` top-up slots `5..7` (when `step.units.length < 8`) with `writingPhrases` (falling back to `'translation'`) and `gapCandidates`.
-  - Update `createSkillRound` (`skill === 'writing'`) to sample randomly across all reviewed multi-word `writingPhrases` of each unit, accompanied by a **6-language native editorial audit of `word-orders.mjs`** covering multi-word phrases beyond `candidates[0]`.
+  - Guard `checkpointQuestions` top-up slots `5..7` (when `step.units.length < 8`) with `gapCandidates`. Use an unused established writing prompt from the lesson's `writingPhrases(...)[0]`, with a translation question when none is available.
+  - Keep the established prompt in `createSkillRound` (`skill === 'writing'`) while the **six-language native editorial audit of `word-orders.mjs`** reviews phrases beyond `candidates[0]`. The wider writing pool can sample randomly from the multiword phrases approved in that audit.
   - Derive the open-ended speaking threshold in `skill-lab.mjs:37` dynamically from `units.find(unit => unit.id === 'directions').level` (`4` on 8 levels, `8` on 20 levels, valid for any path length).
 
 ---

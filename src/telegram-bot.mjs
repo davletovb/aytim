@@ -128,7 +128,8 @@ function stateOf(row) {
 const courseOf=s=>s?.courses?.[pairKey(s.base,s.target)];
 export function questionFor(s,random=Math.random,now=Date.now(),{listening=false}={}) {
   const c=courseOf(s);if(!c)return null;
-  const permitted=words.filter(w=>w.level<=(c.journey?.level??1)
+  const level=accessibleLevel(c);
+  const permitted=words.filter(w=>w.level<=level
     &&c.vocabProgress?.[w.id]&&c.cards?.[w.id]&&w.text[s.base]&&w.text[s.target]);
   const unique=[],a=new Set(),b=new Set();
   for(const w of shuffled(permitted,random)){

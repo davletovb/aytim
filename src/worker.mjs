@@ -49,7 +49,7 @@ async function api(request, env, ctx) {
   }
   if (!learner) return json({ error: 'Session required. Sign in to save online.' }, 401);
   if (request.headers.get(progressEpochHeader) !== progressEpoch) {
-    return json({ error: 'Refresh Aytim to start the updated curriculum', reason: 'learning-reset' }, 409);
+    return json({ error: 'Refresh Aytim to start the updated curriculum', reason: 'learning-reset', reloadRequired: true }, 409);
   }
   const input = await body(request, maxSaveBytes);
   if (!Number.isSafeInteger(input?.revision) || input.revision < 0 || input.profileId !== learner.id) {

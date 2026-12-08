@@ -12,6 +12,7 @@ import { stories } from '../dist/stories.mjs';
 import { deliverLearningCard, learningCard, TelegramApiError } from '../src/telegram-rich.mjs';
 import { startStory, storyCallback, storyRevision } from '../src/telegram-stories.mjs';
 import { chatText } from '../src/telegram-copy.mjs';
+import { buildChatRound } from '../src/telegram-review.mjs';
 
 function learner(base='uz',target='tr',level=1) {
   const c=newCourse();
@@ -87,6 +88,23 @@ test('unintroduced, future-level and empty courses produce no chat quiz',()=>{
   for(const w of words.filter(w=>w.level===1).slice(3,10))
     delete t.courses['uz>tr'].cards[w.id];
   assert.equal(questionFor(t),null);
+});
+
+test('Telegram quick and graded review respect rollback access',()=>{
+  const state=learner('uz','tr',4);
+  const course=state.courses['uz>tr'];
+  course.curriculumVersion=2;
+  course.legacyUnlockedV1Level=2;
+  const introduced=Object.values(course.vocabProgress)[0];
+  const entries=words.filter(word=>word.level===3).slice(0,8);
+  course.cards=Object.fromEntries(entries.map(word=>[word.id,{step:-1,due:0}]));
+  course.vocabProgress=Object.fromEntries(entries.map(word=>[word.id,introduced]));
+  assert.equal(questionFor(state),null);
+  assert.equal(buildChatRound(state),null);
+  course.practiceBest={'legacy-checkpoint-2':10};
+  assert.ok(questionFor(state,()=>0.4));
+  assert.ok(buildChatRound(state,()=>0.4));
+  assert.equal(course.journey.level,4);
 });
 
 test('Telegram webhook requires a configured secret and matching header',async()=>{

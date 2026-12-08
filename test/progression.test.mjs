@@ -10,6 +10,7 @@ import { vocabularyEntries, vocabularyReviewSummary } from '../dist/vocabulary.m
 import { validateState } from '../dist/progress-data.mjs';
 import { lesson, vocabulary } from '../dist/catalog.mjs';
 import { checkpointKey } from '../dist/curriculum-version.mjs';
+import { writingPhrases } from '../dist/word-bank.mjs';
 
 const passLesson = (course, unit) => { course.best[unit.id] = 88; };
 const wordCatalog = wordGroups.map(group => ({ ...group, entries: group.words }));
@@ -59,15 +60,34 @@ test('eight-level activities leave a future saved level intact on read, practice
   assert.equal(course.journey.level, 13);
 });
 
-test('rollback reads the old checkpoint and placement separately from a migrated course', () => {
+test('rollback maps expanded levels to legacy levels without changing the save', () => {
+  const expected = [1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 7, 7, 7, 8, 8, 8, 8];
+  for (const [index, level] of expected.entries()) {
+    const course = { ...newCourse(), curriculumVersion: 2 };
+    course.journey = { level: index + 1, evidence: {}, recent: {}, lastActivity: null };
+    assert.equal(accessibleLevel(course), level);
+    assert.equal(journeyFor(course).level, level);
+    assert.equal(checkpointUnlocked(course, level + 1), false);
+    assert.equal(course.journey.level, index + 1);
+  }
+});
+
+test('rollback uses earned legacy access, legacy checkpoints, and placement', () => {
   const course = newCourse();
   course.curriculumVersion = 2;
+  course.legacyUnlockedV1Level = 3;
   course.journey = { level: 4, evidence: {}, recent: {}, lastActivity: null };
-  course.practiceBest = { 'checkpoint-4': 12 };
-  assert.equal(levelComplete(course, 4), false);
-  course.practiceBest[checkpointKey(course, 4)] = 10;
-  assert.equal(levelComplete(course, 4), true);
-  assert.equal(journeyFor(course).level, 5);
+  course.practiceBest = { 'checkpoint-3': 12 };
+  assert.equal(journeyFor(course).level, 3);
+  assert.equal(levelComplete(course, 3), false);
+  const unlocked = path[2].phrases[0];
+  const locked = path[3].phrases[0];
+  for (const entry of [unlocked, locked]) course.cards[entry.id] = { step: 0, due: 0 };
+  assert.deepEqual(reviewQueue(course, true).map(entry => entry.id), [unlocked.id]);
+  course.practiceBest[checkpointKey(course, 3)] = checkpointPassMark;
+  assert.equal(levelComplete(course, 3), true);
+  assert.equal(journeyFor(course).level, 4);
+  assert.deepEqual(new Set(reviewQueue(course, true).map(entry => entry.id)), new Set([unlocked.id, locked.id]));
   assert.equal(course.journey.level, 4);
   assert.equal(applyPlacement(course, Array.from({ length: 16 }, () => ({ correct: true }))), 8);
   assert.equal(course.legacyUnlockedV1Level, 8);
@@ -244,7 +264,7 @@ test('the level test needs 80% like a lesson and includes sentence building', ()
   }
 });
 
-test('a five-lesson checkpoint fills its gap and writing slots with eligible unused phrases', () => {
+test('five-lesson checkpoints reserve established writing prompts and use translation when needed', () => {
   const original = path[0];
   const check = units => {
     path[0] = { ...original, units, phrases: units.flatMap(unit => unit.phrases) };
@@ -259,13 +279,16 @@ test('a five-lesson checkpoint fills its gap and writing slots with eligible unu
     const questions = check(units);
     const writing = questions.filter(question => question.task === 'write');
     assert.equal(writing.length, 2);
-    assert.ok(writing.every(question => question.wordBank.expected.length >= 2));
+    const established = new Set(units.map(unit => writingPhrases(unit.phrases, 'en')[0]));
+    assert.ok(writing.every(question => established.has(question.entry) && question.wordBank.expected.length >= 2));
     const gaps = questions.filter(question => question.task === 'gap');
     assert.equal(gaps.length, 2);
     assert.ok(gaps.every(question => question.studyEntry.text.en.trim().split(/\s+/u).length >= 2));
     const singleWordUnits = units.map(unit => ({ ...unit, phrases: unit.phrases.map(entry =>
       ({ ...entry, text: { ...entry.text, en: entry.text.en.split(' ')[0] } })) }));
     assert.ok(check(singleWordUnits).every(question => question.task !== 'write'));
+    const onePrompt = check([units[0], ...singleWordUnits.slice(1)]).filter(question => question.task === 'write');
+    assert.deepEqual(onePrompt.map(question => question.entry), [writingPhrases(units[0].phrases, 'en')[0]]);
   } finally {
     path[0] = original;
   }

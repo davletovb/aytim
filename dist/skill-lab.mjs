@@ -24,11 +24,10 @@ export function createSkillRound(skill, course, base, target, assessment = false
   if (!step) throw new RangeError('Invalid skill level');
   // Five different lesson contexts in each round. All content is already level-tagged.
   const tasks = shuffled(step.units, random).slice(0, skillRoundSize).map((unit, index) => {
-    // Word-order activities need at least two tiles. Use meaningful
-    // multiword phrases for both writing and listening, including the
-    // diagnostic skill practice outside the lesson flow.
-    const candidates = skill === 'speaking' ? unit.phrases : writingPhrases(unit.phrases, target);
-    const entry = shuffled(candidates.length ? candidates : unit.phrases, random)[0];
+    const multiword = skill === 'speaking' ? [] : writingPhrases(unit.phrases, target);
+    const candidates = multiword.length ? multiword : unit.phrases;
+    // Keep the established writing prompt until the wider pool is reviewed.
+    const entry = skill === 'writing' ? candidates[0] : shuffled(candidates, random)[0];
     return {
       entry,
       unitId: unit.id,

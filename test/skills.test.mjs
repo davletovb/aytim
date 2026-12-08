@@ -71,18 +71,21 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
   }
 });
 
-test('writing practice samples phrases beyond the longest one in all six languages', () => {
-  const unit = units.find(item => item.id === 'greetings');
+test('writing practice and skill checks use the established prompt in every lesson', () => {
   for (const target of codes) {
     const base = target === 'uz' ? 'en' : 'uz';
-    const candidates = writingPhrases(unit.phrases, target);
+    const prompts = new Map(units.map(unit => [unit.id, writingPhrases(unit.phrases, target)[0]]));
     const seen = new Set();
-    for (let seed = 1; seed <= 30; seed++) {
-      const round = createSkillRound('writing', makeCourse(unit.level), base, target, false, seededRandom(seed));
-      const task = round.tasks.find(item => item.unitId === unit.id);
-      if (task) seen.add(task.entry);
+    for (let seed = 1; seed <= 12; seed++) {
+      for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) for (const assessment of [false, true]) {
+        const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
+        for (const task of round.tasks) {
+          assert.equal(task.entry, prompts.get(task.unitId), target + ': ' + task.unitId);
+          seen.add(task.unitId);
+        }
+      }
     }
-    assert.deepEqual(seen, new Set(candidates), target);
+    assert.equal(seen.size, units.length, target);
   }
 });
 

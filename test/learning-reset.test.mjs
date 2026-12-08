@@ -87,6 +87,9 @@ test('D1 resets every learning state once, preserving identity and active sessio
       method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body
     });
     assert.equal(oldClient.status, 409, 'an old device cannot reupload its former scores');
+    const conflict = await oldClient.json();
+    assert.equal(conflict.reason, 'learning-reset');
+    assert.equal(conflict.reloadRequired, true);
     const updated = await mf.dispatchFetch('https://aytim.test/api/progress', {
       method: 'PUT', headers: { ...headers, [progressEpochHeader]: progressEpoch, 'Content-Type': 'application/json' }, body
     });

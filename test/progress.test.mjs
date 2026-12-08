@@ -11,7 +11,7 @@ import { checkpointKey } from '../dist/curriculum-version.mjs';
 import { maxSaveBytes, validateState } from '../dist/progress-data.mjs';
 import { newCourse, saveLesson } from '../dist/engine.mjs';
 import { recordActivity } from '../dist/home-progress.mjs';
-import { journeyFor, recordJourney } from '../dist/journey.mjs';
+import { checkpointUnlocked, journeyFor, recordJourney } from '../dist/journey.mjs';
 import { createSkillRound, recordSkillRound } from '../dist/skill-lab.mjs';
 import { units } from '../dist/content.mjs';
 import { workerOptions as options, migrate } from './worker-helper.mjs';
@@ -167,8 +167,8 @@ test('rollback sync leaves offline v3 data intact and preserves a future course 
   course.legacyUnlockedV1Level = 6;
   course.journey.level = 13;
   const score = { attempts: 1, best: 4, total: 5, completed: 5 };
-  course.practiceBest = { 'legacy-checkpoint-5': 11, 'checkpoint-8': 12, 'checkpoint-12': 10 };
-  course.skills = { writing: { practice: 1, tests: { 8: score, 13: score },
+  course.practiceBest = { 'legacy-checkpoint-5': 11, 'checkpoint-6': 12, 'checkpoint-12': 10 };
+  course.skills = { writing: { practice: 1, tests: { 6: score, 13: score },
     legacyTests: { 5: { attempts: 3, best: 2, total: 3, completed: 5 } } } };
 
   const storage = memoryStorage();
@@ -200,14 +200,17 @@ test('rollback sync leaves offline v3 data intact and preserves a future course 
   assert.equal(sync.status, 'saved');
   assert.equal((await actor.get()).revision, afterCutover.revision);
   assert.deepEqual(local, validateState(migrated));
-  assert.equal(journeyFor(local.courses['uz>en']).level, 8);
+  assert.equal(journeyFor(local.courses['uz>en']).level, 6);
+  assert.equal(checkpointUnlocked(local.courses['uz>en'], 7), false);
 
-  local = practice(local, units.at(-1));
+  const lesson = units.find(unit => unit.level === 6);
+  local = practice(local, lesson);
   const active = local.courses['uz>en'];
   recordJourney(active, [], 'lesson');
-  active.practiceBest[checkpointKey(active, 8)] = 10;
   const writing = createSkillRound('writing', active, 'uz', 'en', true, () => 0.42);
+  assert.equal(writing.level, 6);
   recordSkillRound(active, writing, writing.tasks.map(() => ({ attempted: true, scorable: true, referenceMatch: true })));
+  active.practiceBest[checkpointKey(active, writing.level)] = 10;
   sync.queue();
   await sync.flush();
   assert.equal(sync.status, 'saved');
@@ -215,11 +218,13 @@ test('rollback sync leaves offline v3 data intact and preserves a future course 
   assert.equal(rolledBack.journey.level, 13);
   assert.equal(rolledBack.curriculumVersion, 2);
   assert.equal(rolledBack.legacyUnlockedV1Level, 6);
-  assert.deepEqual(rolledBack.practiceBest, { ...course.practiceBest, 'legacy-checkpoint-8': 10 });
+  assert.deepEqual(rolledBack.practiceBest, { ...course.practiceBest, 'legacy-checkpoint-6': 10 });
   assert.deepEqual(rolledBack.skills.writing.tests, course.skills.writing.tests);
   assert.deepEqual(rolledBack.skills.writing.legacyTests, { ...course.skills.writing.legacyTests,
-    8: { attempts: 1, best: 5, total: 5, completed: 5 } });
-  assert.equal(rolledBack.best[units.at(-1).id], 100);
+    6: { attempts: 1, best: 5, total: 5, completed: 5 } });
+  assert.equal(rolledBack.best[lesson.id], 100);
+  assert.equal(journeyFor(rolledBack).level, 7);
+  assert.equal(rolledBack.journey.level, 13);
   assert.equal(storage.getItem(futureKey), offline);
 });
 

@@ -244,6 +244,16 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
     const remaining = [...bank.expected];
     return tileWords(sentence, code).map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
   };
+  for (const [id, code, sentence] of [
+    ['routine-6', 'de', 'Ich gehe heute früher ins Bett.'],
+    ['routine-6', 'en', 'Today I’ll go to bed earlier.'],
+    ['numbers-6', 'ru', 'Пожалуйста, запишите его.'],
+    ['numbers-6', 'uz', 'Uni yozib qöying, iltimos.'],
+    ['cafe-5', 'de', 'Bitte die Rechnung.']
+  ]) {
+    const bank = makeWordBank(byId.get(id), code, () => 0.4);
+    assert.equal(wordBankMatches(bank, idsFor(bank, sentence, code)), true, id + ' ' + code);
+  }
   const meetingTr = makeWordBank(byId.get('meeting-summary-5'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(meetingTr, idsFor(meetingTr,
     'Kimin her görevden sorumlu olduğunu ve görevin ne zamana kadar bitmesi gerektiğini yazın.', 'tr')), false);

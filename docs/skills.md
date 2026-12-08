@@ -25,7 +25,7 @@ stories, and checkpoint advancement are unaffected.
   back to the browser's speech synthesis if needed.
 - **Writing:** The learner sees a sentence in the base language and taps words
   from a shuffled target-language word bank to construct the reference sentence.
-  Each lesson context can supply any of its multiword phrases in the target language.
+  Each lesson context uses its longest multiword phrase in the target language.
   The bank holds two extra words from the same lesson that must be left out, tiles
   show no punctuation or sentence-initial capital, and natural alternative word
   orders from `dist/word-orders.mjs` are accepted. Tiles can be removed or the
@@ -43,6 +43,7 @@ stories, and checkpoint advancement are unaffected.
 The [Stage 2 editorial gate](phase-4-20-level-expansion-plan.md#editorial--automated-release-gates)
 covers the writing pool in all six languages, including shorter phrases and both
 speaker forms. Review proposed orders for meaning, register, and natural phrasing.
+Shorter phrases become eligible for grading once their orders have been reviewed.
 The word-bank tests verify that accepted orders use the available tiles.
 
 ## Conversation and sentence building
