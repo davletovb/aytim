@@ -46,6 +46,7 @@ export class CloudSync {
   queue() {
     this.hasLocal = true;
     this.dirty = true;
+    if (this.stopped) return;
     this.setStatus('pending');
     this.schedule();
   }
@@ -67,7 +68,11 @@ export class CloudSync {
   }
 
   fail(error) {
-    if (error.status === 409 && error.data?.state) {
+    if (error.status === 409 && error.data?.reloadRequired) {
+      this.ready = false;
+      this.stop();
+      this.setStatus('reload-required');
+    } else if (error.status === 409 && error.data?.state) {
       // Another device saved first: take its progress in, then save the combined copy.
       try { this.settle(this.reconcile(error.data)); } catch { this.setStatus('invalid'); }
     } else if (error.status === 401) {
@@ -82,6 +87,7 @@ export class CloudSync {
   }
 
   run(work) {
+    if (this.stopped) return Promise.resolve();
     if (this.busy) return this.busy;
     this.busy = (async () => {
       try { await work(); } catch (error) { this.fail(error); }
@@ -185,5 +191,6 @@ export class CloudSync {
   stop() {
     this.stopped = true;
     clearTimeout(this.timer);
+    this.timer = null;
   }
 }

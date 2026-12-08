@@ -300,8 +300,15 @@ export function checkpointQuestions(level, base, target, random = Math.random, c
           task: tasks[index] === 'write' ? 'translation' : tasks[index] };
   });
   const used = new Set(plan.map(item => item.entry.id));
-  for (const entry of shuffled(step.phrases.filter(entry => !used.has(entry.id)), random).slice(0, 8 - plan.length)) {
-    plan.push({ unit: step.units.find(unit => unit.phrases.includes(entry)), entry, task: tasks[plan.length] });
+  const extraPhrases = shuffled(step.phrases.filter(entry => !used.has(entry.id)), random);
+  for (const task of tasks.slice(plan.length)) {
+    const candidates = task === 'write' ? writingPhrases(extraPhrases, target)
+      : task === 'gap' ? gapCandidates(extraPhrases, target) : extraPhrases;
+    const entry = candidates[0] ?? extraPhrases[0];
+    if (!entry) break;
+    plan.push({ unit: step.units.find(unit => unit.phrases.includes(entry)), entry,
+      task: candidates.length ? task : 'translation' });
+    extraPhrases.splice(extraPhrases.indexOf(entry), 1);
   }
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'
     ? writingQuestion(unit, entry, base, target, random)

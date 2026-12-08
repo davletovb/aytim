@@ -1,10 +1,10 @@
 import { localized as names, phrase as word } from './content.mjs';
 import { moreWordGroups } from './more-words.mjs';
 import { lessonWordGroups } from './lesson-words.mjs';
+import { vocabulary } from './catalog.mjs';
 
 function group(id, level, tone, title, words) {
-  words.forEach((entry, index) => { entry.id = 'word-' + id + '-' + (index + 1); entry.level = level; });
-  return { id, level, tone, title, words };
+  return { ...vocabulary(id, level, title, words), tone };
 }
 
 export const wordGroups = [

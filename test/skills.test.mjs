@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codes, languages } from '../dist/content.mjs';
-import { newCourse } from '../dist/engine.mjs';
+import { codes, languages, units } from '../dist/content.mjs';
+import { newCourse, seededRandom } from '../dist/engine.mjs';
 import { accessibleLevel, checkpointPassMark } from '../dist/journey.mjs';
 import { skillModes, skillRoundSize, createSkillRound, matchesReference, recordSkillRound, skillSnapshot } from '../dist/skill-lab.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
+import { writingPhrases } from '../dist/word-bank.mjs';
 
 const makeCourse = level => {
   const current = newCourse();
@@ -68,6 +69,29 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
       assert.ok(advanced.tasks.every(task => task.wordBank?.tray.length >= 1));
     }
   }
+});
+
+test('writing practice samples phrases beyond the longest one in all six languages', () => {
+  const unit = units.find(item => item.id === 'greetings');
+  for (const target of codes) {
+    const base = target === 'uz' ? 'en' : 'uz';
+    const candidates = writingPhrases(unit.phrases, target);
+    const seen = new Set();
+    for (let seed = 1; seed <= 30; seed++) {
+      const round = createSkillRound('writing', makeCourse(unit.level), base, target, false, seededRandom(seed));
+      const task = round.tasks.find(item => item.unitId === unit.id);
+      if (task) seen.add(task.entry);
+    }
+    assert.deepEqual(seen, new Set(candidates), target);
+  }
+});
+
+test('open speaking begins at the directions lesson level', () => {
+  const level = units.find(unit => unit.id === 'directions').level;
+  const before = createSkillRound('speaking', makeCourse(level - 1), 'uz', 'en', true);
+  const at = createSkillRound('speaking', makeCourse(level), 'uz', 'en', true);
+  assert.ok(before.tasks.every(task => !task.openEnded));
+  assert.equal(at.tasks.filter(task => task.openEnded).length, 2);
 });
 
 test('higher-level checks cannot be recorded before their level is unlocked', () => {
@@ -225,7 +249,9 @@ test('save validation rejects malformed or oversized skill results', () => {
   const state = skills => ({ base: 'uz', target: 'en', courses: { 'uz>en': { ...newCourse(), skills } } });
   assert.throws(() => validateState(state({ listening: { practice: -1, tests: {} } })));
   assert.throws(() => validateState(state({ unknown: { practice: 1, tests: {} } })));
-  assert.throws(() => validateState(state({ writing: { practice: 1, tests: { 9: { attempts: 1, best: 0, total: 0, completed: 0 } } } })));
+  assert.throws(() => validateState(state({ writing: { practice: 1, tests: { 21: { attempts: 1, best: 0, total: 0, completed: 0 } } } })));
+  assert.throws(() => validateState(state({ writing: { legacyTests: { 9: {} } } })));
+  assert.throws(() => validateState(state({ writing: { tests: { '01': {} } } })));
   assert.throws(() => validateState(state({ speaking: { practice: 0, tests: { 1: { attempts: 1, best: 5, total: 0, completed: 5 } } } })));
 });
 

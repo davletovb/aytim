@@ -25,6 +25,7 @@ stories, and checkpoint advancement are unaffected.
   back to the browser's speech synthesis if needed.
 - **Writing:** The learner sees a sentence in the base language and taps words
   from a shuffled target-language word bank to construct the reference sentence.
+  Each lesson context can supply any of its multiword phrases in the target language.
   The bank holds two extra words from the same lesson that must be left out, tiles
   show no punctuation or sentence-initial capital, and natural alternative word
   orders from `dist/word-orders.mjs` are accepted. Tiles can be removed or the
@@ -36,7 +37,13 @@ stories, and checkpoint advancement are unaffected.
   and display a check or cross against the reference. Higher levels also have
   open-ended prompts with local recording and playback. Learners can speak aloud
   and continue if the microphone is unavailable. Speaking results count completed
-  activities. Progress stores no recordings or transcripts.
+  activities. Open-ended speaking starts at the level that teaches Directions.
+  Progress stores no recordings or transcripts.
+
+The [Stage 2 editorial gate](phase-4-20-level-expansion-plan.md#editorial--automated-release-gates)
+covers the writing pool in all six languages, including shorter phrases and both
+speaker forms. Review proposed orders for meaning, register, and natural phrasing.
+The word-bank tests verify that accepted orders use the available tiles.
 
 ## Conversation and sentence building
 

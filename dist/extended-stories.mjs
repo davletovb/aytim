@@ -89,23 +89,23 @@ export const extendedStories = [
       q(t('Avtobusning vaqti nega noaniq edi?', 'Why was the bus travel time uncertain?', 'Почему время автобуса было неопределённым?', 'لماذا كان وقت الحافلة غير مؤكّد؟', 'Otobüsün süresi neden belirsizdi?', 'Warum war die Fahrzeit des Busses unsicher?'),
         t('Yöl ta’miri sababli', 'Because of road repairs', 'Из-за дорожных работ', 'بسبب إصلاح الطريق', 'Yol çalışmaları yüzünden', 'Wegen Straßenarbeiten'),
         t('Metro yopilgani uçun', 'Because the metro was closed', 'Из-за закрытия метро', 'لأن المترو كان مغلقًا', 'Metro kapalı olduğu için', 'Weil die U-Bahn geschlossen war'),
-        t('Soyaboni yöqligi uçun', 'Because she had no umbrella', 'Потому что у неё не было зонта', 'لأنه لم تكن لديها مظلّة', 'Şemsiyesi olmadığı için', 'Weil sie keinen Regenschirm hatte')),
+        t('Soyaboni yöqligi uçun', 'Because she had no umbrella', 'Потому что у неё не было зонта', 'لأنه لم تكن لديها مظلّة', 'Şemsiyesi olmadığı için', 'Weil sie keinen Regenschirm hatte'), 'detail'),
       q(t('Dilnoza nima uçun poliklinikaga qönğiroq qildi?', 'Why did Dilnoza call the clinic?', 'Зачем Дильноза позвонила в поликлинику?', 'لماذا اتصلت دلنوزا بالعيادة؟', 'Dilnoza kliniği neden aradı?', 'Warum rief Dilnoza in der Klinik an?'),
         t('Elektron nusxa qabul qilinadimi, deb söraş uçun', 'To ask if an electronic copy was acceptable', 'Узнать, примут ли электронную копию', 'لتسأل إن كانت النسخة الإلكترونية مقبولة', 'Elektronik kopyanın kabul edilip edilmediğini sormak için', 'Um zu fragen, ob eine elektronische Kopie genügt'),
         t('Avtobus jadvalini biliş uçun', 'To ask for the bus schedule', 'Чтобы узнать расписание автобусов', 'لتسأل عن جدول الحافلات', 'Otobüs saatlerini sormak için', 'Um nach dem Busfahrplan zu fragen'),
-        t('Uçraşuvni butunlay bekor qiliş uçun', 'To cancel the visit entirely', 'Чтобы полностью отменить визит', 'لإلغاء الزيارة تمامًا', 'Ziyareti tamamen iptal etmek için', 'Um den Besuch ganz abzusagen')),
+        t('Uçraşuvni butunlay bekor qiliş uçun', 'To cancel the visit entirely', 'Чтобы полностью отменить визит', 'لإلغاء الزيارة تمامًا', 'Ziyareti tamamen iptal etmek için', 'Um den Besuch ganz abzusagen'), 'detail'),
       q(t('Qönğiroqdan keyin qaysi şart özgardi?', 'Which constraint changed after the call?', 'Какое условие изменилось после звонка?', 'أي شرط تغيّر بعد الاتصال؟', 'Telefon görüşmesinden sonra hangi koşul değişti?', 'Welche Bedingung änderte sich nach dem Anruf?'),
         t('Hujjat topşiriş muddati', 'The document deadline', 'Срок сдачи документов', 'الموعد النهائي للوثائق', 'Belgeleri teslim etme süresi', 'Die Abgabefrist'),
         t('Hujjatning asl nusxasi şartligi', 'The requirement for an original document', 'Требование оригинала документа', 'شرط تقديم الوثيقة الأصلية', 'Belgenin aslının gerekli olması', 'Die Pflicht zum Originaldokument'),
-        t('Yomğirning boşlaniş vaqti', 'The expected time of the rain', 'Время ожидаемого дождя', 'وقت هطول المطر المتوقع', 'Yağmurun beklenen saati', 'Der Zeitpunkt, zu dem der Regen erwartet wurde')),
+        t('Yomğirning boşlaniş vaqti', 'The expected time of the rain', 'Время ожидаемого дождя', 'وقت هطول المطر المتوقع', 'Yağmurun beklenen saati', 'Der Zeitpunkt, zu dem der Regen erwartet wurde'), 'analysis'),
       q(t('Dilnozaning qarorini qaysi fikr eng yaxşi tuşuntiradi?', 'Which idea best explains Dilnoza’s decision?', 'Какая мысль лучше всего объясняет решение Дильнозы?', 'أي فكرة تفسّر قرار دلنوزا على أفضل وجه؟', 'Dilnoza’nın kararını en iyi hangi fikir açıklar?', 'Welche Überlegung erklärt Dilnozas Entscheidung am besten?'),
         t('Yangi ma’lumot uning imkoniyatlarini özgartirdi.', 'New information changed her options.', 'Новая информация изменила её варианты.', 'المعلومات الجديدة غيّرت خياراتها.', 'Yeni bilgi seçeneklerini değiştirdi.', 'Neue Informationen veränderten ihre Möglichkeiten.'),
         t('U doim metroni avtobusdan afzal köradi.', 'She always prefers the metro to the bus.', 'Она всегда предпочитает метро автобусу.', 'هي تفضّل المترو دائمًا على الحافلة.', 'Her zaman metroyu otobüse tercih eder.', 'Sie zieht die U-Bahn immer dem Bus vor.'),
-        t('U poliklinikaga borişni istamadi.', 'She no longer wanted to visit the clinic.', 'Она больше не хотела идти в поликлинику.', 'لم تعد تريد زيارة العيادة.', 'Artık kliniğe gitmek istemiyordu.', 'Sie wollte nicht mehr in die Klinik gehen.')),
+        t('U poliklinikaga borişni istamadi.', 'She no longer wanted to visit the clinic.', 'Она больше не хотела идти в поликлинику.', 'لم تعد تريد زيارة العيادة.', 'Artık kliniğe gitmek istemiyordu.', 'Sie wollte nicht mehr in die Klinik gehen.'), 'inference'),
       q(t('Metroni tanlaş foydali bölganiga qaysi dalil işora qiladi?', 'Which detail supports her choice of the metro?', 'Какая деталь подтверждает разумность выбора метро?', 'أي تفصيل يدعم اختيارها للمترو؟', 'Metroyu seçmesinin yerinde olduğuna hangi ayrıntı işaret eder?', 'Welches Detail spricht für ihre Entscheidung für die U-Bahn?'),
         t('Avtobus ötiş joyidan juda sekin ötdi.', 'The bus moved very slowly at the crosswalk.', 'Автобус очень медленно ехал у перехода.', 'مرّت الحافلة ببطء شديد عند المعبر.', 'Otobüs geçitte çok yavaş ilerledi.', 'Der Bus fuhr am Übergang sehr langsam.'),
         t('Dilnoza soyabon oldi.', 'Dilnoza took an umbrella.', 'Дильноза взяла зонт.', 'أخذت دلنوزا مظلّة.', 'Dilnoza şemsiye aldı.', 'Dilnoza nahm einen Regenschirm mit.'),
-        t('Klinika asl nusxani talab qildi.', 'The clinic required the original.', 'Поликлиника потребовала оригинал.', 'طلبت العيادة الوثيقة الأصلية.', 'Klinik belgenin aslını istedi.', 'Die Klinik verlangte das Original.'))
+        t('Klinika asl nusxani talab qildi.', 'The clinic required the original.', 'Поликлиника потребовала оригинал.', 'طلبت العيادة الوثيقة الأصلية.', 'Klinik belgenin aslını istedi.', 'Die Klinik verlangte das Original.'), 'evidence')
     ]),
   reading('missing-delivery', 7,
     t('Yöqolgan deb öylangan yetkazma', 'The delivery that seemed to vanish',
@@ -195,13 +195,13 @@ export const extendedStories = [
           'Tedarikçinin sitesi perşembe günü ne gösterdi?', 'Was meldete die Website des Lieferanten am Donnerstag?'),
         t('Qutilar yetkazilganini', 'That the boxes had been delivered', 'Что коробки доставлены', 'أن الصناديق قد سُلّمت', 'Kutuların teslim edildiğini', 'Dass die Kartons zugestellt worden seien'),
         t('Yetkaziş keyingi haftaga köçirilganini', 'That the delivery had been moved to next week', 'Что доставку перенесли на следующую неделю', 'أن التسليم تأجّل إلى الأسبوع المقبل', 'Teslimatın gelecek haftaya ertelendiğini', 'Dass die Lieferung auf nächste Woche verschoben worden sei'),
-        t('Kutubxona yopilganini', 'That the library was closed', 'Что библиотека закрыта', 'أن المكتبة مغلقة', 'Kütüphanenin kapalı olduğunu', 'Dass die Bibliothek geschlossen sei')),
+        t('Kutubxona yopilganini', 'That the library was closed', 'Что библиотека закрыта', 'أن المكتبة مغلقة', 'Kütüphanenin kapalı olduğunu', 'Dass die Bibliothek geschlossen sei'), 'detail'),
       q(t('Manzilda qanday ma’lumot yetişmagan?', 'Which information was missing from the address?',
           'Какой информации не хватало в адресе?', 'ما المعلومات الناقصة في العنوان؟',
           'Adreste hangi bilgi eksikti?', 'Welche Angabe fehlte in der Adresse?'),
         t('Bino raqami', 'The building number', 'Номер здания', 'رقم المبنى', 'Bina numarası', 'Die Hausnummer'),
         t('Şahar nomi', 'The city name', 'Название города', 'اسم المدينة', 'Şehir adı', 'Der Stadtname'),
-        t('Köça nomi', 'The street name', 'Название улицы', 'اسم الشارع', 'Sokak adı', 'Der Straßenname')),
+        t('Köça nomi', 'The street name', 'Название улицы', 'اسم الشارع', 'Sokak adı', 'Der Straßenname'), 'detail'),
       q(t('Aminaning dastlabki gumoni nega işonçli xulosa emas edi?',
           'Why was Amina’s first suspicion not a justified conclusion?',
           'Почему первое подозрение Амины не было обоснованным выводом?',
@@ -216,13 +216,13 @@ export const extendedStories = [
           'Kamol bütün kutuları kütüphanenin deposunda zaten bulmuştu.', 'Kamol hatte alle Kartons bereits im Lager der Bibliothek gefunden.'),
         t('Ta’minotçi soxta saytdan foydalangan.', 'The supplier had used a fake website.',
           'Поставщик использовал поддельный сайт.', 'لأن المورّد استخدم موقعًا مزيّفًا.',
-          'Tedarikçi sahte site kullanmıştı.', 'Der Lieferant hatte eine gefälschte Website benutzt.')),
+          'Tedarikçi sahte site kullanmıştı.', 'Der Lieferant hatte eine gefälschte Website benutzt.'), 'inference'),
       q(t('Yetkaziş xatosi uçun mas’uliyatni kim oldi?', 'Who accepted responsibility for the delivery mistake?',
           'Кто признал ответственность за ошибку доставки?', 'من تحمّل مسؤولية خطأ التسليم؟',
           'Teslimat hatasının sorumluluğunu kim aldı?', 'Wer übernahm die Verantwortung für den Lieferfehler?'),
         t('Ta’minotçi', 'The supplier', 'Поставщик', 'المورّد', 'Tedarikçi', 'Der Lieferant'),
         t('Jamoat markazi', 'The community center', 'Общественный центр', 'المركز المجتمعي', 'Toplum merkezi', 'Das Gemeindezentrum'),
-        t('Öquvçilar', 'The readers', 'Читатели', 'القرّاء', 'Okuyucular', 'Die Leserinnen und Leser')),
+        t('Öquvçilar', 'The readers', 'Читатели', 'القرّاء', 'Okuyucular', 'Die Leserinnen und Leser'), 'detail'),
       q(t('Keyingi buyurtmalarda xatoni kamaytiriş uçun nima özgartirildi?',
           'What change would reduce the risk on future orders?',
           'Что изменили, чтобы снизить риск для будущих заказов?',
@@ -237,7 +237,7 @@ export const extendedStories = [
           'Teslimatlar komşu toplum merkezine yönlendirildi.', 'Lieferungen wurden an das benachbarte Gemeindezentrum umgeleitet.'),
         t('Barça buyurtmalar töxtatildi.', 'All future orders were stopped.',
           'Все будущие заказы прекратили.', 'أُوقفت كل الطلبات المقبلة.',
-          'Gelecekteki tüm siparişler durduruldu.', 'Alle künftigen Bestellungen wurden gestoppt.'))
+          'Gelecekteki tüm siparişler durduruldu.', 'Alle künftigen Bestellungen wurden gestoppt.'), 'application')
     ]),
   reading('library-hours-pilot', 8,
     t('Kutubxona iş vaqti sinovi', 'A trial of longer library hours',
@@ -352,7 +352,7 @@ export const extendedStories = [
           'İlçedeki herkes yanıtlamıştı.', 'Alle Einwohner des Stadtteils hatten geantwortet.'),
         t('Faqat kutubxona xodimlari ovoz berdi.', 'Only library staff responded.',
           'Ответили только сотрудники библиотеки.', 'أجاب موظّفو المكتبة فقط.',
-          'Yalnızca kütüphane çalışanları yanıtlamıştı.', 'Nur das Bibliothekspersonal hatte geantwortet.')),
+          'Yalnızca kütüphane çalışanları yanıtlamıştı.', 'Nur das Bibliothekspersonal hatte geantwortet.'), 'inference'),
       q(t('Birinçi juma kuni nega odatdagi talabni oşirib körsatişi mumkin?',
           'Why might the first Friday exaggerate normal demand?',
           'Почему первая пятница могла преувеличить обычный спрос?',
@@ -366,7 +366,7 @@ export const extendedStories = [
           'Все занятия отменили.', 'أُلغيت جميع الدروس.', 'Bütün dersler iptal edilmişti.', 'Alle Kurse waren abgesagt worden.'),
         t('Şu hafta talabalar imtihonga tayyorlaniş uçun kelgan edi.', 'Students had come in to prepare for exams that week.',
           'На той неделе студенты приходили готовиться к экзаменам.', 'كان الطلّاب قد جاؤوا للاستعداد للامتحانات في ذلك الأسبوع.',
-          'O hafta öğrenciler sınavlara hazırlanmak için gelmişti.', 'In dieser Woche kamen Studierende, um sich auf Prüfungen vorzubereiten.')),
+          'O hafta öğrenciler sınavlara hazırlanmak için gelmişti.', 'In dieser Woche kamen Studierende, um sich auf Prüfungen vorzubereiten.'), 'evidence'),
       q(t('Keçki iş vaqti kimlarga baribir noqulay bölişi mumkin?',
           'Who might still find late hours unhelpful?',
           'Кому позднее закрытие всё равно может быть неудобно?',
@@ -381,7 +381,7 @@ export const extendedStories = [
           'Siteyi kullanan tüm gençler için', 'Für alle jungen Website-Nutzer'),
         t('Faqat juma kuni işlaydigan xodimlarga', 'Only employees working on Fridays',
           'Только сотрудникам, работающим по пятницам', 'للموظّفين الذين يعملون يوم الجمعة فقط',
-          'Yalnızca cuma çalışanlar için', 'Nur für Mitarbeitende, die freitags arbeiten')),
+          'Yalnızca cuma çalışanlar için', 'Nur für Mitarbeitende, die freitags arbeiten'), 'detail'),
       q(t('Qöşimça iş vaqtini doimiy qilişga qarşi qanday dalil kuçliroq?',
           'Which evidence most strongly argues against making the extension permanent immediately?',
           'Какие данные сильнее всего говорят против немедленного постоянного продления часов?',
@@ -398,7 +398,7 @@ export const extendedStories = [
           'Anket yanıtlarının çoğu cuma akşamları geç saate kadar açık kalmayı destekledi.', 'Die meisten Umfrageantworten sprachen sich klar für längere Öffnungszeiten am Freitag aus.'),
         t('Tadbir kutubxonadan uzoqda bölgan.', 'The event was far from the library.',
           'Мероприятие проходило далеко от библиотеки.', 'كانت الفعالية بعيدة عن المكتبة.',
-          'Etkinlik kütüphaneden uzaktaydı.', 'Die Veranstaltung war weit von der Bibliothek entfernt.')),
+          'Etkinlik kütüphaneden uzaktaydı.', 'Die Veranstaltung war weit von der Bibliothek entfernt.'), 'evaluation'),
       q(t('Guruhning yakuniy qarori haqida qaysi xulosa töğri?',
           'Which conclusion best characterizes the group’s final decision?',
           'Какой вывод лучше всего описывает итоговое решение группы?',
@@ -415,18 +415,10 @@ export const extendedStories = [
           'Her cuma kalıcı uzatmaya karar verdiler.', 'Sie verlängerten die Öffnungszeiten jeden Freitag dauerhaft.'),
         t('Ular heç qanday ma’lumotni e’lon qilmadi.', 'They published no findings.',
           'Они не опубликовали никаких результатов.', 'لم ينشروا أي نتائج.',
-          'Hiçbir sonuç yayımlamadılar.', 'Sie veröffentlichten keine Ergebnisse.'))
+          'Hiçbir sonuç yayımlamadılar.', 'Sie veröffentlichten keine Ergebnisse.'), 'synthesis')
     ])
 ];
 
 for (const story of extendedStories) {
   story.kind = 'extended';
-  // Labels are editorial metadata used by review/tests. The existing
-  // reader and score formula remain compatible with longer future passages.
-  const kinds = story.level === 6
-    ? ['detail', 'detail', 'analysis', 'inference', 'evidence']
-    : story.level === 7
-      ? ['detail', 'detail', 'inference', 'detail', 'application']
-      : ['inference', 'evidence', 'detail', 'evaluation', 'synthesis'];
-  story.questions.forEach((question, index) => { question.kind = kinds[index]; });
 }

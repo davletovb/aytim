@@ -38,6 +38,7 @@ export const alternativeOrders = {
     de: ['Wir essen am Wochenende zusammen.']
   },
   'family-6': {
+    uz: ['Tez-tez ota-onamni körib turaman.'],
     en: ['I visit my parents often.'],
     ru: ['Я навещаю родителей часто.'],
     de: ['Ich besuche oft meine Eltern.'],
@@ -48,6 +49,12 @@ export const alternativeOrders = {
     ru: ['Обычно я встаю в семь.'],
     ar: ['أنهض عادةً في الساعة السابعة.'],
     tr: ['Saat yedide kalkarım genellikle.']
+  },
+  'routine-2': {
+    en: ['At home, I have breakfast.'],
+    ru: ['Дома я завтракаю.'],
+    ar: ['في البيت أتناول الفطور.'],
+    de: ['Zu Hause frühstücke ich.']
   },
   'routine-3': {
     ru: ['Я пешком хожу на работу.'],
@@ -222,6 +229,14 @@ export const alternativeOrders = {
     uz: ['Menga soat beşdan keyin qayta qönğiroq qila olasizmi?'],
     tr: ['Beni saat beşten sonra geri arayabilir misiniz?'],
     ar: ['بعد الساعة الخامسة، هل يمكنك معاودة الاتصال بي؟']
+  },
+  'phone-call-5': {
+    uz: ['Sizni endi yaxşi eşityapman.'],
+    en: ['Now I can hear you clearly.'],
+    ru: ['Я вас теперь хорошо слышу.'],
+    ar: ['الآن أسمعك بوضوح.'],
+    tr: ['Sizi şimdi net duyabiliyorum.'],
+    de: ['Ich kann Sie jetzt gut hören.']
   },
   'post-office-1': {
     ru: ['Я бы хотел отправить эту посылку в Германию.', 'Я бы хотела отправить эту посылку в Германию.'],
@@ -456,9 +471,25 @@ export const alternativeOrders = {
   },
   'directions-6': {
     uz: ['Iltimos, şu yerda töxtang.'],
-    de: ['Bitte halten Sie hier an.']
+    en: ['Please stop here.'],
+    ru: ['Пожалуйста, остановитесь здесь.'],
+    ar: ['من فضلك، توقّف هنا.'],
+    tr: ['Lütfen burada durun.'],
+    de: ['Bitte halten Sie hier an.', 'Halten Sie hier bitte an.']
   },
-  'plans-5': { uz: ['Sizga keyinroq qönğiroq qilaman.'] },
+  'plans-5': {
+    uz: ['Sizga keyinroq qönğiroq qilaman.'],
+    en: ['Later, I’ll call you.'],
+    ru: ['Я вам позвоню позже.'],
+    ar: ['لاحقًا سأتّصل بك.'],
+    tr: ['Daha sonra sizi arayacağım.'],
+    de: ['Später rufe ich Sie an.']
+  },
+  'polite-requests-6': {
+    uz: ['Iltimos, bir daqiqa kuting.'],
+    ru: ['Пожалуйста, одну минуту.'],
+    tr: ['Lütfen bir dakika.']
+  },
   'family-3': {
     uz: ['Yaqin atrofda döstim yaşaydi.'],
     ru: ['Неподалёку живёт мой друг.'],
@@ -761,7 +792,9 @@ export const alternativeOrders = {
   'apologising-4': { ru: ['Я сегодня же исправлю это.'] },
   'short-update-2': {
     uz: ['Ikki narsa ötgan haftadan beri özgardi.'],
+    en: ['Since last week, two things have changed.'],
     ru: ['Две вещи изменились с прошлой недели.'],
+    ar: ['منذ الأسبوع الماضي تغيّر أمران.'],
     tr: ['İki şey geçen haftadan beri değişti.'],
     de: ['Zwei Dinge haben sich seit letzter Woche geändert.']
   },
@@ -950,6 +983,22 @@ export const alternativeOrders = {
   },
   'learning-strategies-6': { ru: ['Моя цель — выражать мысли ясно, а не говорить совсем без ошибок.'] },
   'evaluating-evidence-1': { de: ['Die Umfrageergebnisse sind hilfreich, aber spiegeln möglicherweise nicht die Meinungen aller Einwohner wider.'] },
+  'evaluating-evidence-4': {
+    uz: ['Muqobil izohlarni ham qaror qilişdan oldin körib çiqaylik.'],
+    en: ['Before deciding, let us consider alternative explanations.'],
+    ru: ['Рассмотрим и другие объяснения, прежде чем решать.'],
+    ar: ['قبل اتّخاذ القرار، لننظر في التفسيرات البديلة.'],
+    tr: ['Alternatif açıklamaları da karar vermeden önce değerlendirelim.'],
+    de: ['Prüfen wir auch andere Erklärungen vor der Entscheidung.']
+  },
+  'delivery-problem-5': {
+    uz: ['Iltimos, qayta yuborişdan oldin manzilni tasdiqlang.'],
+    en: ['Before sending it again, please confirm the address.'],
+    ru: ['Пожалуйста, подтвердите адрес перед повторной отправкой.'],
+    ar: ['من فضلك، أكّد العنوان قبل إعادة الإرسال.'],
+    tr: ['Tekrar göndermeden önce lütfen adresi doğrulayın.'],
+    de: ['Bitte bestätigen Sie vor dem erneuten Versand die Adresse.']
+  },
   'negotiating-priorities-1': {
     de: ['Ich unterstütze Ihren Vorschlag, aber habe Bedenken wegen der Frist.', 'Ihren Vorschlag unterstütze ich, habe aber Bedenken wegen der Frist.']
   },

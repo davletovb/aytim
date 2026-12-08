@@ -6,10 +6,13 @@ import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { CloudSync } from '../dist/cloud-sync.mjs';
+import { guestKeys, loadAccountProgress } from '../dist/account-data.mjs';
+import { checkpointKey } from '../dist/curriculum-version.mjs';
 import { maxSaveBytes, validateState } from '../dist/progress-data.mjs';
-import { saveLesson } from '../dist/engine.mjs';
+import { newCourse, saveLesson } from '../dist/engine.mjs';
 import { recordActivity } from '../dist/home-progress.mjs';
-import { journeyFor } from '../dist/journey.mjs';
+import { journeyFor, recordJourney } from '../dist/journey.mjs';
+import { createSkillRound, recordSkillRound } from '../dist/skill-lab.mjs';
 import { units } from '../dist/content.mjs';
 import { workerOptions as options, migrate } from './worker-helper.mjs';
 
@@ -79,6 +82,146 @@ function client(actor, initial = save(), { storage = memoryStorage(), hasLocal =
   clients.push(sync);
   return { sync, local, storage };
 }
+
+test('save validation preserves future progress and leaves unversioned courses unversioned', () => {
+  const original = save();
+  const current = original.courses['uz>en'];
+  assert.equal(Object.hasOwn(newCourse(), 'curriculumVersion'), false);
+  const v1 = validateState(original);
+  assert.equal(Object.hasOwn(v1.courses['uz>en'], 'curriculumVersion'), false);
+  assert.deepEqual(validateState(v1), v1);
+  assert.equal(validateState({ ...original, courses: { 'uz>en': { ...current, curriculumVersion: 1 } } })
+    .courses['uz>en'].curriculumVersion, 1);
+
+  Object.assign(current, {
+    curriculumVersion: 2, legacyUnlockedV1Level: 9, practiceBest: { 'legacy-checkpoint-8': 10 },
+    skills: { writing: { tests: Object.fromEntries(Array.from({ length: 20 }, (_, index) => [index + 1, {}])),
+      legacyTests: { 8: { attempts: 2, best: 4, total: 5, completed: 5 } } } },
+    vocabProgress: Object.fromEntries(Array.from({ length: 5000 }, (_, index) => ['word-' + index, { introducedAt: index }]))
+  });
+  current.journey.level = 20;
+  const future = validateState(original);
+  const stored = future.courses['uz>en'];
+  assert.equal(stored.journey.level, 20);
+  assert.equal(stored.curriculumVersion, 2);
+  assert.equal(stored.legacyUnlockedV1Level, 9);
+  assert.equal(stored.practiceBest['legacy-checkpoint-8'], 10);
+  assert.equal(Object.keys(stored.skills.writing.tests).length, 20);
+  assert.deepEqual(stored.skills.writing.legacyTests, current.skills.writing.legacyTests);
+  assert.equal(Object.keys(stored.vocabProgress).length, 5000);
+  assert.deepEqual(validateState(future), future);
+  current.vocabProgress['word-over-limit'] = { introducedAt: 1 };
+  assert.throws(() => validateState(original), /too large/);
+  delete current.vocabProgress['word-over-limit'];
+  current.journey.level = 21;
+  assert.throws(() => validateState(original), /Invalid number/);
+  current.journey.level = 20;
+  current.curriculumVersion = 3;
+  assert.throws(() => validateState(original), /Invalid number/);
+  current.curriculumVersion = 2;
+  current.legacyUnlockedV1Level = 10;
+  assert.throws(() => validateState(original), /Invalid number/);
+});
+
+test('an update-required GET or PUT stops sync while keeping local progress', async () => {
+  for (const blocked of ['GET', 'PUT']) {
+    const requests = [];
+    const local = validateState(save());
+    const fetcher = async (_path, options) => {
+      const method = options.method ?? 'GET';
+      requests.push(method);
+      return method === blocked
+        ? Response.json({ error: 'Client update required', reloadRequired: true }, { status: 409 })
+        : Response.json({ profileId: 'profile', revision: 1, state: local });
+    };
+    const device = client(null, local, { fetcher });
+    await device.sync.connect();
+    if (blocked === 'PUT') {
+      device.local.state = practice(device.local.state, units[1]);
+      device.sync.queue();
+      await device.sync.flush();
+    }
+    const before = structuredClone(device.local.state);
+    assert.equal(device.sync.status, 'reload-required');
+    assert.equal(device.sync.stopped, true);
+    assert.equal(device.sync.timer, null);
+    device.sync.queue();
+    await device.sync.refresh();
+    await device.sync.flush();
+    await device.sync.connect();
+    assert.deepEqual(requests, blocked === 'GET' ? ['GET'] : ['GET', 'PUT']);
+    assert.equal(device.sync.status, 'reload-required');
+    assert.deepEqual(device.local.state, before);
+  }
+});
+
+test('rollback sync leaves offline v3 data intact and preserves a future course from D1', async () => {
+  const actor = browser();
+  const baseline = validateState(save());
+  const profile = await actor.get();
+  assert.equal((await actor.put(profile, baseline)).status, 200);
+  const saved = await actor.get();
+  const migrated = structuredClone(baseline);
+  const course = migrated.courses['uz>en'];
+  course.curriculumVersion = 2;
+  course.legacyUnlockedV1Level = 6;
+  course.journey.level = 13;
+  const score = { attempts: 1, best: 4, total: 5, completed: 5 };
+  course.practiceBest = { 'legacy-checkpoint-5': 11, 'checkpoint-8': 12, 'checkpoint-12': 10 };
+  course.skills = { writing: { practice: 1, tests: { 8: score, 13: score },
+    legacyTests: { 5: { attempts: 3, best: 2, total: 3, completed: 5 } } } };
+
+  const storage = memoryStorage();
+  const futureKey = guestKeys.progress.replace('.v2.', '.v3.');
+  const offline = JSON.stringify(practice(migrated, units.at(-2)));
+  storage.setItem(futureKey, offline);
+  storage.setItem(guestKeys.progress, JSON.stringify(baseline));
+  storage.setItem(guestKeys.metadata, JSON.stringify({
+    profileId: saved.profileId, revision: saved.revision, snapshot: JSON.stringify(baseline)
+  }));
+  const loaded = loadAccountProgress(storage, { user: null });
+  let local = loaded.state;
+  const sync = new CloudSync({
+    storage, hasLocal: loaded.hasLocal, metadataKey: loaded.keys.metadata, getState: () => local,
+    applyState: state => { local = state; storage.setItem(loaded.keys.progress, JSON.stringify(state)); },
+    fetcher: actor.fetch.bind(actor)
+  });
+  clients.push(sync);
+
+  await sync.connect();
+  assert.equal(sync.status, 'saved');
+  assert.equal((await actor.get()).revision, saved.revision);
+  assert.equal(storage.getItem(futureKey), offline);
+  assert.equal(Object.hasOwn(local.courses['uz>en'], 'curriculumVersion'), false);
+
+  assert.equal((await actor.put(saved, migrated)).status, 200);
+  const afterCutover = await actor.get();
+  await sync.refresh();
+  assert.equal(sync.status, 'saved');
+  assert.equal((await actor.get()).revision, afterCutover.revision);
+  assert.deepEqual(local, validateState(migrated));
+  assert.equal(journeyFor(local.courses['uz>en']).level, 8);
+
+  local = practice(local, units.at(-1));
+  const active = local.courses['uz>en'];
+  recordJourney(active, [], 'lesson');
+  active.practiceBest[checkpointKey(active, 8)] = 10;
+  const writing = createSkillRound('writing', active, 'uz', 'en', true, () => 0.42);
+  recordSkillRound(active, writing, writing.tasks.map(() => ({ attempted: true, scorable: true, referenceMatch: true })));
+  sync.queue();
+  await sync.flush();
+  assert.equal(sync.status, 'saved');
+  const rolledBack = (await actor.get()).state.courses['uz>en'];
+  assert.equal(rolledBack.journey.level, 13);
+  assert.equal(rolledBack.curriculumVersion, 2);
+  assert.equal(rolledBack.legacyUnlockedV1Level, 6);
+  assert.deepEqual(rolledBack.practiceBest, { ...course.practiceBest, 'legacy-checkpoint-8': 10 });
+  assert.deepEqual(rolledBack.skills.writing.tests, course.skills.writing.tests);
+  assert.deepEqual(rolledBack.skills.writing.legacyTests, { ...course.skills.writing.legacyTests,
+    8: { attempts: 1, best: 5, total: 5, completed: 5 } });
+  assert.equal(rolledBack.best[units.at(-1).id], 100);
+  assert.equal(storage.getItem(futureKey), offline);
+});
 
 test('anonymous learners no browser can still reach are swept away', async () => {
   const db = await mf.getD1Database('DB');

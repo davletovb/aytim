@@ -11,6 +11,7 @@ import { appKeyboard, dashboardKeyboard, continuationKeyboard, progressKeyboard,
 import { stories } from '../dist/stories.mjs';
 import { deliverLearningCard, learningCard, TelegramApiError } from '../src/telegram-rich.mjs';
 import { startStory, storyCallback, storyRevision } from '../src/telegram-stories.mjs';
+import { chatText } from '../src/telegram-copy.mjs';
 
 function learner(base='uz',target='tr',level=1) {
   const c=newCourse();
@@ -33,6 +34,10 @@ function mockDatabase(prepare) {
     }
   };
 }
+
+test('progress copy shows the supplied catalog length in all six languages', () => {
+  for (const code of codes) assert.match(chatText(code, 'level', { level: 13, total: 20 }), /13\/20/);
+});
 
 test('compact widget meets Telegram HTML and state size restrictions',()=>{
   assert.ok(Buffer.byteLength(practiceWidgetHtml)<32768);

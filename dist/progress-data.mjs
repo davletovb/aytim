@@ -1,5 +1,6 @@
 // Shared by the browser importer and the Worker. Never trust an uploaded save.
 import { themes } from './theme.mjs';
+import { legacyLevelCount, maxCurriculumVersion, maxSavedLevel } from './curriculum-version.mjs';
 
 const codes = ['uz', 'en', 'ru', 'ar', 'tr', 'de'];
 const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
@@ -31,6 +32,19 @@ function strings(value) {
   return value.map(text);
 }
 
+function skillTests(value, maxLevel) {
+  return dictionary(value, (test, level) => {
+    if (String(number(Number(level), 1, maxLevel)) !== level) throw new Error('Invalid skill level');
+    object(test);
+    const attempts = number(test.attempts ?? 0, 0, 100000);
+    const best = number(test.best ?? 0, 0, 5);
+    const total = number(test.total ?? 0, 0, 5);
+    const completed = number(test.completed ?? 0, 0, 5);
+    if (best > total || total > completed) throw new Error('Invalid skill results');
+    return { attempts, best, total, completed };
+  }, maxLevel);
+}
+
 function course(value) {
   object(value);
   const result = {
@@ -40,6 +54,8 @@ function course(value) {
       return { step: number(card.step, -1, 4), due: number(card.due) };
     })
   };
+  if (value.curriculumVersion !== undefined) result.curriculumVersion = number(value.curriculumVersion, 1, maxCurriculumVersion);
+  if (value.legacyUnlockedV1Level !== undefined) result.legacyUnlockedV1Level = number(value.legacyUnlockedV1Level, 1, legacyLevelCount + 1);
   // Vocabulary exposure and objective direction/format evidence remain separate.
   // Legacy self-reported counts are accepted only for save compatibility.
   if (value.vocabProgress !== undefined) result.vocabProgress = dictionary(value.vocabProgress, progress => {
@@ -62,7 +78,7 @@ function course(value) {
       ...(progress.recallAttempts === undefined && progress.recallCorrect === undefined ? {} : { recallAttempts, recallCorrect }),
       reviewEvidence
     };
-  }, 1000);
+  });
   if (value.reviewAssessmentVersion !== undefined) result.reviewAssessmentVersion = number(value.reviewAssessmentVersion, 2, 2);
   for (const key of ['practiceBest', 'storyBest', 'readingDepthBest']) {
     if (value[key] !== undefined) result[key] = dictionary(value[key], score => number(score, 0, 10000));
@@ -77,16 +93,8 @@ function course(value) {
     object(entry);
     return {
       practice: number(entry.practice ?? 0, 0, 100000),
-      tests: dictionary(entry.tests ?? {}, (test, level) => {
-        if (!/^[1-8]$/.test(level)) throw new Error('Invalid skill level');
-        object(test);
-        const attempts = number(test.attempts ?? 0, 0, 100000);
-        const best = number(test.best ?? 0, 0, 5);
-        const total = number(test.total ?? 0, 0, 5);
-        const completed = number(test.completed ?? 0, 0, 5);
-        if (best > total || total > completed) throw new Error('Invalid skill results');
-        return { attempts, best, total, completed };
-      }, 8)
+      tests: skillTests(entry.tests ?? {}, maxSavedLevel),
+      ...(entry.legacyTests === undefined ? {} : { legacyTests: skillTests(entry.legacyTests, legacyLevelCount) })
     };
   }, 3);
   if (value.activityDays !== undefined) result.activityDays = dictionary(value.activityDays, (entry, date) => {
@@ -102,7 +110,7 @@ function course(value) {
   if (value.journey !== undefined) {
     const journey = object(value.journey);
     result.journey = {
-      level: number(journey.level, 1, 8),
+      level: number(journey.level, 1, maxSavedLevel),
       evidence: dictionary(journey.evidence, strength => number(strength, 1, 2)),
       recent: dictionary(journey.recent, answers => {
         if (!Array.isArray(answers) || answers.length > 6 || answers.some(answer => typeof answer !== 'boolean')) {
