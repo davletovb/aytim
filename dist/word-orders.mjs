@@ -2280,3 +2280,42 @@ export const alternativeOrders = {
     ]
   },
 };
+
+// These answers can express the intended meaning, but their word order relies
+// on context or emphasis. Give credit in meaning-based exercises and show the
+// reference sentence as the natural standalone phrasing.
+export const ordersWithSuggestion = {
+  'colors-1': {
+    en: ['This cup is what color?'],
+    de: ['Diese Tasse hat welche Farbe?']
+  },
+  'classroom-phrases-6': {
+    ru: ['Это слово означает что?'],
+    de: ['Dieses Wort bedeutet was?']
+  },
+  'belongings-1': {
+    ru: ['Это сумка моя.'],
+    ar: ['حقيبتي هذه.'],
+    de: ['Meine Tasche ist das.']
+  },
+  'family-1': {
+    ar: ['أخي الأكبر هذا.'],
+    de: ['Mein älterer Bruder ist das.']
+  },
+  'apartment-4': {
+    uz: ['Ikkita stul bor deraza yonida.', 'Ikkita stul deraza yonida bor.'],
+    tr: ['İki sandalye var pencerenin yanında.', 'İki sandalye pencerenin yanında var.']
+  },
+  'meal-1': { ar: ['تنصح بأيّ طبق؟'] },
+  'city-services-1': { ru: ['Ближайшая аптека где?', 'Где аптека ближайшая?'] },
+  'city-services-2': { ar: ['يغلق هذا المكان في أيّ ساعة؟'] },
+  'inside-a-building-1': { ru: ['Этот отдел на каком этаже?'] },
+  'inside-a-building-3': { en: ['Here, is there an elevator?'] },
+  'hotel-2': { en: ['In the price, is breakfast included?'] },
+  'airport-help-1': {
+    ru: ['Наш рейс с какого выхода?'],
+    de: ['Unser Flug geht von welchem Gate?']
+  },
+  'travel-options-3': { de: ['Gepäck kostet extra?'] },
+  'paying-for-things-4': { en: ['In the price, is tax included?'] }
+};

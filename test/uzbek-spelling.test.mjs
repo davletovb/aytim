@@ -8,7 +8,7 @@ import { stories } from '../dist/stories.mjs';
 import { dialogueReviewEntries } from '../dist/engine.mjs';
 import { copy } from '../dist/copy.mjs';
 import { path } from '../dist/journey.mjs';
-import { alternativeOrders } from '../dist/word-orders.mjs';
+import { alternativeOrders, ordersWithSuggestion } from '../dist/word-orders.mjs';
 import { languageNotes } from '../dist/language-notes.mjs';
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
@@ -52,7 +52,7 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(content.languages.uz.name, 'Özbekça');
   assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
-  const texts = uzbekTexts({ content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders });
+  const texts = uzbekTexts({ content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders, ordersWithSuggestion });
   assert.ok(texts.length > 2000, 'the walk reaches the catalog');
   // Notes quote the language they explain (ich, ash-shams), as their English version does too.
   const notes = Object.entries(languageNotes).flatMap(([target, list]) => list.map((note, index) => ({ note, path: `notes.${target}.${index}` })));

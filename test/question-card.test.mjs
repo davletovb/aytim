@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { Script } from 'node:vm';
+import { languages, phrases } from '../dist/content.mjs';
 import { copy } from '../dist/copy.mjs';
+import { makeWordBank, wordBankResult, wordBankSelection } from '../dist/word-bank.mjs';
 
 const css = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8');
 const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
@@ -73,9 +76,52 @@ test('vocabulary review asks scored questions instead of subjective flashcard ra
 
 test('card text exists in all six interface languages', () => {
   const keys = ['skillReading', 'lessonFlowNewPhrases', 'listenHint', 'lessonAudioStop', 'bankPlaceholder', 'storyQuestion', 'revealPlaceholder',
-    'objectiveReviewAllCorrect', 'matchInstruction', 'pairs', 'cardLabel', 'taskLabel', 'situation', 'translateWord'];
+    'objectiveReviewAllCorrect', 'matchInstruction', 'pairs', 'cardLabel', 'taskLabel', 'situation', 'translateWord',
+    'moreNaturalWording'];
   assert.equal(Object.keys(copy).length, 6);
   for (const [code, strings] of Object.entries(copy)) for (const key of keys) assert.ok(strings[key]?.trim(), code + ': ' + key);
+});
+
+test('lesson and skill writing feedback show the natural sentence while awarding credit', () => {
+  const names = ['h', 'phraseMarkup', 'checkWordBank', 'finishAnswer', 'renderSkillSession', 'showFeedback',
+    'naturalWordingMarkup', 'wordBankMarkup'];
+  const functions = names.map(name => {
+    const start = app.indexOf('function ' + name + '(');
+    assert.ok(start >= 0, name + ' is available');
+    return app.slice(start, app.indexOf('\n}', start) + 2);
+  });
+  const check = new Script(functions.join('\n') + '\ncheckWordBank();');
+  const entry = phrases.find(phrase => phrase.id === 'belongings-1');
+  const wordBank = makeWordBank(entry, 'ar', () => 0.4);
+  const bankPlaced = wordBank.expected.map(tile => tile.id).reverse();
+  const question = { task: 'write', core: true, entry, wordBank };
+  const empty = () => '';
+  const panels = Object.fromEntries(['backButton', 'heading', 'skillName', 'levelLabel', 'questionHeader',
+    'questionInstruction', 'promptPanel', 'promptText', 'questionFooter'].map(name => [name, empty]));
+
+  for (const mode of ['lesson', 'checkpoint', 'practice', 'skill check']) {
+    const isSkill = mode === 'practice' || mode === 'skill check';
+    const run = isSkill
+      ? { skill: 'writing', stage: 'task', assessment: mode === 'skill check', level: 1, index: 0,
+        bankIndex: 0, bankPlaced, tasks: [question], outcomes: [] }
+      : { kind: mode, index: 0, bankPlaced, questions: [question], answers: [] };
+    const feedback = {};
+    const main = {
+      querySelector: selector => selector === '#answer-feedback' ? feedback : { focus() {} },
+      querySelectorAll: () => []
+    };
+    check.runInNewContext({
+      ...panels,
+      main, run, languages, wordBankResult, wordBankSelection, page: isSkill ? 'skill' : 'quiz',
+      state: { base: 'en', target: 'ar', transliterate: false },
+      activeWordBank: () => wordBank, compactQuiz: () => true, skillForQuestion: () => 'recall',
+      t: key => copy.en[key], icon: empty, stopAudio: empty,
+      showNextQuestionButton: empty, rememberLesson: empty, saveQuizResult: empty
+    });
+    assert.equal(isSkill ? run.outcomes[0].referenceMatch : run.answers[0].correct, true, mode);
+    assert.equal(feedback.className, 'answer-feedback correct', mode);
+    assert.match(feedback.innerHTML, /More natural wording.*lang="ar" dir="rtl">هذه حقيبتي\.<\/span>/u, mode);
+  }
 });
 
 test('right-to-left text in rows and match cards lines up on one edge', () => {

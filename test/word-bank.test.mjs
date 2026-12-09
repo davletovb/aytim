@@ -4,13 +4,21 @@ import { codes, units } from '../dist/content.mjs';
 import { newCourse } from '../dist/engine.mjs';
 import { buildLessonActivities } from '../dist/lesson-flow.mjs';
 import { createSkillRound } from '../dist/skill-lab.mjs';
-import { makeWordBank, wordBankMatches, wordBankSelection, tileWords, extraTileCount } from '../dist/word-bank.mjs';
-import { alternativeOrders } from '../dist/word-orders.mjs';
+import { makeWordBank, wordBankMatches, wordBankResult, wordBankSelection, tileWords, extraTileCount } from '../dist/word-bank.mjs';
+import { alternativeOrders, ordersWithSuggestion } from '../dist/word-orders.mjs';
 import { applySpeakerForms, feminineForms, speakerForms } from '../dist/speaker-forms.mjs';
 import { phrases } from '../dist/content.mjs';
 import { readingAid, aidWords, readingAidText, romanizeRussian } from '../dist/reading-aid.mjs';
 import { practiceQuestion, gapCandidates } from '../dist/practice.mjs';
 import { markRussianStress } from '../dist/russian-stress.mjs';
+
+function idsFor(bank, sentence, code) {
+  const remaining = [...bank.expected];
+  return tileWords(sentence, code).map(word => {
+    const index = remaining.findIndex(tile => tile.text === word);
+    return index < 0 ? undefined : remaining.splice(index, 1)[0].id;
+  });
+}
 
 test('the Russian reading aid is produced for every phrase, word and tile', () => {
   const samples = [
@@ -240,10 +248,6 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
   assert.equal(wordBankMatches(phoneDe, ['2', '1', '0', '3', '4', '5', '6']), true, 'Gerade ist sie nicht an ihrem Platz');
   const arabicVso = makeWordBank(byId.get('free-time-3'), 'ar', () => 0.4);
   assert.equal(wordBankMatches(arabicVso, ['2', '0', '1', '3', '4']), true, 'Arabic VSO alternative');
-  const idsFor = (bank, sentence, code) => {
-    const remaining = [...bank.expected];
-    return tileWords(sentence, code).map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
-  };
   for (const [id, code, sentence] of [
     ['routine-6', 'de', 'Ich gehe heute früher ins Bett.'],
     ['routine-6', 'en', 'Today I’ll go to bed earlier.'],
@@ -271,6 +275,46 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
   const decisionsTr = makeWordBank(byId.get('decisions-4'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(decisionsTr, idsFor(decisionsTr,
     'Kimin her adımdan sorumlu olacağı konusunda anlaşırsak bu öneriyi destekleyebilirim.', 'tr')), false);
+});
+
+test('context-dependent answers keep their credit and receive the natural reference', () => {
+  const byId = new Map(phrases.map(entry => [entry.id, entry]));
+  const accepted = { correct: true, suggestReference: false };
+  const coached = { correct: true, suggestReference: true };
+  const rejected = { correct: false, suggestReference: false };
+  const reported = [
+    ['colors-1', 'en', 'This cup is what color?', 'What color is this cup?'],
+    ['colors-1', 'de', 'Diese Tasse hat welche Farbe?', 'Welche Farbe hat diese Tasse?'],
+    ['classroom-phrases-6', 'de', 'Dieses Wort bedeutet was?', 'Was bedeutet dieses Wort?'],
+    ['classroom-phrases-6', 'ru', 'Это слово означает что?', 'Что означает это слово?'],
+    ['apartment-4', 'tr', 'İki sandalye pencerenin yanında var.', 'Pencerenin yanında iki sandalye var.'],
+    ['apartment-4', 'uz', 'Ikkita stul deraza yonida bor.', 'Deraza yonida ikkita stul bor.'],
+    ['belongings-1', 'ar', 'حقيبتي هذه.', 'هذه حقيبتي.'],
+    ['family-1', 'ar', 'أخي الأكبر هذا.', 'هذا أخي الأكبر.']
+  ];
+  for (const [id, code, answer, reference] of reported) {
+    assert.ok(ordersWithSuggestion[id]?.[code]?.includes(answer), id + ' ' + code);
+    assert.equal(byId.get(id).text[code], reference, id + ' natural reference');
+  }
+  for (const [id, languages] of Object.entries(ordersWithSuggestion)) {
+    for (const [code, orders] of Object.entries(languages)) {
+      const bank = makeWordBank(byId.get(id), code, () => 0.4);
+      assert.deepEqual(wordBankResult(bank, bank.expected.map(tile => tile.id)), accepted);
+      for (const order of orders) {
+        const ids = idsFor(bank, order, code);
+        const label = id + ' ' + code + ': ' + order;
+        assert.ok(ids.every(id => id !== undefined), label + ' uses the given tiles');
+        assert.deepEqual(wordBankResult(bank, ids), coached, label);
+        assert.deepEqual(wordBankResult(bank, ids, { allowAlternatives: false }), rejected, label);
+        assert.equal(wordBankMatches(bank, ids), true, label + ' counts as correct for existing callers');
+      }
+    }
+  }
+  const bank = makeWordBank(byId.get('classroom-phrases-6'), 'ru', () => 0.4);
+  assert.deepEqual(wordBankResult(bank, idsFor(bank, 'Что это слово означает?', 'ru')), accepted);
+  assert.deepEqual(wordBankResult(bank, idsFor(bank, 'Слово это означает что?', 'ru')), rejected);
+  const saved = { expected: bank.expected, tray: bank.tray, alternatives: bank.alternatives };
+  assert.deepEqual(wordBankResult(saved, idsFor(saved, 'Это слово означает что?', 'ru')), accepted);
 });
 
 test('meaning-based dictation accepts reviewed word orders for both Russian speaker forms', () => {
