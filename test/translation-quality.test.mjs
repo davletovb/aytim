@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { codes, lessonExamples, phrases, units } from '../dist/content.mjs';
 import { words } from '../dist/words.mjs';
 import { stories } from '../dist/stories.mjs';
 import { lessonExchanges } from '../dist/dialogues.mjs';
 import { readingAid } from '../dist/reading-aid.mjs';
 import { arabicAddressContext } from '../dist/arabic-address.mjs';
+import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist/grammar-hints.mjs';
 
 // F03: mechanical gates protect multilingual text shapes, scripts, Arabic
 // reading-aid alignment and previously confirmed editorial corrections.
@@ -19,6 +21,71 @@ const replyIndex = new Map(units.flatMap(unit =>
     .map(({ reply }) => [unit.id, reply])));
 const languagePattern = { ar: /\p{Script=Arabic}/u, ru: /\p{Script=Cyrillic}/u };
 const normalize = value => value.normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}\s]/gu, '');
+
+function checkGrammarNote(note, language, label) {
+  assert.equal(typeof note, 'string', label);
+  assert.match(note, /\p{L}/u, label);
+  assert.doesNotMatch(note, /\uFFFD|\[object Object\]|undefined|TODO|TBD/u, label);
+  if (languagePattern[language]) assert.match(note, languagePattern[language], label);
+}
+
+function checkGrammarTranslations(notes, label) {
+  assert.deepEqual(Object.keys(notes).sort(), [...codes].sort(), label + ' interface languages');
+  for (const code of codes) checkGrammarNote(notes[code], code, label + ' ' + code);
+  assert.equal(new Set(Object.values(notes)).size, codes.length, label + ' distinct translations');
+}
+
+test('grammar notes cover all 20 planned levels in every target and interface language', () => {
+  assert.deepEqual(Object.keys(levelGrammarNotes).sort(), [...codes].sort());
+  const levels = Array.from({ length: 20 }, (_, index) => String(index + 1));
+  for (const target of codes) {
+    const notes = levelGrammarNotes[target];
+    assert.deepEqual(Object.keys(notes), levels, target + ' levels');
+    for (const level of levels) checkGrammarTranslations(notes[level], target + ' Level ' + level);
+  }
+});
+
+test('phrase grammar hints use stable lesson phrase IDs and six localized explanations', () => {
+  const targetLanguages = new Set();
+  for (const [id, targets] of Object.entries(phraseGrammarHints)) {
+    const phrase = lessonPhrases.get(id);
+    assert.ok(phrase, id + ' is not a catalog phrase');
+    assert.ok(Object.keys(targets).length, id + ' lacks target hints');
+    for (const [target, notes] of Object.entries(targets)) {
+      assert.ok(phrase.text[target], id + ' has no phrase in ' + target);
+      checkGrammarTranslations(notes, id + ' ' + target);
+      targetLanguages.add(target);
+    }
+  }
+  assert.deepEqual(targetLanguages, new Set(codes));
+  assert.match(phraseGrammarHints['greetings-1'].ru.en, /Привет.*вас/u);
+  assert.match(phraseGrammarHints['hosting-meal-1'].ar.en, /تعالَ.*one man/u);
+});
+
+test('pair grammar notes cover all 30 ordered directions in the base language', () => {
+  const expected = codes.flatMap(base => codes.filter(target => target !== base)
+    .map(target => base + '>' + target));
+  assert.equal(expected.length, 30);
+  assert.deepEqual(Object.keys(pairGrammarNotes).sort(), expected.sort());
+  const distinct = new Set();
+  for (const [pair, notes] of Object.entries(pairGrammarNotes)) {
+    assert.ok(Array.isArray(notes) && notes.length, pair + ' needs guidance');
+    const [base] = pair.split('>');
+    for (const note of notes) checkGrammarNote(note, base, pair);
+    distinct.add(notes.join('\n'));
+  }
+  assert.equal(distinct.size, expected.length);
+});
+
+test('grammar reference content stays hidden and inline usage stays Arabic-only', () => {
+  const app = readFileSync(new URL('../dist/app.mjs', import.meta.url), 'utf8');
+  for (const section of ['alphabetSection', 'languageNotesSection']) {
+    assert.equal([...app.matchAll(new RegExp('\\b' + section + '\\s*\\(', 'gu'))].length, 1, section);
+  }
+  for (const phrase of phrases) {
+    for (const target of Object.keys(phrase.usage ?? {})) assert.equal(target, 'ar', phrase.id);
+  }
+});
 
 test('F03 all 9,534 catalog text fields retain translations, correct scripts and punctuation', () => {
   const entries = [
