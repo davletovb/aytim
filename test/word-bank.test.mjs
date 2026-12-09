@@ -249,11 +249,19 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
     ['routine-6', 'en', 'Today I’ll go to bed earlier.'],
     ['numbers-6', 'ru', 'Пожалуйста, запишите его.'],
     ['numbers-6', 'uz', 'Uni yozib qöying, iltimos.'],
-    ['cafe-5', 'de', 'Bitte die Rechnung.']
+    ['cafe-5', 'de', 'Bitte die Rechnung.'],
+    ['phone-call-5', 'en', 'I can now hear you clearly.'],
+    ['phone-call-5', 'ar', 'أسمعك الآن بوضوح.'],
+    ['cooking-4', 'de', 'Geben Sie dazu etwas Salz.'],
+    ['library-visit-1', 'ru', 'Где словари можно найти?'],
+    ['news-reports-2', 'tr', 'İnşaat habere göre gelecek ay bitecek.'],
+    ['paying-for-things-5', 'uz', 'Çekni menga bering, iltimos.']
   ]) {
     const bank = makeWordBank(byId.get(id), code, () => 0.4);
     assert.equal(wordBankMatches(bank, idsFor(bank, sentence, code)), true, id + ' ' + code);
   }
+  const phoneEn = makeWordBank(byId.get('phone-call-5'), 'en', () => 0.4);
+  assert.equal(wordBankMatches(phoneEn, idsFor(phoneEn, 'I can hear clearly you now.', 'en')), false);
   const meetingTr = makeWordBank(byId.get('meeting-summary-5'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(meetingTr, idsFor(meetingTr,
     'Kimin her görevden sorumlu olduğunu ve görevin ne zamana kadar bitmesi gerektiğini yazın.', 'tr')), false);
