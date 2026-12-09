@@ -29,6 +29,9 @@ export const reviewedWritingPromptIds = new Set([
 // emphasis or a contrast to sound right ("Meat, I do not eat."), orders that turn
 // "the" into "a" (Russian "Под столом сумка."), and Turkish and Uzbek orders that
 // continue after the verb, apart from a courtesy word or a tag such as "I think".
+// English may still start with where a room or an entrance is, as in a description
+// of a building ("Next to the living room is the kitchen."), but not with where an
+// object is ("Under the table is the bag.").
 export const alternativeOrders = {
   'greetings-3': { ru: ['Как дела у вас?', 'У вас как дела?'] },
   'greetings-4': {
@@ -1290,7 +1293,8 @@ export const alternativeOrders = {
     de: ['Auf dem Tisch liegt das Buch.']
   },
   'inside-a-building-5': {
-    de: ['Am Ende des Flurs ist die Tür.']
+    de: ['Am Ende des Flurs ist die Tür.'],
+    en: ['At the end of the corridor is the door.']
   },
   'problems-6': {
     de: ['Sobald Sie etwas erfahren, geben Sie mir Bescheid.'],
@@ -1312,7 +1316,8 @@ export const alternativeOrders = {
     ru: ['Возникло срочное дело, и прийти я не смогу.']
   },
   'apartment-2': {
-    de: ['Neben dem Wohnzimmer ist die Küche.']
+    de: ['Neben dem Wohnzimmer ist die Küche.'],
+    en: ['Next to the living room is the kitchen.']
   },
   'phone-call-1': { de: ['Könnte ich mit Mira sprechen, bitte?'] },
   'feedback-6': { de: ['Bevor wir sie abschicken, schauen wir uns die überarbeitete Fassung gemeinsam an.'] },
@@ -1549,6 +1554,7 @@ export const alternativeOrders = {
   },
   'hosting-meal-5': { tr: ['Teşekkür ederim, her şey çok lezzetli.'] },
   'city-services-5': {
+    en: ['At the back of the building is the entrance.'],
     de: ['Auf der Rückseite des Gebäudes ist der Eingang.']
   },
   'airport-help-1': {
@@ -1692,6 +1698,7 @@ export const alternativeOrders = {
     de: ['Mir gehört das rote Buch.']
   },
   'apartment-5': {
+    en: ['Upstairs is the bathroom.'],
     de: ['Oben ist das Badezimmer.']
   },
   'wellbeing-5': {

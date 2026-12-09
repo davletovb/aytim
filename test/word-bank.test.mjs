@@ -294,6 +294,7 @@ test('unnatural word orders are marked wrong', () => {
     ['dietary-needs-2', 'en', 'Meat, I do not eat.'],
     ['bakery-1', 'en', 'Today, was this bread baked?'],
     ['where-things-are-2', 'en', 'Under the table is the bag.'],
+    ['belongings-3', 'en', 'On the table is the book.'],
     ['wellbeing-5', 'de', 'Kopfschmerzen habe ich.'],
     ['travel-1', 'de', 'Ausgefallen ist mein Zug.'],
     ['family-2', 'de', 'Zur Schule geht meine jüngere Schwester.'],
@@ -309,6 +310,8 @@ test('unnatural word orders are marked wrong', () => {
     ['belongings-3', 'ru', 'На столе книга.'],
     ['apartment-4', 'tr', 'İki sandalye pencerenin yanında var.'],
     ['apartment-4', 'uz', 'Ikkita stul deraza yonida bor.'],
+    // "It" before the words it stands for.
+    ['meeting-summary-6', 'en', 'Put it on the agenda for the next meeting if any issue is still unresolved.'],
     // Turkish and Uzbek orders that continue after the verb.
     ['wellbeing-5', 'tr', 'Ağrıyor başım.'],
     ['free-time-4', 'tr', 'Ne yaparsınız boş zamanınızda?'],
@@ -333,6 +336,11 @@ test('unnatural word orders are marked wrong', () => {
     ['learning-strategies-4', 'uz', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.'],
     ['describing-change-2', 'de', 'Ein paar Wochen hat es gedauert, bis ich mich an den neuen Alltag gewöhnt hatte.'],
     ['colors-3', 'de', 'Mir gehört das rote Buch.'],
+    // English may start with where a room or an entrance is.
+    ['apartment-2', 'en', 'Next to the living room is the kitchen.'],
+    ['apartment-5', 'en', 'Upstairs is the bathroom.'],
+    ['city-services-5', 'en', 'At the back of the building is the entrance.'],
+    ['inside-a-building-5', 'en', 'At the end of the corridor is the door.'],
     // The same words moved back in front of the verb.
     ['hotel-6', 'tr', 'Daha sessiz bir oda varsa alabilir miyim?'],
     ['news-reports-2', 'uz', 'Quriliş, xabarga köra, kelasi oy tugaydi.']
