@@ -315,6 +315,8 @@ test('unnatural word orders are marked wrong', () => {
     ['messages-6', 'tr', 'Teşekkür ederim haber verdiğiniz için.'],
     ['cooking-4', 'uz', 'Soling ozgina tuz.'],
     ['learning-strategies-4', 'uz', 'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.'],
+    ['hotel-6', 'tr', 'Daha sessiz bir oda alabilir miyim, varsa?'],
+    ['news-reports-2', 'uz', 'Quriliş kelasi oy tugaydi, xabarga köra.'],
     // A future or question clause after a condition needs فـ once the condition comes first.
     ['changing-plans-6', 'ar', 'إذا تغيّر شيء، سأخبرك.'],
     ['hotel-6', 'ar', 'إن توفّرت، هل يمكنني الحصول على غرفة أهدأ؟']
@@ -330,7 +332,10 @@ test('unnatural word orders are marked wrong', () => {
     ['routine-4', 'ru', 'В полдень начинается мой обеденный перерыв.'],
     ['learning-strategies-4', 'uz', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.'],
     ['describing-change-2', 'de', 'Ein paar Wochen hat es gedauert, bis ich mich an den neuen Alltag gewöhnt hatte.'],
-    ['colors-3', 'de', 'Mir gehört das rote Buch.']
+    ['colors-3', 'de', 'Mir gehört das rote Buch.'],
+    // The same words moved back in front of the verb.
+    ['hotel-6', 'tr', 'Daha sessiz bir oda varsa alabilir miyim?'],
+    ['news-reports-2', 'uz', 'Quriliş, xabarga köra, kelasi oy tugaydi.']
   ];
   for (const [id, code, answer] of unnatural) {
     const label = id + ' ' + code + ': ' + answer;

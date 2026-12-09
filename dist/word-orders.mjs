@@ -314,6 +314,7 @@ export const alternativeOrders = {
       'Could I, if one is available, have a quieter room?'
     ],
     de: ['Falls eines frei ist, könnte ich ein ruhigeres Zimmer bekommen?'],
+    tr: ['Daha sessiz bir oda varsa alabilir miyim?'],
     ar: ['هل يمكنني، إن توفّرت، الحصول على غرفة أهدأ؟']
   },
   'compare-2': {
@@ -948,7 +949,7 @@ export const alternativeOrders = {
     de: ['In dieser Straße gab es früher weniger Autos.', 'Früher gab es weniger Autos in dieser Straße.']
   },
   'news-reports-2': {
-    uz: ['Xabarga köra, kelasi oy quriliş tugaydi.'],
+    uz: ['Xabarga köra, kelasi oy quriliş tugaydi.', 'Quriliş, xabarga köra, kelasi oy tugaydi.'],
     tr: [
       'Habere göre gelecek ay inşaat bitecek.',
       'İnşaat habere göre gelecek ay bitecek.',
