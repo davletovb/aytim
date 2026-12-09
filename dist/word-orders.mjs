@@ -1229,7 +1229,7 @@ export const alternativeOrders = {
     ru: ['Есть поблизости банкомат?', 'Банкомат есть поблизости?']
   },
   'describing-people-2': {
-    uz: ['Juda xotirjam odam u.', 'U odam juda xotirjam.'],
+    uz: ['Juda xotirjam odam u.'],
     tr: ['Çok sakin bir insan o.'],
     de: ['Ein sehr ruhiger Mensch ist er.'],
     ru: ['Он человек очень спокойный.', 'Очень спокойный он человек.']
@@ -2281,41 +2281,605 @@ export const alternativeOrders = {
   },
 };
 
-// These answers can express the intended meaning, but their word order relies
-// on context or emphasis. Give credit in meaning-based exercises and show the
-// reference sentence as the natural standalone phrasing.
+// These answers keep the intended meaning, but their word order is marked: it
+// relies on context or emphasis (a fronted object or place, a stressed pronoun,
+// a subject placed where it reads as new or contrasted), or it is a spoken style,
+// such as Turkish and Uzbek sentences that continue after the verb. Moving only a
+// courtesy word, or a tag such as "I think", is not marked. Give credit in
+// meaning-based exercises and show the reference sentence as the natural
+// standalone phrasing.
 export const ordersWithSuggestion = {
-  'colors-1': {
-    en: ['This cup is what color?'],
-    de: ['Diese Tasse hat welche Farbe?']
+  'greetings-6': {
+    ar: ['غدًا أراك!'],
+    tr: ['Görüşürüz yarın!']
   },
-  'classroom-phrases-6': {
-    ru: ['Это слово означает что?'],
-    de: ['Dieses Wort bedeutet was?']
+  'introductions-2': {
+    uz: ['Nima ismingiz?'],
+    ru: ['Как зовут вас?']
   },
-  'belongings-1': {
-    ru: ['Это сумка моя.'],
-    ar: ['حقيبتي هذه.'],
-    de: ['Meine Tasche ist das.']
+  'introductions-4': { uz: ['Şu yerda men yaşayman.', 'Men yaşayman şu yerda.'] },
+  'introductions-6': {
+    ru: ['Новый язык я учу.'],
+    ar: ['أتعلّم أنا لغة جديدة.'],
+    tr: ['Öğreniyorum yeni bir dil.'],
+    de: ['Eine neue Sprache lerne ich.']
+  },
+  'cafe-1': {
+    ru: ['Чай я бы хотел.', 'Чай я бы хотела.', 'Чай я хотел бы.', 'Чай я хотела бы.'],
+    tr: ['Alabilir miyim çay?']
+  },
+  'directions-5': {
+    uz: ['Qaysi avtobus boradi markazga?'],
+    tr: ['Hangi otobüs gider şehir merkezine?']
+  },
+  'directions-6': {
+    uz: ['Töxtang şu yerda, iltimos.', 'Iltimos, töxtang şu yerda.'],
+    tr: ['Durun burada, lütfen.', 'Lütfen durun burada.']
+  },
+  'plans-1': { tr: ['Vaktiniz var mı yarın?'] },
+  'plans-3': {
+    ru: ['Время у меня есть после работы.'],
+    de: ['Zeit habe ich nach der Arbeit.']
+  },
+  'plans-5': {
+    uz: ['Sizga qönğiroq qilaman keyinroq.'],
+    ru: ['Вам я позвоню позже.'],
+    ar: ['سأتّصل لاحقًا بك.'],
+    tr: ['Sizi arayacağım daha sonra.']
   },
   'family-1': {
+    uz: ['Mening akam bu.'],
     ar: ['أخي الأكبر هذا.'],
+    tr: ['Benim ağabeyim bu.'],
     de: ['Mein älterer Bruder ist das.']
   },
+  'family-2': { ru: ['В школу ходит моя младшая сестра.'] },
+  'family-4': {
+    uz: ['Birga ovqatlanamiz dam oliş kunlari.', 'Dam oliş kunlari ovqatlanamiz birga.'],
+    ar: ['معًا نتناول الطعام في عطلة نهاية الأسبوع.']
+  },
+  'family-6': { tr: ['Anne babamı ziyaret ederim sık sık.'] },
+  'routine-2': {
+    uz: ['Nonuşta qilaman uyda.'],
+    en: ['At home, I have breakfast.'],
+    ru: ['Дома я завтракаю.'],
+    ar: ['في البيت أتناول الفطور.'],
+    tr: ['Kahvaltı yaparım evde.']
+  },
+  'routine-3': { ar: ['مشيًا على الأقدام أذهب إلى العمل.', 'إلى العمل أذهب مشيًا على الأقدام.'] },
+  'routine-4': {
+    uz: ['Soat ön ikkida tuşlik tanaffusim boşlanadi.', 'Tuşlik tanaffusim boşlanadi soat ön ikkida.'],
+    ru: ['В полдень начинается мой обеденный перерыв.'],
+    tr: ['Saat on ikide öğle aram başlıyor.', 'Öğle aram başlıyor saat on ikide.']
+  },
+  'market-3': { ru: ['Две буханки хлеба я ещё возьму.'] },
+  'shopping-1': { tr: ['Var mı daha küçük bedeni?'] },
+  'shopping-2': {
+    uz: ['Çek menga kerak.', 'Çek kerak menga.'],
+    ru: ['Чек мне нужен.'],
+    tr: ['İhtiyacım var fişe.'],
+    de: ['Einen Kassenbon brauche ich.']
+  },
+  'shopping-3': { uz: ['Qaytarib bersam böladimi buni?'] },
+  'story-1': {
+    uz: ['Avtobusga yetolmadim keça.', 'Keça yetolmadim avtobusga.'],
+    ru: ['На автобус я опоздал вчера.', 'На автобус я опоздала вчера.'],
+    tr: ['Otobüsü kaçırdım dün.']
+  },
+  'story-4': { uz: ['Dökon yopilib bölgan edi yetib kelganimda.'] },
+  'opinions-1': { de: ['Eine gute Idee ist das meiner Meinung nach.'] },
+  'opinions-5': { de: ['Das ist ein guter Punkt, aber eine Frage habe ich.'] },
+  'problems-1': { ru: ['Кажется, ошибка произошла.', 'Ошибка, кажется, произошла.'] },
+  'problems-2': {
+    tr: ['İstemiştim iki yataklı bir oda.'],
+    de: ['Um ein Zimmer mit zwei Betten hatte ich gebeten.']
+  },
+  'problems-3': { uz: ['Tekşirib bera olasizmi band qilgan xonamni?'] },
+  'reflection-1': {
+    uz: ['Bir yildan beri örganyapman bu tilni.'],
+    en: ['For a year, I’ve been learning this language.'],
+    tr: ['Bir yıldır öğreniyorum bu dili.', 'Bu dili öğreniyorum bir yıldır.']
+  },
+  'travel-1': {
+    uz: ['Bekor qilindi poyezdim.'],
+    ru: ['Поезд мой отменили.'],
+    tr: ['İptal edildi trenim.'],
+    de: ['Ausgefallen ist mein Zug.']
+  },
+  'travel-3': {
+    uz: ['Poyezd almaştirişim kerakmi boşqa şaharda?'],
+    en: ['In another city, do I have to change trains?'],
+    ar: ['في مدينة أخرى، هل عليّ تبديل القطار؟'],
+    tr: ['Aktarma yapmam gerekiyor mu başka bir şehirde?']
+  },
+  'work-1': { tr: ['Ne zaman bu görevin teslim tarihi?'] },
+  'work-3': { uz: ['Tuşuntirib bera olasizmi şu qismini yana bir bor?'] },
+  'work-5': { de: ['Können wir das Treffen verschieben auf nächste Woche?'] },
+  'work-6': {
+    uz: ['Menga ayting, biror özgariş bölsa.', 'Biror özgariş bölsa, ayting menga.'],
+    ru: ['Если что-нибудь изменится, мне сообщите.'],
+    tr: ['Bana haber verin bir değişiklik olursa.', 'Bir değişiklik olursa haber verin bana.']
+  },
+  'messages-1': { tr: ['Kusura bakmayın, geç cevap verdiğim için.'] },
+  'messages-5': { uz: ['Vaqtni tasdiqlab qöyaylik yana bir bor.'] },
+  'messages-6': {
+    uz: ['Rahmat xabar berganingiz uçun.'],
+    en: ['For letting me know, thanks.'],
+    tr: ['Teşekkür ederim haber verdiğiniz için.']
+  },
+  'numbers-2': { tr: ['On kişi var burada.'] },
+  'numbers-3': { de: ['Zwanzig Jahre alt bin ich.', 'Zwanzig Jahre bin ich alt.'] },
+  'numbers-5': { uz: ['Raqamni ayta olasizmi yana bir bor?'] },
+  'numbers-6': { ru: ['Запишите, пожалуйста, его.', 'Его запишите, пожалуйста.'] },
+  'apartment-1': { ar: ['في شقّة صغيرة أسكن.'] },
+  'apartment-2': { en: ['Next to the living room is the kitchen.'] },
   'apartment-4': {
     uz: ['Ikkita stul bor deraza yonida.', 'Ikkita stul deraza yonida bor.'],
     tr: ['İki sandalye var pencerenin yanında.', 'İki sandalye pencerenin yanında var.']
   },
-  'meal-1': { ar: ['تنصح بأيّ طبق؟'] },
-  'city-services-1': { ru: ['Ближайшая аптека где?', 'Где аптека ближайшая?'] },
-  'city-services-2': { ar: ['يغلق هذا المكان في أيّ ساعة؟'] },
-  'inside-a-building-1': { ru: ['Этот отдел на каком этаже?'] },
-  'inside-a-building-3': { en: ['Here, is there an elevator?'] },
-  'hotel-2': { en: ['In the price, is breakfast included?'] },
+  'apartment-5': {
+    en: ['Upstairs is the bathroom.'],
+    ru: ['На верхнем этаже ванная.'],
+    ar: ['في الطابق العلويّ الحمّام.']
+  },
+  'meal-1': {
+    ru: ['Какое блюдо посоветуете вы?'],
+    ar: ['تنصح بأيّ طبق؟']
+  },
+  'meal-3': { tr: ['Kuruyemiş var mı bu yemekte?', 'Kuruyemiş bu yemekte var mı?'] },
+  'meal-4': {
+    uz: ['Guruç ham olsam böladimi şu taom bilan?'],
+    en: ['With that, could I have rice?'],
+    ar: ['مع هذا الطبق، هل يمكنني طلب الأرزّ؟']
+  },
+  'appointment-2': {
+    ru: ['Срочное дело возникло, и я не смогу прийти.', 'Срочное дело возникло, и прийти я не смогу.']
+  },
+  'appointment-4': {
+    uz: [
+      'Vaqtingiz bormi çorşanba kuni ertalab?',
+      'Çorşanba kuni vaqtingiz bormi ertalab?',
+      'Çorşanba kuni vaqtingiz ertalab bormi?'
+    ],
+    tr: ['Müsait misiniz çarşamba sabahı?']
+  },
+  'appointment-6': { tr: ['Teşekkür ederim başka bir saat ayarladığınız için.'] },
+  'hotel-1': { ru: ['У меня забронирован на две ночи номер.'] },
+  'hotel-2': {
+    uz: ['Nonuşta kiradimi narxga?'],
+    en: ['In the price, is breakfast included?'],
+    ar: ['هل الفطور في السعر مشمول؟', 'في السعر، هل الفطور مشمول؟'],
+    tr: ['Kahvaltı dâhil mi fiyata?'],
+    de: ['Ist im Preis das Frühstück enthalten?']
+  },
+  'hotel-3': { tr: ['En geç saat kaçta çıkmam gerekiyor odadan?'] },
+  'hotel-5': { uz: ['Balkoni bor men band qilgan xonaning.'] },
+  'compare-2': {
+    uz: ['Ertaroq yölga çiqişni ma’qul köraman, tirbandlikka qolmaslik uçun.'],
+    tr: ['Daha erken çıkmayı tercih ederim trafiğe kalmamak için.']
+  },
+  'compare-4': {
+    ru: [
+      'Какой вариант выбрали бы вы, если бы у вас было больше времени?',
+      'Если бы у вас было больше времени, какой вариант выбрали бы вы?'
+    ]
+  },
+  'compare-5': {
+    uz: ['Pulni tejaymiz, bitta taksida borsak.', 'Bitta taksida borsak, tejaymiz pulni.'],
+    tr: ['Tasarruf edebiliriz aynı taksiye binersek.'],
+    de: ['Geld können wir sparen, wenn wir uns ein Taxi teilen.']
+  },
+  'instructions-1': { uz: ['Narigi tomondagi kiriş eşigidan foydalaning, eşik qulflangan bölsa.'] },
+  'instructions-2': { tr: ['Bütün belgelerin yanınızda olduğundan emin olun başlamadan önce.'] },
+  'instructions-3': {
+    uz: ['Uni şu manzilga yuboring, blankni töldirgaç.', 'Şu manzilga uni yuboring, blankni töldirgaç.'],
+    ru: ['По этому адресу отправьте его, заполнив бланк.'],
+    tr: ['Bu adrese gönderin formu doldurduktan sonra.', 'Formu doldurduktan sonra gönderin bu adrese.']
+  },
+  'decisions-1': {
+    uz: ['Maqsadimiz bir, lekin turliça köramiz unga erişiş yöllarini.'],
+    tr: ['Hedef konusunda hemfikiriz ama farklı düşünüyoruz ona nasıl ulaşacağımız konusunda.'],
+    de: [
+      'Beim Ziel sind wir uns einig, aber unterschiedliche Wege dorthin sehen wir.',
+      'Wir sind uns beim Ziel einig, aber unterschiedliche Wege dorthin sehen wir.'
+    ]
+  },
+  'decisions-3': {
+    en: ['What if we start with a smaller version and in two weeks review it?'],
+    ru: ['Что, если начнём с более скромного варианта и вернёмся через две недели к нему?'],
+    tr: ['Nasıl olur, daha küçük bir sürümle başlayıp iki hafta sonra değerlendirsek?'],
+    de: ['Wie wäre es, wenn wir kleiner anfangen und das Ergebnis besprechen in zwei Wochen?']
+  },
+  'decisions-4': {
+    uz: ['Taklifni qöllab-quvvatlayman, har bir qadam uçun kim mas’ul ekanini kelişib olsak.']
+  },
+  'classroom-phrases-6': {
+    uz: ['Nimani anglatadi bu söz?'],
+    ru: ['Это слово означает что?'],
+    tr: ['Ne anlama geliyor bu kelime?'],
+    de: ['Dieses Wort bedeutet was?']
+  },
+  'free-time-1': {
+    uz: ['Yaxşi köraman musiqa tinglaşni.'],
+    tr: ['Severim müzik dinlemeyi.']
+  },
+  'free-time-2': { tr: ['Yürüyüşe çıkarım pazar günleri.'] },
+  'free-time-3': {
+    ru: ['На гитаре играет моя старшая сестра.', 'На гитаре моя старшая сестра играет.'],
+    ar: ['على الغيتار تعزف أختي الكبرى.']
+  },
+  'free-time-5': { uz: ['Birga film tomoşa qilamiz ba’zan.'] },
+  'cooking-1': {
+    uz: ['Uçta pomidor kerak bizga.', 'Uçta pomidor bizga kerak.'],
+    ar: ['إلى ثلاث حبّات من الطماطم نحتاج.']
+  },
+  'cooking-3': {
+    tr: ['Ekmeği kesin ince dilimler halinde.'],
+    de: ['In dünne Scheiben schneiden Sie das Brot.']
+  },
+  'cooking-4': {
+    uz: ['Soling ozgina tuz.'],
+    ru: ['Немного соли добавьте.', 'Соли добавьте немного.', 'Добавьте соли немного.'],
+    tr: ['Ekleyin biraz tuz.'],
+    de: ['Etwas Salz geben Sie dazu.']
+  },
+  'phone-call-2': {
+    en: ['She’s right now away from her desk.'],
+    de: ['Nicht an ihrem Platz ist sie gerade.']
+  },
+  'phone-call-4': {
+    uz: ['Menga qayta qönğiroq qila olasizmi soat beşdan keyin?'],
+    tr: ['Beni geri arayabilir misiniz saat beşten sonra?']
+  },
+  'phone-call-5': {
+    uz: ['Sizni yaxşi eşityapman endi.'],
+    tr: ['Sizi net duyabiliyorum şimdi.']
+  },
+  'post-office-1': { en: ['This package, I’d like to send to Germany.'] },
+  'post-office-3': {
+    tr: ['Bir hafta içinde ulaşır mı genellikle?', 'Genellikle ulaşır mı bir hafta içinde?']
+  },
+  'post-office-4': {
+    uz: ['Bera olasizmi jönatmani kuzatiş raqamini?'],
+    tr: ['Verebilir misiniz takip numarasını?']
+  },
+  'describing-change-1': { uz: ['Heç kimni tanimasdim bu yerga endi köçib kelganimda.'] },
+  'describing-change-2': {
+    de: ['Ein paar Wochen hat es gedauert, bis ich mich an den neuen Alltag gewöhnt hatte.']
+  },
+  'describing-change-3': {
+    uz: ['Mahalla avvalgidan tinçroq hozir.'],
+    ru: ['В районе тише сейчас, чем раньше.'],
+    tr: ['Mahalle daha sakin eskisine göre.'],
+    de: ['Ruhiger als früher ist die Nachbarschaft.']
+  },
+  'delivery-problem-6': {
+    uz: ['Çek nusxasini yuboraman, qöşimça ma’lumot kerak bölsa.'],
+    tr: [
+      'Fişin bir kopyasını gönderebilirim, daha fazla bilgi gerekirse.',
+      'Daha fazla bilgi gerekirse gönderebilirim fişin bir kopyasını.'
+    ]
+  },
+  'feedback-1': {
+    ru: ['Ясно выражена главная мысль.'],
+    ar: ['واضحة الفكرة الرئيسية.'],
+    tr: ['Açıkça anlaşılıyor ana fikir.', 'Ana fikir anlaşılıyor açıkça.'],
+    de: ['Klar kommt der Hauptgedanke rüber.']
+  },
+  'feedback-3': { uz: ['Köçirsak böladimi mavzuga oid dastlabki ma’lumotlarni boşiga?'] },
+  'feedback-4': {
+    tr: [
+      'Bu bölümü anlamak daha kolay olurdu somut bir örnek eklesek.',
+      'Somut bir örnek eklesek daha kolay olurdu bu bölümü anlamak.'
+    ],
+    de: ['Leichter zu verstehen wäre dieser Abschnitt, wenn wir ein konkretes Beispiel hinzufügen würden.']
+  },
+  'colors-1': {
+    en: ['This cup is what color?'],
+    de: ['Diese Tasse hat welche Farbe?']
+  },
+  'colors-3': {
+    uz: ['Meniki qizil kitob.'],
+    en: ['Mine is the red book.'],
+    ar: ['لي الكتاب الأحمر.'],
+    de: ['Mir gehört das rote Buch.']
+  },
+  'colors-5': {
+    ru: ['Чёрный карандаш у меня есть.', 'Есть у меня чёрный карандаш.', 'У меня чёрный карандаш есть.']
+  },
+  'colors-6': { uz: ['Sariq rangni men yaxşi köraman.', 'Men yaxşi köraman sariq rangni.'] },
+  'outdoors-2': { uz: ['Sayr qilaylik daryo böyida.'] },
+  'outdoors-3': { tr: ['Ağaçların arasından patika geçiyor.', 'Patika geçiyor ağaçların arasından.'] },
+  'outdoors-4': {
+    en: ['In the shade, shall we sit for a while?'],
+    ar: ['هل في الظلّ نجلس قليلًا؟'],
+    de: ['Wollen wir uns in den Schatten eine Weile setzen?']
+  },
+  'bakery-1': {
+    uz: ['Bugun yopilganmi bu non?', 'Bu non yopilganmi bugun?'],
+    en: ['Today, was this bread baked?'],
+    ar: ['هل هذا الرغيف اليوم خُبز؟'],
+    tr: ['Bugün mü pişti bu ekmek?'],
+    de: ['Wurde heute dieses Brot gebacken?']
+  },
+  'bakery-5': { tr: ['Hangi hamur işinin içinde var peynir?'] },
+  'bakery-6': { en: ['Put everything, please, in a paper bag.'] },
+  'library-visit-1': {
+    uz: ['Qayerdan topsam böladi luğatlarni?'],
+    tr: ['Nerede bulabilirim sözlükleri?']
+  },
+  'library-visit-2': { uz: ['Qanday röyxatdan ötsam böladi kutubxonadan foydalaniş uçun?'] },
+  'library-visit-3': { tr: ['Bu kitabı ödünç alabilir miyim iki haftalığına?'] },
+  'library-visit-5': { ar: ['عبر الإنترنت، هل يمكنني تمديد مدّة الاستعارة؟'] },
+  'coach-trip-1': {
+    uz: ['Bu avtobus töxtaydimi yölda?'],
+    en: ['On the way, does this bus make any stops?'],
+    ar: ['هل في الطريق تتوقّف هذه الحافلة؟', 'هل هذه الحافلة في الطريق تتوقّف؟'],
+    tr: ['Bu otobüs duruyor mu yol üzerinde?']
+  },
+  'community-garden-1': {
+    uz: ['Bahorda uruğ ekdik qöşnilar bilan.'],
+    tr: ['Komşularımızla tohum ektik ilkbaharda.', 'İlkbaharda tohum ektik komşularımızla.'],
+    de: ['Samen haben wir im Frühling mit unseren Nachbarn gesät.']
+  },
+  'maintenance-1': {
+    uz: [
+      'Undan suv tomçilayapti, jömrak yopiq bölsa ham.',
+      'Suv undan tomçilayapti, jömrak yopiq bölsa ham.'
+    ],
+    tr: ['Damlatıyor musluk kapalıyken bile.']
+  },
+  'maintenance-3': {
+    uz: ['Surat yuborsam böladimi, qaysi detal kerakligini biliş uçun?'],
+    tr: ['Bir fotoğraf gönderebilir miyim hangi parçanın gerektiğini anlamanız için?']
+  },
+  'meeting-summary-1': {
+    uz: [
+      'Bu taklifni jamoa muhokama qildi, lekin hali bir qarorga kelmadi.',
+      'Bu taklifni jamoa muhokama qildi, lekin bir qarorga hali kelmadi.'
+    ],
+    tr: [
+      'Öneriyi ekip tartıştı ama henüz bir karar vermedi.',
+      'Ekip öneriyi tartıştı ama bir karar vermedi henüz.',
+      'Öneriyi ekip tartıştı ama bir karar vermedi henüz.'
+    ]
+  },
+  'meeting-summary-6': {
+    uz: ['Uni keyingi yiğiliş kun tartibiga qöşing, agar biror masala oçiq qolgan bölsa.'],
+    en: ['Put it on the agenda for the next meeting if any issue is still unresolved.']
+  },
+  'polite-requests-1': {
+    ru: ['Помогите, пожалуйста, мне.'],
+    tr: ['Yardım edin bana, lütfen.']
+  },
+  'belongings-1': {
+    uz: ['Mening sumkam bu.'],
+    ru: ['Это сумка моя.'],
+    ar: ['حقيبتي هذه.'],
+    tr: ['Benim çantam bu.'],
+    de: ['Meine Tasche ist das.']
+  },
+  'belongings-3': { en: ['On the table is the book.'] },
+  'belongings-4': {
+    ar: ['هل لك هذا المفتاح؟'],
+    tr: ['Sizin mi bu anahtar?']
+  },
+  'belongings-5': { ru: ['Телефон у меня есть.', 'У меня телефон есть.', 'Есть у меня телефон.'] },
+  'belongings-6': { uz: ['Meniki emas bu daftar.'] },
+  'home-chores-1': {
+    uz: ['Har kuni idişlarni men yuvaman.'],
+    tr: ['Bulaşıkları yıkarım her gün.']
+  },
+  'home-chores-2': {
+    uz: ['Xonamni yiğiştiraman bugun.'],
+    tr: ['Odamı topluyorum bugün.']
+  },
+  'wellbeing-1': { de: ['Gut fühle ich mich heute.'] },
+  'wellbeing-4': {
+    ar: ['إلى كوب من الماء أحتاج.'],
+    tr: ['İhtiyacım var bir bardak suya.']
+  },
+  'wellbeing-5': {
+    uz: ['Oğriyapti boşim.'],
+    ru: ['Голова болит у меня.'],
+    tr: ['Ağrıyor başım.'],
+    de: ['Kopfschmerzen habe ich.']
+  },
+  'dietary-needs-1': { ru: ['Аллергия у меня на орехи.'] },
+  'dietary-needs-2': {
+    uz: ['Göşt men yemayman.'],
+    en: ['Meat, I do not eat.'],
+    ar: ['لا آكل أنا اللحم.'],
+    de: ['Kein Fleisch esse ich.']
+  },
+  'dietary-needs-4': { tr: ['Var mı acı olmayan bir yemek?'] },
+  'hosting-meal-1': {
+    uz: ['Keçki ovqatga keling yakşanba kuni.'],
+    ar: ['لتناول العشاء تعالَ يوم الأحد.']
+  },
+  'hosting-meal-3': {
+    en: ['On the table, put two more plates.'],
+    ru: ['Ещё две тарелки поставьте на стол.'],
+    de: ['Auf den Tisch stellen Sie noch zwei Teller.']
+  },
+  'city-services-1': {
+    uz: ['Qayerda eng yaqin dorixona?'],
+    ru: ['Ближайшая аптека где?', 'Где аптека ближайшая?'],
+    tr: ['Nerede en yakın eczane?']
+  },
+  'city-services-2': {
+    uz: ['Soat neçada yopiladi bu yer?'],
+    ar: ['يغلق هذا المكان في أيّ ساعة؟']
+  },
+  'city-services-4': { tr: ['Randevu almam gerekiyor mu önceden?'] },
+  'city-services-5': {
+    en: ['At the back of the building is the entrance.'],
+    ru: ['С задней стороны здания находится вход.']
+  },
+  'changing-plans-1': { uz: ['Keç qolaman, avtobus keçikayotgani uçun.'] },
+  'changing-plans-2': {
+    uz: ['Yetib boraman yigirma daqiqadan keyin.'],
+    tr: ['Varacağım yirmi dakika sonra.']
+  },
+  'changing-plans-6': { tr: ['Size haber vereceğim bir değişiklik olursa.'] },
   'airport-help-1': {
+    uz: ['Qaysi eşikdan çiqamiz reysimizga?'],
     ru: ['Наш рейс с какого выхода?'],
+    tr: ['Hangi kapıdan kalkıyor uçuşumuz?'],
     de: ['Unser Flug geht von welchem Gate?']
   },
-  'travel-options-3': { de: ['Gepäck kostet extra?'] },
-  'paying-for-things-4': { en: ['In the price, is tax included?'] }
+  'airport-help-4': {
+    uz: ['Keyingi reysga ulgurmadim, birinçi reys keçikkani sababli.'],
+    ar: ['فاتتني بسبب تأخّر الرحلة الأولى رحلة الربط.']
+  },
+  'airport-help-5': { tr: ['Ne zaman boş koltuğu olan bir sonraki uçuş?'] },
+  'travel-options-2': { de: ['Kann ich eine andere Verbindung nehmen mit dieser Fahrkarte?'] },
+  'travel-options-3': {
+    uz: ['Qöşimça haq bormi bagaj uçun?', 'Qöşimça haq bagaj uçun bormi?'],
+    en: ['For luggage, is there an extra charge?'],
+    ar: ['للأمتعة، هل توجد رسوم إضافيّة؟'],
+    tr: ['Ek ücret var mı bagaj için?', 'Ek ücret bagaj için var mı?'],
+    de: ['Gepäck kostet extra?']
+  },
+  'travel-options-4': { uz: ['Bir marta almaşib ötiş kerak arzonroq variantda.'] },
+  'memories-2': {
+    ru: ['На этой улице меньше машин было раньше.'],
+    tr: ['Bu sokakta daha az araba vardı eskiden.'],
+    de: ['Weniger Autos gab es früher in dieser Straße.']
+  },
+  'memories-5': {
+    uz: [
+      'Tez-tez gaplaşib turamiz, hozir uzoqda yaşasak ham.',
+      'Hozir uzoqda yaşasak ham, gaplaşib turamiz tez-tez.'
+    ],
+    tr: ['Sık sık konuşuruz, şimdi birbirimizden uzakta yaşasak da.']
+  },
+  'news-reports-1': {
+    uz: [
+      'Yangi köprik oçilişi haqida mahalliy gazetada yozilgan.',
+      'Mahalliy gazetada yozilgan yangi köprik oçilişi haqida.'
+    ],
+    tr: ['Yeni bir köprünün açılacağını yerel gazete yazıyor.']
+  },
+  'news-reports-2': {
+    uz: ['Quriliş kelasi oy tugaydi, xabarga köra.'],
+    tr: ['İnşaat gelecek ay bitecek, habere göre.']
+  },
+  'news-reports-4': { de: ['Der Termin ist noch nicht auf der offiziellen Website bestätigt.'] },
+  'formal-requests-1': {
+    en: ['I am writing because on the agreed date my order did not arrive.'],
+    ru: ['Поскольку мой заказ не прибыл в согласованный срок, пишу.'],
+    ar: ['أكتب إليكم لأنّ طلبي في الموعد المتّفق عليه لم يصل.']
+  },
+  'formal-requests-4': {
+    uz: ['Pulimni qaytarişingizni sörayman, mahsulot mavjud bölmasa.'],
+    tr: ['Ücretin iadesini rica ediyorum ürün mevcut değilse.'],
+    de: ['Um eine Rückerstattung bitte ich, falls das Produkt nicht verfügbar ist.']
+  },
+  'learning-strategies-2': {
+    en: ['In sentences I review new words rather than on their own.'],
+    de: ['Statt einzeln wiederhole ich neue Wörter in Sätzen.']
+  },
+  'learning-strategies-4': {
+    uz: ['Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.'],
+    tr: ['Plana uymam daha kolay olur her gün on dakika ayırırsam.']
+  },
+  'evaluating-evidence-1': {
+    tr: ['Anket sonuçları yararlı, ancak yansıtmayabilir tüm sakinlerin görüşlerini.']
+  },
+  'evaluating-evidence-4': {
+    uz: ['Muqobil izohlarni ham körib çiqaylik qaror qilişdan oldin.'],
+    tr: ['Alternatif açıklamaları da değerlendirelim karar vermeden önce.']
+  },
+  'negotiating-priorities-1': {
+    uz: ['Taklifingizni qöllab-quvvatlayman, ammo xavotirim bor muddat borasida.'],
+    tr: ['Önerinizi destekliyorum, ancak kaygılarım var son tarih konusunda.']
+  },
+  'negotiating-priorities-3': { uz: ['Bu vazifani olaman qöşimça vaqt berilişi şarti bilan.'] },
+  'negotiating-priorities-6': {
+    en: ['We will on Friday review the outcome and agree on the next phase together.']
+  },
+  'where-things-are-1': { ru: ['На тетради лежит ручка.'] },
+  'where-things-are-2': {
+    en: ['Under the table is the bag.'],
+    ru: ['Под столом сумка.'],
+    ar: ['تحت الطاولة الحقيبة.']
+  },
+  'where-things-are-4': {
+    uz: ['Eşik oldida muşuk turibdi.', 'Muşuk turibdi eşik oldida.'],
+    en: ['In front of the door, the cat is standing.', 'Standing in front of the door is the cat.'],
+    tr: ['Kapının önünde kedi duruyor.', 'Kedi duruyor kapının önünde.']
+  },
+  'telling-time-1': { tr: ['Saat üç şu an.'] },
+  'telling-time-3': { ru: ['В пять начинается урок.'] },
+  'telling-time-4': { en: ['For half an hour, we waited.'] },
+  'telling-time-5': {
+    uz: ['Biroz vaqt menga kerak.', 'Biroz vaqt kerak menga.'],
+    ru: ['Немного времени мне нужно.', 'Нужно мне немного времени.'],
+    ar: ['إلى قليل من الوقت أحتاج.'],
+    tr: ['İhtiyacım var biraz zamana.'],
+    de: ['Etwas Zeit brauche ich.']
+  },
+  'takeaway-1': { uz: ['Özim bilan olib ketaman buni.'] },
+  'takeaway-2': { en: ['Put it, please, in a separate box.'] },
+  'takeaway-5': { tr: ['Bir de kaşık verin bana, lütfen.'] },
+  'takeaway-6': {
+    uz: ['Hisobni tölayman şu yerda.', 'Şu yerda tölayman hisobni.'],
+    en: ['Here I will pay.'],
+    ru: ['Здесь я заплачу.'],
+    ar: ['هنا سأدفع.'],
+    tr: ['Ödeyeceğim burada.']
+  },
+  'inside-a-building-1': { ru: ['Этот отдел на каком этаже?'] },
+  'inside-a-building-3': {
+    uz: ['Lift bormi bu yerda?'],
+    en: ['Here, is there an elevator?'],
+    ar: ['هنا، هل يوجد مصعد؟'],
+    tr: ['Asansör var mı burada?']
+  },
+  'inside-a-building-5': { en: ['At the end of the corridor is the door.'] },
+  'inside-a-building-6': {
+    uz: ['Sörasam böladimi meni kutib olişlarini?'],
+    tr: ['Rica edebilir miyim beni karşılamalarını?']
+  },
+  'paying-for-things-1': { tr: ['Kabul ediyor musunuz kart?'] },
+  'paying-for-things-3': { uz: ['Maydalab bera olasizmi bu pulni?'] },
+  'paying-for-things-4': { en: ['In the price, is tax included?'] },
+  'paying-for-things-5': { en: ['Give me, please, the receipt.'] },
+  'describing-people-1': { de: ['Größer als ich ist meine jüngere Schwester.'] },
+  'describing-people-2': {
+    uz: ['Juda xotirjam odam u.'],
+    ru: ['Очень спокойный он человек.'],
+    tr: ['Çok sakin bir insan o.'],
+    de: ['Ein sehr ruhiger Mensch ist er.']
+  },
+  'apologising-1': {
+    uz: ['Uzr sörayman keçikkanim uçun.'],
+    en: ['For the delay, I apologize.'],
+    ru: ['Прошу за задержку прощения.'],
+    ar: ['عن التأخير أعتذر.'],
+    tr: ['Özür dilerim gecikme için.']
+  },
+  'apologising-3': { ru: ['Не хотел я, чтобы так вышло.', 'Не хотела я, чтобы так вышло.'] },
+  'apologising-5': { uz: ['Qanday qoplasam böladi buning örnini?'] },
+  'apologising-6': { tr: ['Önceden haber vereceğim bundan sonra.', 'Bundan sonra haber vereceğim önceden.'] },
+  'short-update-2': { uz: ['Ikki narsa özgardi ötgan haftadan beri.'] },
+  'short-update-3': {
+    en: [
+      'The first is finished and the second part is underway.',
+      'The second is underway and the first part is finished.'
+    ]
+  },
+  'short-update-5': {
+    uz: ['Yöq heç qanday tösiq.'],
+    ru: ['Нас не задерживает ничто.'],
+    tr: ['Yok bizi engelleyen bir şey.', 'Bir şey yok bizi engelleyen.']
+  },
+  'short-update-6': {
+    tr: [
+      'Beş dakika rica ediyorum bir sonraki toplantıda.',
+      'Bir sonraki toplantıda rica ediyorum beş dakika.'
+    ],
+    de: ['Fünf Minuten hätte ich gern in der nächsten Besprechung.']
+  }
 };

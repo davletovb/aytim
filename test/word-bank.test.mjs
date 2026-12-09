@@ -4,7 +4,7 @@ import { codes, units } from '../dist/content.mjs';
 import { newCourse } from '../dist/engine.mjs';
 import { buildLessonActivities } from '../dist/lesson-flow.mjs';
 import { createSkillRound } from '../dist/skill-lab.mjs';
-import { makeWordBank, wordBankMatches, wordBankResult, wordBankSelection, tileWords, extraTileCount } from '../dist/word-bank.mjs';
+import { makeWordBank, wordBankMatches, wordBankResult, wordBankSelection, tileWords, extraTileCount, reviewedWritingPhrases } from '../dist/word-bank.mjs';
 import { alternativeOrders, ordersWithSuggestion } from '../dist/word-orders.mjs';
 import { applySpeakerForms, feminineForms, speakerForms } from '../dist/speaker-forms.mjs';
 import { phrases } from '../dist/content.mjs';
@@ -275,6 +275,9 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
   const decisionsTr = makeWordBank(byId.get('decisions-4'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(decisionsTr, idsFor(decisionsTr,
     'Kimin her adımdan sorumlu olacağı konusunda anlaşırsak bu öneriyi destekleyebilirim.', 'tr')), false);
+  // "U odam" reads as "that person", so this order describes someone else.
+  const describingUz = makeWordBank(byId.get('describing-people-2'), 'uz', () => 0.4);
+  assert.equal(wordBankMatches(describingUz, idsFor(describingUz, 'U odam juda xotirjam.', 'uz')), false);
 });
 
 test('context-dependent answers keep their credit and receive the natural reference', () => {
@@ -290,31 +293,92 @@ test('context-dependent answers keep their credit and receive the natural refere
     ['apartment-4', 'tr', 'İki sandalye pencerenin yanında var.', 'Pencerenin yanında iki sandalye var.'],
     ['apartment-4', 'uz', 'Ikkita stul deraza yonida bor.', 'Deraza yonida ikkita stul bor.'],
     ['belongings-1', 'ar', 'حقيبتي هذه.', 'هذه حقيبتي.'],
-    ['family-1', 'ar', 'أخي الأكبر هذا.', 'هذا أخي الأكبر.']
+    ['family-1', 'ar', 'أخي الأكبر هذا.', 'هذا أخي الأكبر.'],
+    // Emphatic or context-dependent orders on graded writing prompts.
+    ['bakery-1', 'en', 'Today, was this bread baked?', 'Was this bread baked today?'],
+    ['dietary-needs-2', 'en', 'Meat, I do not eat.', 'I do not eat meat.'],
+    ['where-things-are-2', 'en', 'Under the table is the bag.', 'The bag is under the table.'],
+    ['wellbeing-5', 'de', 'Kopfschmerzen habe ich.', 'Ich habe Kopfschmerzen.'],
+    ['travel-1', 'de', 'Ausgefallen ist mein Zug.', 'Mein Zug ist ausgefallen.'],
+    ['plans-5', 'ru', 'Вам я позвоню позже.', 'Я позвоню вам позже.'],
+    ['where-things-are-2', 'ru', 'Под столом сумка.', 'Сумка под столом.'],
+    ['telling-time-5', 'ar', 'إلى قليل من الوقت أحتاج.', 'أحتاج إلى قليل من الوقت.'],
+    ['hotel-2', 'ar', 'في السعر، هل الفطور مشمول؟', 'هل الفطور مشمول في السعر؟'],
+    // Turkish and Uzbek sentences that continue after the verb.
+    ['wellbeing-5', 'tr', 'Ağrıyor başım.', 'Başım ağrıyor.'],
+    ['travel-options-3', 'tr', 'Ek ücret bagaj için var mı?', 'Bagaj için ek ücret var mı?'],
+    ['cooking-4', 'uz', 'Soling ozgina tuz.', 'Ozgina tuz soling.'],
+    ['dietary-needs-2', 'uz', 'Göşt men yemayman.', 'Men göşt yemayman.']
   ];
   for (const [id, code, answer, reference] of reported) {
-    assert.ok(ordersWithSuggestion[id]?.[code]?.includes(answer), id + ' ' + code);
+    assert.ok(ordersWithSuggestion[id]?.[code]?.includes(answer), id + ' ' + code + ': ' + answer);
     assert.equal(byId.get(id).text[code], reference, id + ' natural reference');
   }
+  // Some orders use one speaker form's words, so each is checked in every form whose tiles it fits.
   for (const [id, languages] of Object.entries(ordersWithSuggestion)) {
     for (const [code, orders] of Object.entries(languages)) {
-      const bank = makeWordBank(byId.get(id), code, () => 0.4);
-      assert.deepEqual(wordBankResult(bank, bank.expected.map(tile => tile.id)), accepted);
-      for (const order of orders) {
-        const ids = idsFor(bank, order, code);
-        const label = id + ' ' + code + ': ' + order;
-        assert.ok(ids.every(id => id !== undefined), label + ' uses the given tiles');
-        assert.deepEqual(wordBankResult(bank, ids), coached, label);
-        assert.deepEqual(wordBankResult(bank, ids, { allowAlternatives: false }), rejected, label);
-        assert.equal(wordBankMatches(bank, ids), true, label + ' counts as correct for existing callers');
+      const fitted = new Set();
+      for (const form of speakerForms) {
+        applySpeakerForms(form);
+        const bank = makeWordBank(byId.get(id), code, () => 0.4);
+        assert.deepEqual(wordBankResult(bank, bank.expected.map(tile => tile.id)), accepted);
+        for (const order of orders) {
+          const ids = idsFor(bank, order, code);
+          if (ids.includes(undefined) && feminineForms[id]?.[code]) continue;
+          const label = id + ' ' + code + ' ' + form + ': ' + order;
+          assert.ok(!ids.includes(undefined), label + ' uses the given tiles');
+          assert.deepEqual(wordBankResult(bank, ids), coached, label);
+          assert.deepEqual(wordBankResult(bank, ids, { allowAlternatives: false }), rejected, label);
+          assert.equal(wordBankMatches(bank, ids), true, label + ' counts as correct for existing callers');
+          fitted.add(order);
+        }
       }
+      applySpeakerForms('m');
+      for (const order of orders) assert.ok(fitted.has(order), id + ' ' + code + ': ' + order + ' fits a speaker form');
     }
+  }
+  // Moving only a courtesy word or a tag such as "I think" keeps a plain pass.
+  for (const [id, code, sentence] of [
+    ['problems-1', 'tr', 'Bir hata olmuş sanırım.'],
+    ['numbers-6', 'uz', 'Uni yozib qöying, iltimos.'],
+    ['directions-6', 'en', 'Please stop here.']
+  ]) {
+    const plain = makeWordBank(byId.get(id), code, () => 0.4);
+    assert.deepEqual(wordBankResult(plain, idsFor(plain, sentence, code)), accepted, id + ' ' + code);
   }
   const bank = makeWordBank(byId.get('classroom-phrases-6'), 'ru', () => 0.4);
   assert.deepEqual(wordBankResult(bank, idsFor(bank, 'Что это слово означает?', 'ru')), accepted);
   assert.deepEqual(wordBankResult(bank, idsFor(bank, 'Слово это означает что?', 'ru')), rejected);
   const saved = { expected: bank.expected, tray: bank.tray, alternatives: bank.alternatives };
   assert.deepEqual(wordBankResult(saved, idsFor(saved, 'Это слово означает что?', 'ru')), accepted);
+});
+
+test('Turkish and Uzbek writing answers that continue after the verb show the natural reference', () => {
+  // Words after the verb are a spoken style. Moving only "please", "thanks" or a tag
+  // such as "I think" or "not on their own" to the end does not count.
+  const tails = [['lütfen'], ['teşekkürler'], ['teşekkür', 'ederim'], ['iltimos'], ['rahmat'],
+    ['sanırım'], ['bence'], ['neyse', 'ki'], ['menimça'], ['tek', 'başına', 'değil'], ['alohida', 'emas']];
+  const lastWord = words => {
+    let end = words.length;
+    const tail = () => tails.find(tail => tail.length < end &&
+      tail.every((word, index) => words[end - tail.length + index] === word));
+    for (let found = tail(); found; found = tail()) end -= found.length;
+    return words[end - 1];
+  };
+  let inverted = 0;
+  for (const code of ['tr', 'uz']) {
+    for (const unit of units) {
+      for (const entry of reviewedWritingPhrases(unit.phrases, code)) {
+        const reference = lastWord(tileWords(entry.text[code], code));
+        for (const order of alternativeOrders[entry.id]?.[code] ?? []) {
+          if (lastWord(tileWords(order, code)) === reference) continue;
+          inverted++;
+          assert.ok(ordersWithSuggestion[entry.id]?.[code]?.includes(order), entry.id + ' ' + code + ': ' + order);
+        }
+      }
+    }
+  }
+  assert.ok(inverted >= 150, 'the check covers the spoken-style answers');
 });
 
 test('meaning-based dictation accepts reviewed word orders for both Russian speaker forms', () => {

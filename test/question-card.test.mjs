@@ -99,8 +99,9 @@ test('lesson and skill writing feedback show the natural sentence while awarding
   const panels = Object.fromEntries(['backButton', 'heading', 'skillName', 'levelLabel', 'questionHeader',
     'questionInstruction', 'promptPanel', 'promptText', 'questionFooter'].map(name => [name, empty]));
 
-  for (const mode of ['lesson', 'checkpoint', 'practice', 'skill check']) {
+  for (const mode of ['lesson', 'checkpoint', 'check', 'practice', 'skill check']) {
     const isSkill = mode === 'practice' || mode === 'skill check';
+    const compact = mode !== 'check';
     const run = isSkill
       ? { skill: 'writing', stage: 'task', assessment: mode === 'skill check', level: 1, index: 0,
         bankIndex: 0, bankPlaced, tasks: [question], outcomes: [] }
@@ -114,13 +115,16 @@ test('lesson and skill writing feedback show the natural sentence while awarding
       ...panels,
       main, run, languages, wordBankResult, wordBankSelection, page: isSkill ? 'skill' : 'quiz',
       state: { base: 'en', target: 'ar', transliterate: false },
-      activeWordBank: () => wordBank, compactQuiz: () => true, skillForQuestion: () => 'recall',
+      activeWordBank: () => wordBank, compactQuiz: () => compact, skillForQuestion: () => 'recall',
       t: key => copy.en[key], icon: empty, stopAudio: empty,
-      showNextQuestionButton: empty, rememberLesson: empty, saveQuizResult: empty
+      showNextQuestionButton: empty, rememberLesson: empty, saveQuizResult: empty, placementSettled: () => false
     });
     assert.equal(isSkill ? run.outcomes[0].referenceMatch : run.answers[0].correct, true, mode);
     assert.equal(feedback.className, 'answer-feedback correct', mode);
-    assert.match(feedback.innerHTML, /More natural wording.*lang="ar" dir="rtl">هذه حقيبتي\.<\/span>/u, mode);
+    // The verdict stays in the live region; the note is added after it, never in its place.
+    const verdict = compact ? '<span class="q-sr-only">Correct!</span>' : '<strong>Correct!</strong>';
+    assert.ok(feedback.innerHTML.startsWith(verdict), mode + ' announces the answer as correct first');
+    assert.match(feedback.innerHTML, /Correct!.*More natural wording.*lang="ar" dir="rtl">هذه حقيبتي\.<\/span>/u, mode);
   }
 });
 

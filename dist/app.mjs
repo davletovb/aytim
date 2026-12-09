@@ -1174,8 +1174,9 @@ function renderSkillSession() {
   } else if (!speaking) {
     const correct = outcome.referenceMatch;
     const unscored = !outcome.scorable ? `<span class="q-sr-only">${h(t('skillUnscored'))}</span>` : '';
-    const accepted = outcome.suggestReference ? naturalWordingMarkup(entry, target)
-      : `<span class="q-sr-only">${h(t('correct'))}</span>`;
+    // The note follows the verdict rather than replacing it, so screen readers still hear "Correct!".
+    const accepted = `<span class="q-sr-only">${h(t('correct'))}</span>` +
+      (outcome.suggestReference ? naturalWordingMarkup(entry, target) : '');
     showFeedback(icon(correct ? 'check' : 'close') +
       (correct ? accepted : phraseMarkup(entry, target, false)) + unscored, correct);
   }
@@ -1361,7 +1362,8 @@ function showFeedback(html, correct, id = 'answer-feedback') {
 }
 
 function naturalWordingMarkup(entry, target) {
-  return `<span><strong>${h(t('moreNaturalWording'))}</strong> ${phraseMarkup(entry, target, false)}</span>`;
+  // The leading space keeps "Correct!" and the note apart when the status is read aloud.
+  return ` <span><strong>${h(t('moreNaturalWording'))}</strong> ${phraseMarkup(entry, target, false)}</span>`;
 }
 
 function questionSkill(question) {
@@ -1794,7 +1796,8 @@ function finishAnswer(correct, selectedId, { suggestReference = false } = {}) {
     showFeedback(`<span class="q-sr-only">${correct ? correctText : incorrectText}</span>${usageHint}`, correct);
   } else if (correct) {
     const label = compactQuiz() ? `<span class="q-sr-only">${correctText}</span>` : `<strong>${correctText}</strong>`;
-    showFeedback(icon('check') + (suggestReference ? naturalWordingMarkup(answer, to) : label) + usageHint, true);
+    const note = suggestReference ? naturalWordingMarkup(answer, to) : '';
+    showFeedback(icon('check') + label + note + usageHint, true);
   } else {
     showFeedback(icon('close') + (compactQuiz() ? answerText : incorrectText) + usageHint, false);
   }
