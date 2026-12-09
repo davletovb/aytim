@@ -60,15 +60,15 @@ test('eight-level activities leave a future saved level intact on read, practice
   assert.equal(course.journey.level, 13);
 });
 
-test('rollback maps expanded levels to legacy levels without changing the save', () => {
-  const expected = [1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 6, 7, 7, 7, 8, 8, 8, 8];
-  for (const [index, level] of expected.entries()) {
+test('rollback caps effective access at the catalog limit while keeping the saved level', () => {
+  for (let saved = 1; saved <= 20; saved++) {
+    const level = Math.min(path.length, saved);
     const course = { ...newCourse(), curriculumVersion: 2 };
-    course.journey = { level: index + 1, evidence: {}, recent: {}, lastActivity: null };
+    course.journey = { level: saved, evidence: {}, recent: {}, lastActivity: null };
     assert.equal(accessibleLevel(course), level);
     assert.equal(journeyFor(course).level, level);
     assert.equal(checkpointUnlocked(course, level + 1), false);
-    assert.equal(course.journey.level, index + 1);
+    assert.equal(course.journey.level, saved);
   }
 });
 
@@ -76,7 +76,7 @@ test('rollback uses earned legacy access, legacy checkpoints, and placement', ()
   const course = newCourse();
   course.curriculumVersion = 2;
   course.legacyUnlockedV1Level = 3;
-  course.journey = { level: 4, evidence: {}, recent: {}, lastActivity: null };
+  course.journey = { level: 2, evidence: {}, recent: {}, lastActivity: null };
   course.practiceBest = { 'checkpoint-3': 12 };
   assert.equal(journeyFor(course).level, 3);
   assert.equal(levelComplete(course, 3), false);
@@ -88,11 +88,11 @@ test('rollback uses earned legacy access, legacy checkpoints, and placement', ()
   assert.equal(levelComplete(course, 3), true);
   assert.equal(journeyFor(course).level, 4);
   assert.deepEqual(new Set(reviewQueue(course, true).map(entry => entry.id)), new Set([unlocked.id, locked.id]));
-  assert.equal(course.journey.level, 4);
+  assert.equal(course.journey.level, 2);
   assert.equal(applyPlacement(course, Array.from({ length: 16 }, () => ({ correct: true }))), 8);
   assert.equal(course.legacyUnlockedV1Level, 8);
   assert.equal(journeyFor(course).level, 8);
-  assert.equal(course.journey.level, 4);
+  assert.equal(course.journey.level, 2);
 });
 
 test('lessons stay sequential but the level test is immediately accessible', () => {

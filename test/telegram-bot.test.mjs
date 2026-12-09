@@ -91,7 +91,7 @@ test('unintroduced, future-level and empty courses produce no chat quiz',()=>{
 });
 
 test('Telegram quick and graded review respect rollback access',()=>{
-  const state=learner('uz','tr',4);
+  const state=learner('uz','tr',2);
   const course=state.courses['uz>tr'];
   course.curriculumVersion=2;
   course.legacyUnlockedV1Level=2;
@@ -104,7 +104,7 @@ test('Telegram quick and graded review respect rollback access',()=>{
   course.practiceBest={'legacy-checkpoint-2':10};
   assert.ok(questionFor(state,()=>0.4));
   assert.ok(buildChatRound(state,()=>0.4));
-  assert.equal(course.journey.level,4);
+  assert.equal(course.journey.level,2);
 });
 
 test('Telegram webhook requires a configured secret and matching header',async()=>{

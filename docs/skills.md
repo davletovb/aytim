@@ -25,12 +25,12 @@ stories, and checkpoint advancement are unaffected.
   back to the browser's speech synthesis if needed.
 - **Writing:** The learner sees a sentence in the base language and taps words
   from a shuffled target-language word bank to construct the reference sentence.
-  Each lesson context uses its longest multiword phrase in the target language.
+  Each lesson context samples from its reviewed multiword prompts in the target
+  language.
   The bank holds two extra words from the same lesson that must be left out, tiles
   show no punctuation or sentence-initial capital, and natural alternative word
   orders from `dist/word-orders.mjs` are accepted. Tiles can be removed or the
-  entire answer cleared before checking. Level 4+ uses longer curriculum phrases
-  rather than unrestricted text input. Matching against the reference and its
+  entire answer cleared before checking. Matching against the reference and its
   accepted orders is consistent without AI. This is **sentence construction**,
   not an assessment of unrestricted written fluency.
 - **Speaking:** Fixed phrases use the [same speech check as lessons](speaking-checks.md)
@@ -42,9 +42,11 @@ stories, and checkpoint advancement are unaffected.
 
 The [Stage 2 editorial gate](phase-4-20-level-expansion-plan.md#editorial--automated-release-gates)
 covers the writing pool in all six languages, including shorter phrases and both
-speaker forms. Review proposed orders for meaning, register, and natural phrasing.
-Shorter phrases become eligible for grading once their orders have been reviewed.
-The word-bank tests verify that accepted orders use the available tiles.
+speaker forms. The preliminary editorial pass adds shorter prompts and their
+accepted orders. Independent native-speaker sign-off is pending. The word-bank
+tests verify that accepted orders use the available tiles. To export the references
+and alternatives for review, run `node scripts/review-writing-prompts.mjs uz`.
+Omit the language code to export all six as tab-separated text.
 
 ## Conversation and sentence building
 

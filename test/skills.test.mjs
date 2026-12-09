@@ -7,6 +7,7 @@ import { skillModes, skillRoundSize, createSkillRound, matchesReference, recordS
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
 import { writingPhrases } from '../dist/word-bank.mjs';
+import { reviewedWritingPromptIds } from '../dist/word-orders.mjs';
 
 const makeCourse = level => {
   const current = newCourse();
@@ -71,21 +72,33 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
   }
 });
 
-test('writing practice and skill checks use the established prompt in every lesson', () => {
+test('writing practice and skill checks sample every reviewed multiword prompt', () => {
+  const catalogIds = new Set(units.flatMap(unit => unit.phrases.map(entry => entry.id)));
+  for (const id of reviewedWritingPromptIds) assert.ok(catalogIds.has(id), id);
   for (const target of codes) {
     const base = target === 'uz' ? 'en' : 'uz';
-    const prompts = new Map(units.map(unit => [unit.id, writingPhrases(unit.phrases, target)[0]]));
-    const seen = new Set();
-    for (let seed = 1; seed <= 12; seed++) {
-      for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) for (const assessment of [false, true]) {
-        const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
-        for (const task of round.tasks) {
-          assert.equal(task.entry, prompts.get(task.unitId), target + ': ' + task.unitId);
-          seen.add(task.unitId);
+    const prompts = new Map(units.map(unit => {
+      const reviewed = writingPhrases(unit.phrases, target).filter((entry, index) =>
+        index === 0 || reviewedWritingPromptIds.has(entry.id));
+      assert.ok(reviewed.length >= 2, target + ': ' + unit.id);
+      return [unit.id, reviewed];
+    }));
+    const expected = new Set([...prompts.values()].flat());
+    for (const assessment of [false, true]) {
+      const seen = new Set();
+      for (let seed = 1; seed <= 48; seed++) {
+        for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) {
+          const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
+          assert.equal(round.tasks.length, skillRoundSize);
+          for (const task of round.tasks) {
+            assert.ok(prompts.get(task.unitId).includes(task.entry), target + ': ' + task.entry.id);
+            assert.ok(task.wordBank.expected.length > 1, target + ': ' + task.entry.id);
+            seen.add(task.entry);
+          }
         }
       }
+      assert.deepEqual(seen, expected, target);
     }
-    assert.equal(seen.size, units.length, target);
   }
 });
 

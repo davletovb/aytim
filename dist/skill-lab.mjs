@@ -1,7 +1,7 @@
 import { units } from './content.mjs';
 import { path, accessibleLevel, workingLevel } from './journey.mjs';
 import { shuffled } from './engine.mjs';
-import { makeWordBank, writingPhrases } from './word-bank.mjs';
+import { makeWordBank, reviewedWritingPhrases, writingPhrases } from './word-bank.mjs';
 import { uzbekSpelling } from './uzbek-spelling.mjs';
 import { usesLegacyAssessments } from './curriculum-version.mjs';
 
@@ -23,20 +23,22 @@ export function createSkillRound(skill, course, base, target, assessment = false
   const step = path[level - 1];
   if (!step) throw new RangeError('Invalid skill level');
   // Five different lesson contexts in each round. All content is already level-tagged.
-  const tasks = shuffled(step.units, random).slice(0, skillRoundSize).map((unit, index) => {
-    const multiword = skill === 'speaking' ? [] : writingPhrases(unit.phrases, target);
-    const candidates = multiword.length ? multiword : unit.phrases;
-    // Keep the established writing prompt until the wider pool is reviewed.
-    const entry = skill === 'writing' ? candidates[0] : shuffled(candidates, random)[0];
-    return {
+  const tasks = [];
+  for (const unit of shuffled(step.units, random)) {
+    const candidates = skill === 'writing' ? reviewedWritingPhrases(unit.phrases, target)
+      : skill === 'listening' ? writingPhrases(unit.phrases, target) : unit.phrases;
+    if (skill === 'writing' && !candidates.length) continue;
+    const entry = shuffled(candidates.length ? candidates : unit.phrases, random)[0];
+    tasks.push({
       entry,
       unitId: unit.id,
       context: unit.description,
       wordBank: skill === 'writing' || skill === 'listening' ? makeWordBank(entry, target, random, unit.phrases) : undefined,
-      openEnded: skill === 'speaking' && level >= openSpeakingLevel && index % 2 === 1,
+      openEnded: skill === 'speaking' && level >= openSpeakingLevel && tasks.length % 2 === 1,
       level
-    };
-  });
+    });
+    if (tasks.length === skillRoundSize) break;
+  }
   return { skill, level, assessment, tasks };
 }
 
