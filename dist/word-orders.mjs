@@ -24,6 +24,11 @@ export const reviewedWritingPromptIds = new Set([
 // meaning, including the scope of negation and the relationships between clauses.
 // Where the speaker's gender changes the wording (speaker-forms.mjs), each
 // version uses the tiles for its own form.
+// Only orders that sound natural on their own are listed; any other order is marked
+// wrong. That leaves out echo questions ("This cup is what color?"), orders that need
+// emphasis or a contrast to sound right ("Meat, I do not eat."), orders that turn
+// "the" into "a" (Russian "Под столом сумка."), and Turkish and Uzbek orders that
+// continue after the verb, apart from a courtesy word or a tag such as "I think".
 export const alternativeOrders = {
   'greetings-3': { ru: ['Как дела у вас?', 'У вас как дела?'] },
   'greetings-4': {
@@ -35,22 +40,14 @@ export const alternativeOrders = {
     de: ['Danke, gut.']
   },
   'cafe-1': {
-    ru: [
-      'Я бы хотел чай.',
-      'Я бы хотела чай.',
-      'Чай я бы хотел.',
-      'Чай я бы хотела.',
-      'Чай я хотел бы.',
-      'Чай я хотела бы.'
-    ],
+    ru: ['Я бы хотел чай.', 'Я бы хотела чай.'],
     de: ['Einen Tee hätte ich gern.', 'Gern hätte ich einen Tee.'],
-    uz: ['Iltimos, çoy bersangiz.'],
-    tr: ['Alabilir miyim çay?']
+    uz: ['Iltimos, çoy bersangiz.']
   },
   'cafe-5': { de: ['Bitte die Rechnung.'] },
   'numbers-6': {
     uz: ['Uni yozib qöying, iltimos.', 'Uni, iltimos, yozib qöying.'],
-    ru: ['Пожалуйста, запишите его.', 'Запишите, пожалуйста, его.', 'Его запишите, пожалуйста.'],
+    ru: ['Пожалуйста, запишите его.'],
     en: ['Write it down, please.'],
     ar: ['من فضلك، اكتبه.'],
     tr: ['Not edin, lütfen.'],
@@ -59,21 +56,11 @@ export const alternativeOrders = {
   'plans-1': {
     ar: ['هل لديك غدًا وقت؟', 'غدًا، هل لديك وقت؟'],
     ru: ['Завтра у вас есть время?'],
-    tr: ['Vaktiniz var mı yarın?'],
-    uz: ['Vaqtingiz bormi ertaga?'],
     en: ['Tomorrow, do you have time?']
   },
   'plans-3': {
-    ru: [
-      'У меня есть время после работы.',
-      'У меня после работы есть время.',
-      'Время у меня есть после работы.'
-    ],
-    de: [
-      'Ich habe nach der Arbeit Zeit.',
-      'Zeit habe ich nach der Arbeit.',
-      'Ich habe Zeit nach der Arbeit.'
-    ],
+    ru: ['У меня есть время после работы.', 'У меня после работы есть время.'],
+    de: ['Ich habe nach der Arbeit Zeit.', 'Ich habe Zeit nach der Arbeit.'],
     en: ['After work I’m free.'],
     ar: ['بعد العمل لديّ وقت.']
   },
@@ -81,49 +68,39 @@ export const alternativeOrders = {
     ar: [
       'في عطلة نهاية الأسبوع نتناول الطعام معًا.',
       'نتناول الطعام في عطلة نهاية الأسبوع معًا.',
-      'نتناول معًا الطعام في عطلة نهاية الأسبوع.',
-      'معًا نتناول الطعام في عطلة نهاية الأسبوع.'
+      'نتناول معًا الطعام في عطلة نهاية الأسبوع.'
     ],
     ru: ['Мы едим вместе по выходным.'],
     en: ['On weekends we eat together.'],
-    de: ['Wir essen am Wochenende zusammen.'],
-    uz: ['Birga ovqatlanamiz dam oliş kunlari.', 'Dam oliş kunlari ovqatlanamiz birga.']
+    de: ['Wir essen am Wochenende zusammen.']
   },
   'family-6': {
     uz: ['Tez-tez ota-onamni körib turaman.'],
     en: ['I visit my parents often.'],
     ru: ['Я навещаю родителей часто.'],
     de: ['Ich besuche oft meine Eltern.'],
-    tr: ['Sık sık anne babamı ziyaret ederim.', 'Anne babamı ziyaret ederim sık sık.']
+    tr: ['Sık sık anne babamı ziyaret ederim.']
   },
   'routine-1': {
     de: ['Meistens stehe ich um sieben auf.', 'Um sieben stehe ich meistens auf.'],
     ru: ['Обычно я встаю в семь.'],
-    ar: ['أنهض عادةً في الساعة السابعة.'],
-    tr: ['Saat yedide kalkarım genellikle.']
+    ar: ['أنهض عادةً في الساعة السابعة.']
   },
   'routine-2': {
-    en: ['At home, I have breakfast.'],
-    ru: ['Дома я завтракаю.', 'Я дома завтракаю.'],
-    ar: ['في البيت أتناول الفطور.', 'أتناول في البيت الفطور.'],
-    de: ['Zu Hause frühstücke ich.'],
-    uz: ['Nonuşta qilaman uyda.'],
-    tr: ['Kahvaltı yaparım evde.']
+    ru: ['Я дома завтракаю.'],
+    ar: ['أتناول في البيت الفطور.'],
+    de: ['Zu Hause frühstücke ich.']
   },
   'routine-3': {
     ru: ['Я пешком хожу на работу.'],
     de: ['Zu Fuß gehe ich zur Arbeit.'],
-    ar: [
-      'أذهب مشيًا على الأقدام إلى العمل.',
-      'مشيًا على الأقدام أذهب إلى العمل.',
-      'إلى العمل أذهب مشيًا على الأقدام.'
-    ]
+    ar: ['أذهب مشيًا على الأقدام إلى العمل.']
   },
   'routine-4': {
     ru: ['В полдень начинается мой обеденный перерыв.', 'Мой обеденный перерыв в полдень начинается.'],
-    uz: ['Soat ön ikkida tuşlik tanaffusim boşlanadi.', 'Tuşlik tanaffusim boşlanadi soat ön ikkida.'],
+    uz: ['Soat ön ikkida tuşlik tanaffusim boşlanadi.'],
     ar: ['استراحة الغداء تبدأ عند الظهر.'],
-    tr: ['Saat on ikide öğle aram başlıyor.', 'Öğle aram başlıyor saat on ikide.'],
+    tr: ['Saat on ikide öğle aram başlıyor.'],
     de: ['Um zwölf beginnt meine Mittagspause.']
   },
   'routine-5': {
@@ -144,18 +121,13 @@ export const alternativeOrders = {
     de: ['Bitte ein Kilo Äpfel.']
   },
   'market-3': {
-    ru: [
-      'Ещё я возьму две буханки хлеба.',
-      'Я ещё возьму две буханки хлеба.',
-      'Две буханки хлеба я ещё возьму.'
-    ],
+    ru: ['Ещё я возьму две буханки хлеба.', 'Я ещё возьму две буханки хлеба.'],
     ar: ['سآخذ أيضًا رغيفين من الخبز.'],
     de: ['Zwei Laibe Brot nehme ich auch.', 'Auch zwei Laibe Brot nehme ich.'],
     en: ['Also, I’ll take two loaves of bread.', 'I’ll take two loaves of bread also.']
   },
   'shopping-1': {
-    ru: ['Есть у вас размер поменьше?', 'Размер поменьше у вас есть?', 'У вас размер поменьше есть?'],
-    tr: ['Var mı daha küçük bedeni?']
+    ru: ['Есть у вас размер поменьше?', 'Размер поменьше у вас есть?', 'У вас размер поменьше есть?']
   },
   'story-2': {
     de: [
@@ -183,7 +155,7 @@ export const alternativeOrders = {
     en: ['The shop had closed by the time I arrived.'],
     ru: ['Магазин уже закрылся к моему приходу.'],
     de: ['Das Geschäft hatte schon geschlossen, als ich ankam.'],
-    uz: ['Dökon yetib kelganimda yopilib bölgan edi.', 'Dökon yopilib bölgan edi yetib kelganimda.']
+    uz: ['Dökon yetib kelganimda yopilib bölgan edi.']
   },
   'story-5': {
     ar: [
@@ -234,10 +206,7 @@ export const alternativeOrders = {
       'Мне в другом городе нужно пересесть на другой поезд?',
       'Мне нужно пересесть в другом городе на другой поезд?'
     ],
-    uz: ['Poyezd almaştirişim kerakmi boşqa şaharda?'],
-    en: ['In another city, do I have to change trains?'],
-    ar: ['هل عليّ في مدينة أخرى تبديل القطار؟', 'في مدينة أخرى، هل عليّ تبديل القطار؟'],
-    tr: ['Aktarma yapmam gerekiyor mu başka bir şehirde?']
+    ar: ['هل عليّ في مدينة أخرى تبديل القطار؟']
   },
   'work-3': {
     ru: [
@@ -247,10 +216,7 @@ export const alternativeOrders = {
       'Не могли бы вы эту часть объяснить ещё раз?',
       'Вы не могли бы эту часть объяснить ещё раз?'
     ],
-    uz: [
-      'Yana bir bor şu qismini tuşuntirib bera olasizmi?',
-      'Tuşuntirib bera olasizmi şu qismini yana bir bor?'
-    ],
+    uz: ['Yana bir bor şu qismini tuşuntirib bera olasizmi?'],
     tr: ['Bir daha bu kısmı açıklayabilir misiniz?'],
     ar: ['هل يمكنك مرة أخرى شرح هذا الجزء؟']
   },
@@ -268,12 +234,12 @@ export const alternativeOrders = {
     ru: ['Удалось вам открыть файл, который я отправил?', 'Удалось вам открыть файл, который я отправила?']
   },
   'messages-5': {
-    uz: ['Yana bir bor vaqtni tasdiqlab qöyaylik.', 'Vaqtni tasdiqlab qöyaylik yana bir bor.'],
+    uz: ['Yana bir bor vaqtni tasdiqlab qöyaylik.'],
     tr: ['Bir kez daha saati teyit edelim.'],
     ru: ['Давайте подтвердим время ещё раз.']
   },
   'numbers-5': {
-    uz: ['Yana bir bor raqamni ayta olasizmi?', 'Raqamni ayta olasizmi yana bir bor?'],
+    uz: ['Yana bir bor raqamni ayta olasizmi?'],
     tr: ['Tekrar numarayı söyler misiniz?'],
     ru: [
       'Вы не могли бы повторить номер?',
@@ -289,8 +255,7 @@ export const alternativeOrders = {
       'Не могли бы вы нам две ложки принести?',
       'Вы не могли бы нам две ложки принести?'
     ],
-    uz: ['Ikkita qoşiq bizga olib kela olasizmi?'],
-    tr: ['İki kaşık getirir misiniz bize?']
+    uz: ['Ikkita qoşiq bizga olib kela olasizmi?']
   },
   'meal-6': {
     de: [
@@ -326,8 +291,7 @@ export const alternativeOrders = {
       'يوم الثلاثاء لديّ موعد في الساعة الثالثة.',
       'لديّ يوم الثلاثاء موعد في الساعة الثالثة.'
     ],
-    ru: ['Во вторник в три у меня встреча.'],
-    tr: ['Saat üçte randevum var salı günü.']
+    ru: ['Во вторник в три у меня встреча.']
   },
   'appointment-5': {
     uz: ['Menga çorşanba kuni soat töqqiz töğri keladi.', 'Çorşanba kuni menga soat töqqiz töğri keladi.'],
@@ -340,8 +304,7 @@ export const alternativeOrders = {
     ru: [
       'У меня на две ночи забронирован номер.',
       'На две ночи у меня забронирован номер.',
-      'У меня номер забронирован на две ночи.',
-      'У меня забронирован на две ночи номер.'
+      'У меня номер забронирован на две ночи.'
     ],
     de: ['Für zwei Nächte habe ich reserviert.']
   },
@@ -351,26 +314,18 @@ export const alternativeOrders = {
       'Could I, if one is available, have a quieter room?'
     ],
     de: ['Falls eines frei ist, könnte ich ein ruhigeres Zimmer bekommen?'],
-    uz: ['Öşani olsam böladimi, tinçroq xona bölsa?'],
-    tr: ['Daha sessiz bir oda alabilir miyim, varsa?'],
-    ar: ['إن توفّرت، هل يمكنني الحصول على غرفة أهدأ؟', 'هل يمكنني، إن توفّرت، الحصول على غرفة أهدأ؟']
+    ar: ['هل يمكنني، إن توفّرت، الحصول على غرفة أهدأ؟']
   },
   'compare-2': {
     de: [
       'Um den Stau zu vermeiden, würde ich lieber früher losfahren.',
       'Lieber würde ich früher losfahren, um den Stau zu vermeiden.'
     ],
-    ru: ['Чтобы избежать пробок, я предпочёл бы выехать пораньше.', 'Чтобы избежать пробок, я предпочла бы выехать пораньше.'],
-    uz: ['Ertaroq yölga çiqişni ma’qul köraman, tirbandlikka qolmaslik uçun.'],
-    tr: ['Daha erken çıkmayı tercih ederim trafiğe kalmamak için.']
+    ru: ['Чтобы избежать пробок, я предпочёл бы выехать пораньше.', 'Чтобы избежать пробок, я предпочла бы выехать пораньше.']
   },
   'compare-4': {
     en: ['If you had more time, which option would you choose?'],
-    ru: [
-      'Если бы у вас было больше времени, какой вариант вы бы выбрали?',
-      'Какой вариант выбрали бы вы, если бы у вас было больше времени?',
-      'Если бы у вас было больше времени, какой вариант выбрали бы вы?'
-    ],
+    ru: ['Если бы у вас было больше времени, какой вариант вы бы выбрали?'],
     ar: ['لو كان لديك وقت أطول، أيّ خيار كنت ستختار؟'],
     de: ['Wenn Sie mehr Zeit hätten, welche Möglichkeit würden Sie wählen?']
   },
@@ -380,7 +335,6 @@ export const alternativeOrders = {
       'Benutzen Sie den Eingang auf der anderen Seite, wenn die Tür abgeschlossen ist.',
       'Benutzen Sie, wenn die Tür abgeschlossen ist, den Eingang auf der anderen Seite.'
     ],
-    uz: ['Narigi tomondagi kiriş eşigidan foydalaning, eşik qulflangan bölsa.'],
     ru: ['Воспользуйтесь входом с другой стороны, если дверь заперта.']
   },
   'decisions-4': {
@@ -390,8 +344,7 @@ export const alternativeOrders = {
     ],
     en: ['If we agree on who is responsible for each step, I could support that.'],
     de: ['Wenn wir klären, wer für jeden Schritt verantwortlich ist, könnte ich das unterstützen.'],
-    ru: ['Если мы договоримся, кто отвечает за каждый шаг, я готов поддержать это.', 'Если мы договоримся, кто отвечает за каждый шаг, я готова поддержать это.'],
-    uz: ['Taklifni qöllab-quvvatlayman, har bir qadam uçun kim mas’ul ekanini kelişib olsak.']
+    ru: ['Если мы договоримся, кто отвечает за каждый шаг, я готов поддержать это.', 'Если мы договоримся, кто отвечает за каждый шаг, я готова поддержать это.']
   },
   'classroom-phrases-5': {
     uz: ['Sekinroq gapira olasizmi, iltimos?', 'Sekinroq, iltimos, gapira olasizmi?'],
@@ -410,13 +363,8 @@ export const alternativeOrders = {
     ]
   },
   'free-time-3': {
-    ru: [
-      'На гитаре играет моя старшая сестра.',
-      'Моя старшая сестра на гитаре играет.',
-      'На гитаре моя старшая сестра играет.'
-    ],
-    de: ['Gitarre spielt meine ältere Schwester.'],
-    ar: ['تعزف أختي الكبرى على الغيتار.', 'على الغيتار تعزف أختي الكبرى.']
+    ru: ['Моя старшая сестра на гитаре играет.'],
+    ar: ['تعزف أختي الكبرى على الغيتار.']
   },
   'phone-call-4': {
     ru: [
@@ -427,18 +375,12 @@ export const alternativeOrders = {
       'Не могли бы вы после пяти мне перезвонить?',
       'Вы не могли бы после пяти мне перезвонить?'
     ],
-    uz: [
-      'Menga soat beşdan keyin qayta qönğiroq qila olasizmi?',
-      'Menga qayta qönğiroq qila olasizmi soat beşdan keyin?'
-    ],
-    tr: [
-      'Beni saat beşten sonra geri arayabilir misiniz?',
-      'Beni geri arayabilir misiniz saat beşten sonra?'
-    ],
+    uz: ['Menga soat beşdan keyin qayta qönğiroq qila olasizmi?'],
+    tr: ['Beni saat beşten sonra geri arayabilir misiniz?'],
     ar: ['بعد الساعة الخامسة، هل يمكنك معاودة الاتصال بي؟', 'هل يمكنك بعد الساعة الخامسة معاودة الاتصال بي؟']
   },
   'phone-call-5': {
-    uz: ['Sizni endi yaxşi eşityapman.', 'Sizni yaxşi eşityapman endi.'],
+    uz: ['Sizni endi yaxşi eşityapman.'],
     en: ['Now I can hear you clearly.', 'I can now hear you clearly.', 'I can clearly hear you now.'],
     ru: [
       'Я вас теперь хорошо слышу.',
@@ -449,7 +391,7 @@ export const alternativeOrders = {
       'Я хорошо вас слышу теперь.'
     ],
     ar: ['الآن أسمعك بوضوح.', 'أسمعك الآن بوضوح.'],
-    tr: ['Sizi şimdi net duyabiliyorum.', 'Sizi net duyabiliyorum şimdi.'],
+    tr: ['Sizi şimdi net duyabiliyorum.'],
     de: ['Ich kann Sie jetzt gut hören.']
   },
   'post-office-1': {
@@ -463,18 +405,12 @@ export const alternativeOrders = {
       'Я хотел бы эту посылку отправить в Германию.',
       'Я хотела бы эту посылку отправить в Германию.'
     ],
-    tr: ['Almanya’ya bu paketi göndermek istiyorum.'],
-    en: ['This package, I’d like to send to Germany.']
+    tr: ['Almanya’ya bu paketi göndermek istiyorum.']
   },
   'post-office-3': {
     ar: ['هل يصل الطرد في غضون أسبوع عادةً؟', 'هل يصل عادةً الطرد في غضون أسبوع؟'],
-    uz: ['Bir hafta içida yetib boradimi odatda?'],
     ru: ['Обычно посылка доходит в течение недели?'],
-    tr: [
-      'Bir hafta içinde genellikle ulaşır mı?',
-      'Bir hafta içinde ulaşır mı genellikle?',
-      'Genellikle ulaşır mı bir hafta içinde?'
-    ],
+    tr: ['Bir hafta içinde genellikle ulaşır mı?'],
     de: ['Kommt das Paket innerhalb einer Woche normalerweise an?']
   },
   'describing-change-1': {
@@ -484,10 +420,7 @@ export const alternativeOrders = {
     ],
     en: ['I didn’t know anyone when I first moved here.'],
     ru: ['Я никого не знал, когда я только переехал сюда.', 'Я никого не знала, когда я только переехала сюда.'],
-    uz: [
-      'Endi bu yerga köçib kelganimda heç kimni tanimasdim.',
-      'Heç kimni tanimasdim bu yerga endi köçib kelganimda.'
-    ],
+    uz: ['Endi bu yerga köçib kelganimda heç kimni tanimasdim.'],
     de: ['Ich kannte niemanden, als ich hierhergezogen bin.']
   },
   'describing-change-4': {
@@ -508,12 +441,7 @@ export const alternativeOrders = {
     en: ['I can send a copy of the receipt if you need more details.'],
     ar: ['يمكنني إرسال نسخة من الإيصال إذا احتجت إلى مزيد من التفاصيل.'],
     de: ['Ich kann Ihnen eine Kopie der Quittung schicken, falls Sie weitere Angaben brauchen.'],
-    uz: ['Çek nusxasini yuboraman, qöşimça ma’lumot kerak bölsa.'],
-    ru: ['Я могу прислать копию чека, если нужны дополнительные сведения.'],
-    tr: [
-      'Fişin bir kopyasını gönderebilirim, daha fazla bilgi gerekirse.',
-      'Daha fazla bilgi gerekirse gönderebilirim fişin bir kopyasını.'
-    ]
+    ru: ['Я могу прислать копию чека, если нужны дополнительные сведения.']
   },
   'feedback-2': {
     ru: [
@@ -524,23 +452,13 @@ export const alternativeOrders = {
       'عندما عرضت المثال الثاني، وجدت صعوبة في متابعة الفكرة.',
       'وجدت، عندما عرضت المثال الثاني، صعوبة في متابعة الفكرة.'
     ],
-    en: ['When you introduced the second example, I found it hard to follow.'],
-    tr: ['Konuyu takip etmekte zorlandım ikinci örneğe geçtiğinizde.']
+    en: ['When you introduced the second example, I found it hard to follow.']
   },
   'feedback-4': {
     en: ['If we added a concrete example, this section would be easier to follow.'],
-    de: [
-      'Wenn wir ein konkretes Beispiel hinzufügen würden, wäre dieser Abschnitt leichter zu verstehen.',
-      'Leichter zu verstehen wäre dieser Abschnitt, wenn wir ein konkretes Beispiel hinzufügen würden.'
-    ],
-    uz: ['Bu bölimni tuşuniş osonlaşardi, aniq misol qöşsak.'],
+    de: ['Wenn wir ein konkretes Beispiel hinzufügen würden, wäre dieser Abschnitt leichter zu verstehen.'],
     ru: ['Если бы мы добавили конкретный пример, этот раздел было бы легче понять.'],
-    ar: ['إذا أضفنا مثالًا محدّدًا، سيكون هذا القسم أسهل فهمًا.'],
-    tr: [
-      'Bu bölümü anlamak, somut bir örnek eklesek daha kolay olurdu.',
-      'Bu bölümü anlamak daha kolay olurdu somut bir örnek eklesek.',
-      'Somut bir örnek eklesek daha kolay olurdu bu bölümü anlamak.'
-    ]
+    tr: ['Bu bölümü anlamak, somut bir örnek eklesek daha kolay olurdu.']
   },
   'colors-4': {
     tr: ['Lütfen beyaz çantayı alabilir miyim?', 'Beyaz çantayı, lütfen, alabilir miyim?'],
@@ -550,11 +468,10 @@ export const alternativeOrders = {
     de: ['Bitte die weiße Tasche.']
   },
   'outdoors-4': {
-    en: ['Shall we sit for a while in the shade?', 'In the shade, shall we sit for a while?'],
-    ar: ['هل نجلس في الظلّ قليلًا؟', 'هل في الظلّ نجلس قليلًا؟'],
+    en: ['Shall we sit for a while in the shade?'],
+    ar: ['هل نجلس في الظلّ قليلًا؟'],
     tr: ['Gölgede biraz oturalım mı?'],
-    ru: ['Посидим в тени немного?'],
-    de: ['Wollen wir uns in den Schatten eine Weile setzen?']
+    ru: ['Посидим в тени немного?']
   },
   'outdoors-6': {
     ru: [
@@ -589,7 +506,7 @@ export const alternativeOrders = {
       'ضع كلّ شيء، من فضلك، في كيس ورقيّ.'
     ],
     de: ['Bitte packen Sie alles in eine Papiertüte.'],
-    en: ['Please put everything in a paper bag.', 'Put everything, please, in a paper bag.']
+    en: ['Please put everything in a paper bag.']
   },
   'library-visit-3': {
     ru: [
@@ -599,10 +516,7 @@ export const alternativeOrders = {
       'На две недели можно взять эту книгу?',
       'Можно на две недели взять эту книгу?'
     ],
-    tr: [
-      'İki haftalığına bu kitabı ödünç alabilir miyim?',
-      'Bu kitabı ödünç alabilir miyim iki haftalığına?'
-    ],
+    tr: ['İki haftalığına bu kitabı ödünç alabilir miyim?'],
     de: ['Kann ich für zwei Wochen dieses Buch ausleihen?']
   },
   'library-visit-6': {
@@ -650,8 +564,8 @@ export const alternativeOrders = {
     de: ['Wir müssen heute nicht gießen, wenn die Erde feucht ist.']
   },
   'polite-requests-1': {
-    ru: ['Пожалуйста, помогите мне.', 'Помогите, пожалуйста, мне.'],
-    tr: ['Bana yardım edin, lütfen.', 'Bana lütfen yardım edin.', 'Yardım edin bana, lütfen.'],
+    ru: ['Пожалуйста, помогите мне.'],
+    tr: ['Bana yardım edin, lütfen.', 'Bana lütfen yardım edin.'],
     ar: ['من فضلك، ساعدني.'],
     de: ['Helfen Sie mir bitte.']
   },
@@ -672,10 +586,9 @@ export const alternativeOrders = {
     uz: [
       'Har kuni men idişlarni yuvaman.',
       'Men idişlarni har kuni yuvaman.',
-      'Idişlarni men har kuni yuvaman.',
-      'Har kuni idişlarni men yuvaman.'
+      'Idişlarni men har kuni yuvaman.'
     ],
-    tr: ['Bulaşıkları her gün yıkarım.', 'Bulaşıkları yıkarım her gün.'],
+    tr: ['Bulaşıkları her gün yıkarım.'],
     en: ['Every day I wash the dishes.'],
     ar: ['كلّ يوم أغسل الأطباق.'],
     de: ['Jeden Tag spüle ich das Geschirr.']
@@ -688,7 +601,7 @@ export const alternativeOrders = {
       'Я чувствую себя хорошо сегодня.',
       'Я хорошо себя чувствую сегодня.'
     ],
-    de: ['Ich fühle mich heute gut.', 'Gut fühle ich mich heute.', 'Ich fühle mich gut heute.'],
+    de: ['Ich fühle mich heute gut.'],
     uz: ['Özimni bugun yaxşi his qilyapman.'],
     ar: ['اليوم أشعر أنّني بخير.'],
     tr: ['Kendimi bugün iyi hissediyorum.']
@@ -705,32 +618,21 @@ export const alternativeOrders = {
     de: ['Bitte für mich eine halbe Portion.', 'Eine halbe Portion für mich bitte.']
   },
   'hosting-meal-1': {
-    uz: ['Keçki ovqatga yakşanba kuni keling.', 'Keçki ovqatga keling yakşanba kuni.'],
-    ar: [
-      'تعالَ يوم الأحد لتناول العشاء.',
-      'يوم الأحد تعالَ لتناول العشاء.',
-      'لتناول العشاء تعالَ يوم الأحد.'
-    ],
+    uz: ['Keçki ovqatga yakşanba kuni keling.'],
+    ar: ['تعالَ يوم الأحد لتناول العشاء.', 'يوم الأحد تعالَ لتناول العشاء.'],
     ru: ['В воскресенье приходите на ужин.'],
     tr: ['Akşam yemeğine pazar günü gelin.'],
     de: ['Kommen Sie zum Abendessen am Sonntag.']
   },
   'hosting-meal-3': {
-    ru: [
-      'Поставьте ещё две тарелки на стол.',
-      'На стол поставьте ещё две тарелки.',
-      'Ещё две тарелки поставьте на стол.'
-    ],
+    ru: ['Поставьте ещё две тарелки на стол.', 'На стол поставьте ещё две тарелки.'],
     uz: ['Yana ikkita likopça stolga qöying.'],
     tr: ['İki tabak daha masaya koyun.'],
-    en: ['On the table, put two more plates.'],
-    de: ['Stellen Sie auf den Tisch noch zwei Teller.', 'Auf den Tisch stellen Sie noch zwei Teller.']
+    de: ['Stellen Sie auf den Tisch noch zwei Teller.']
   },
   'changing-plans-1': {
     en: ['Because the bus is delayed, I will be late.'],
     de: ['Weil der Bus Verspätung hat, komme ich später.'],
-    tr: ['Geç kalacağım, otobüs geciktiği için.'],
-    uz: ['Keç qolaman, avtobus keçikayotgani uçun.'],
     ru: ['Я опоздаю, потому что задерживается автобус.']
   },
   'airport-help-4': {
@@ -748,12 +650,8 @@ export const alternativeOrders = {
       'Meinen Anschluss habe ich wegen der Verspätung des ersten Fluges verpasst.',
       'Ich habe wegen der Verspätung des ersten Fluges meinen Anschluss verpasst.'
     ],
-    ar: ['بسبب تأخّر الرحلة الأولى فاتتني رحلة الربط.', 'فاتتني بسبب تأخّر الرحلة الأولى رحلة الربط.'],
-    tr: ['Aktarma uçuşunu kaçırdım, ilk uçuş geciktiği için.'],
-    uz: [
-      'Keyingi reysga birinçi reys keçikkani sababli ulgurmadim.',
-      'Keyingi reysga ulgurmadim, birinçi reys keçikkani sababli.'
-    ]
+    ar: ['بسبب تأخّر الرحلة الأولى فاتتني رحلة الربط.'],
+    uz: ['Keyingi reysga birinçi reys keçikkani sababli ulgurmadim.']
   },
   'travel-options-2': {
     ru: [
@@ -764,10 +662,7 @@ export const alternativeOrders = {
     ],
     ar: ['هل يمكنني بهذه التذكرة تغيير الرحلة؟'],
     tr: ['Başka bir sefere bu biletle geçebilir miyim?'],
-    de: [
-      'Kann ich eine andere Verbindung mit dieser Fahrkarte nehmen?',
-      'Kann ich eine andere Verbindung nehmen mit dieser Fahrkarte?'
-    ]
+    de: ['Kann ich eine andere Verbindung mit dieser Fahrkarte nehmen?']
   },
   'travel-options-5': {
     en: ['Who will meet us if we arrive in the evening?'],
@@ -802,15 +697,8 @@ export const alternativeOrders = {
       'نتحدّث كثيرًا رغم أنّنا الآن نسكن بعيدًا عن بعضنا.',
       'رغم أنّنا الآن نسكن بعيدًا عن بعضنا، نتحدّث كثيرًا.'
     ],
-    uz: [
-      'Tez-tez gaplaşib turamiz, hozir uzoqda yaşasak ham.',
-      'Hozir uzoqda yaşasak ham, gaplaşib turamiz tez-tez.'
-    ],
     en: ['We talk often, although we live far apart now.'],
-    tr: [
-      'Sık sık konuşuruz, şimdi birbirimizden uzakta yaşasak da.',
-      'Birbirimizden şimdi uzakta yaşasak da sık sık konuşuruz.'
-    ]
+    tr: ['Birbirimizden şimdi uzakta yaşasak da sık sık konuşuruz.']
   },
   'news-reports-4': {
     en: [
@@ -844,7 +732,6 @@ export const alternativeOrders = {
       'أجد صعوبة في التعبير بحرّيّة رغم أنّني أفهم النصّ.',
       'أجد، رغم أنّني أفهم النصّ، صعوبة في التعبير بحرّيّة.'
     ],
-    uz: ['Fikrimni erkin aytişga qiynalaman, matnni tuşunsam ham.'],
     en: ['I struggle to express myself freely, although I understand the text.'],
     ru: ['Мне трудно свободно выражать мысли, хотя я понимаю текст.']
   },
@@ -852,14 +739,8 @@ export const alternativeOrders = {
     en: ['It will be easier to stick to the plan if I set aside ten minutes a day.'],
     de: ['Ich kann den Plan leichter einhalten, wenn ich täglich zehn Minuten einplane.'],
     ru: ['Будет легче придерживаться плана, если выделять десять минут в день.'],
-    tr: [
-      'Plana uymam her gün on dakika ayırırsam daha kolay olur.',
-      'Plana uymam daha kolay olur her gün on dakika ayırırsam.'
-    ],
-    uz: [
-      'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.',
-      'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.'
-    ]
+    tr: ['Plana uymam her gün on dakika ayırırsam daha kolay olur.'],
+    uz: ['Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.']
   },
   'negotiating-priorities-2': {
     de: [
@@ -876,7 +757,6 @@ export const alternativeOrders = {
   'negotiating-priorities-6': {
     en: [
       'We will review the outcome on Friday and agree on the next phase together.',
-      'We will on Friday review the outcome and agree on the next phase together.',
       'On Friday we will review the outcome and together agree on the next phase.',
       'We will review the outcome on Friday and together agree on the next phase.'
     ],
@@ -891,12 +771,7 @@ export const alternativeOrders = {
     de: ['Wir prüfen am Freitag das Ergebnis und legen die nächste Phase gemeinsam fest.']
   },
   'directions-6': {
-    uz: [
-      'Iltimos, şu yerda töxtang.',
-      'Şu yerda, iltimos, töxtang.',
-      'Töxtang şu yerda, iltimos.',
-      'Iltimos, töxtang şu yerda.'
-    ],
+    uz: ['Iltimos, şu yerda töxtang.', 'Şu yerda, iltimos, töxtang.'],
     en: ['Please stop here.'],
     ru: [
       'Пожалуйста, остановитесь здесь.',
@@ -906,22 +781,21 @@ export const alternativeOrders = {
       'Пожалуйста, здесь остановитесь.'
     ],
     ar: ['من فضلك، توقّف هنا.', 'هنا توقّف، من فضلك.', 'توقّف، من فضلك، هنا.'],
-    tr: ['Lütfen burada durun.', 'Burada lütfen durun.', 'Durun burada, lütfen.', 'Lütfen durun burada.'],
+    tr: ['Lütfen burada durun.', 'Burada lütfen durun.'],
     de: ['Bitte halten Sie hier an.', 'Halten Sie hier bitte an.', 'Halten Sie hier an, bitte.']
   },
   'plans-5': {
-    uz: ['Sizga keyinroq qönğiroq qilaman.', 'Sizga qönğiroq qilaman keyinroq.'],
+    uz: ['Sizga keyinroq qönğiroq qilaman.'],
     en: ['Later, I’ll call you.'],
     ru: [
       'Я вам позвоню позже.',
       'Я вам позже позвоню.',
       'Позже я вам позвоню.',
       'Я позже вам позвоню.',
-      'Позже я позвоню вам.',
-      'Вам я позвоню позже.'
+      'Позже я позвоню вам.'
     ],
-    ar: ['لاحقًا سأتّصل بك.', 'سأتّصل لاحقًا بك.'],
-    tr: ['Daha sonra sizi arayacağım.', 'Sizi arayacağım daha sonra.'],
+    ar: ['لاحقًا سأتّصل بك.'],
+    tr: ['Daha sonra sizi arayacağım.'],
     de: ['Später rufe ich Sie an.']
   },
   'polite-requests-6': {
@@ -950,10 +824,10 @@ export const alternativeOrders = {
     tr: ['Bu bence iyi bir fikir.', 'Bu iyi bir fikir bence.'],
     ru: ['Это, по-моему, хорошая идея.', 'Это хорошая идея, по-моему.'],
     ar: ['هذه فكرة جيدة في رأيي.', 'هذه في رأيي فكرة جيدة.'],
-    de: ['Das ist meiner Meinung nach eine gute Idee.', 'Eine gute Idee ist das meiner Meinung nach.']
+    de: ['Das ist meiner Meinung nach eine gute Idee.']
   },
   'reflection-1': {
-    uz: ['Bir yildan beri bu tilni örganyapman.', 'Bir yildan beri örganyapman bu tilni.'],
+    uz: ['Bir yildan beri bu tilni örganyapman.'],
     ru: [
       'Я уже год учу этот язык.',
       'Этот язык я учу уже год.',
@@ -963,39 +837,19 @@ export const alternativeOrders = {
       'Этот язык я уже год учу.'
     ],
     ar: ['منذ سنة أتعلّم هذه اللغة.', 'أتعلّم منذ سنة هذه اللغة.'],
-    tr: [
-      'Bu dili bir yıldır öğreniyorum.',
-      'Bir yıldır öğreniyorum bu dili.',
-      'Bu dili öğreniyorum bir yıldır.'
-    ],
-    de: ['Seit einem Jahr lerne ich diese Sprache.', 'Ich lerne seit einem Jahr diese Sprache.', 'Diese Sprache lerne ich seit einem Jahr.'],
-    en: ['For a year, I’ve been learning this language.']
-  },
-  'travel-2': {
-    uz: ['Qaçon jönaydi keyingi poyezd?'],
-    tr: ['Ne zaman kalkıyor bir sonraki tren?']
+    tr: ['Bu dili bir yıldır öğreniyorum.'],
+    de: ['Seit einem Jahr lerne ich diese Sprache.', 'Ich lerne seit einem Jahr diese Sprache.', 'Diese Sprache lerne ich seit einem Jahr.']
   },
   'work-1': {
     uz: ['Qaçongaça bu vazifani tugatiş kerak?'],
-    ru: ['К какому сроку эту задачу нужно выполнить?'],
-    tr: ['Ne zaman bu görevin teslim tarihi?']
-  },
-  'messages-1': {
-    uz: ['Uzr, keç javob berganim uçun.'],
-    tr: ['Kusura bakmayın, geç cevap verdiğim için.']
+    ru: ['К какому сроку эту задачу нужно выполнить?']
   },
   'numbers-2': {
-    uz: ['Ön kişi bor bu yerda.'],
-    tr: ['On kişi var burada.'],
-    ru: ['Десять человек здесь.'],
     de: ['Zehn Leute sind hier.'],
     en: ['Here, there are ten people.']
   },
   'apartment-1': {
-    uz: ['Kiçik xonadonda men yaşayman.'],
-    ru: ['В небольшой квартире я живу.'],
-    de: ['In einer kleinen Wohnung wohne ich.'],
-    ar: ['في شقّة صغيرة أسكن.']
+    de: ['In einer kleinen Wohnung wohne ich.']
   },
   'instructions-2': {
     uz: ['Barça hujjatlar yoningizda ekanini boşlaşdan oldin tekşiring.'],
@@ -1006,47 +860,28 @@ export const alternativeOrders = {
     ],
     ar: ['تأكّد من أن جميع الوثائق معك قبل أن تبدأ.'],
     en: ['Make sure you have all the documents before you start.'],
-    tr: [
-      'Bütün belgelerin yanınızda olduğundan başlamadan önce emin olun.',
-      'Bütün belgelerin yanınızda olduğundan emin olun başlamadan önce.'
-    ]
+    tr: ['Bütün belgelerin yanınızda olduğundan başlamadan önce emin olun.']
   },
   'decisions-3': {
     uz: ['Kiçikroq variantdan boşlab, uni ikki haftadan keyin körib çiqsak-çi?'],
-    ru: [
-      'Что, если начнём с более скромного варианта и через две недели вернёмся к нему?',
-      'Что, если начнём с более скромного варианта и вернёмся через две недели к нему?'
-    ],
-    de: [
-      'Wie wäre es, wenn wir kleiner anfangen und in zwei Wochen das Ergebnis besprechen?',
-      'Wie wäre es, wenn wir kleiner anfangen und das Ergebnis besprechen in zwei Wochen?'
-    ],
-    en: ['What if we start with a smaller version and in two weeks review it?'],
-    tr: ['Nasıl olur, daha küçük bir sürümle başlayıp iki hafta sonra değerlendirsek?']
+    ru: ['Что, если начнём с более скромного варианта и через две недели вернёмся к нему?'],
+    de: ['Wie wäre es, wenn wir kleiner anfangen und in zwei Wochen das Ergebnis besprechen?']
   },
   'classroom-phrases-6': {
-    uz: ['Nimani anglatadi bu söz?'],
-    tr: ['Ne anlama geliyor bu kelime?'],
-    ru: ['Что это слово означает?', 'Это слово что означает?', 'Это слово означает что?'],
-    ar: ['هذه الكلمة ماذا تعني؟'],
-    de: ['Dieses Wort bedeutet was?']
+    ru: ['Что это слово означает?', 'Это слово что означает?'],
+    ar: ['هذه الكلمة ماذا تعني؟']
   },
   'phone-call-2': {
     uz: ['Hozir u iş joyida emas.'],
     ru: ['Сейчас её нет на рабочем месте.'],
-    en: ['Right now she’s away from her desk.', 'She’s right now away from her desk.'],
-    de: ['Gerade ist sie nicht an ihrem Platz.', 'Nicht an ihrem Platz ist sie gerade.']
+    en: ['Right now she’s away from her desk.'],
+    de: ['Gerade ist sie nicht an ihrem Platz.']
   },
   'delivery-problem-1': {
     uz: ['Jönatma keça yetkazilgani kuzatiş sahifasida yozilgan.'],
     tr: ['Paketin dün teslim edildiği takip sayfasında yazıyor.'],
     ar: ['صفحة التتبّع تشير إلى أنّ الطرد سُلّم أمس.'],
     de: ['Das Paket wurde laut Sendungsverfolgung gestern zugestellt.']
-  },
-  'colors-1': {
-    uz: ['Qanday rangda bu piyola?'],
-    en: ['This cup is what color?'],
-    de: ['Diese Tasse hat welche Farbe?']
   },
   'coach-trip-3': {
     uz: ['Keyingi qatnovga çiptamni almaştirsam böladimi?'],
@@ -1063,11 +898,7 @@ export const alternativeOrders = {
     tr: ['Ne kadara mal olacağını onarıma başlamadan önce söyleyebilir misiniz?']
   },
   'meeting-summary-1': {
-    uz: [
-      'Bu taklifni jamoa muhokama qildi, lekin hali bir qarorga kelmadi.',
-      'Jamoa bu taklifni muhokama qildi, lekin bir qarorga hali kelmadi.',
-      'Bu taklifni jamoa muhokama qildi, lekin bir qarorga hali kelmadi.'
-    ],
+    uz: ['Jamoa bu taklifni muhokama qildi, lekin bir qarorga hali kelmadi.'],
     en: ['The team discussed the proposal but hasn’t yet made a decision.'],
     ru: [
       'Команда обсудила предложение, но решения пока не приняла.',
@@ -1079,40 +910,19 @@ export const alternativeOrders = {
       'ناقش الفريق المقترح، لكنّه لم يتّخذ بعد قرارًا.',
       'الفريق ناقش المقترح، لكنّه لم يتّخذ بعد قرارًا.'
     ],
-    tr: [
-      'Öneriyi ekip tartıştı ama henüz bir karar vermedi.',
-      'Ekip öneriyi tartıştı ama bir karar vermedi henüz.',
-      'Öneriyi ekip tartıştı ama bir karar vermedi henüz.'
-    ],
     de: ['Den Vorschlag hat das Team besprochen, aber noch keine Entscheidung getroffen.']
   },
-  'belongings-1': {
-    uz: ['Mening sumkam bu.'],
-    tr: ['Benim çantam bu.'],
-    ru: ['Это сумка моя.'],
-    ar: ['حقيبتي هذه.'],
-    de: ['Meine Tasche ist das.']
-  },
   'home-chores-6': {
-    uz: ['Işimiz tugadi, dam olamiz endi.'],
     de: ['Wir sind fertig; wir können uns jetzt ausruhen.'],
     en: ['We have finished; we can rest now.', 'We have finished. We can now rest.']
   },
-  'wellbeing-4': {
-    uz: ['Bir stakan suv kerak menga.'],
-    ar: ['إلى كوب من الماء أحتاج.'],
-    tr: ['İhtiyacım var bir bardak suya.']
-  },
   'dietary-needs-1': {
-    uz: ['Yonğoqqa allergiya bor menda.'],
-    ru: ['На орехи у меня аллергия.', 'У меня на орехи аллергия.', 'Аллергия у меня на орехи.']
+    ru: ['На орехи у меня аллергия.', 'У меня на орехи аллергия.']
   },
   'changing-plans-2': {
-    uz: ['Yetib boraman yigirma daqiqadan keyin.'],
     ru: ['Через двадцать минут я приеду.', 'Я через двадцать минут приеду.'],
     en: ['In twenty minutes, I will arrive.'],
     ar: ['بعد عشرين دقيقة سأصل.'],
-    tr: ['Varacağım yirmi dakika sonra.'],
     de: ['In zwanzig Minuten bin ich da.', 'Ich bin da in zwanzig Minuten.']
   },
   'memories-2': {
@@ -1121,14 +931,13 @@ export const alternativeOrders = {
       'Maşinalar ilgari bu köçada kamroq edi.',
       'Bu köçada maşinalar ilgari kamroq edi.'
     ],
-    tr: ['Bu sokakta eskiden daha az araba vardı.', 'Bu sokakta daha az araba vardı eskiden.'],
+    tr: ['Bu sokakta eskiden daha az araba vardı.'],
     en: ['On this street, there used to be fewer cars.'],
     ru: [
       'На этой улице раньше было меньше машин.',
       'Раньше было меньше машин на этой улице.',
       'Машин на этой улице раньше было меньше.',
-      'Раньше машин на этой улице было меньше.',
-      'На этой улице меньше машин было раньше.'
+      'Раньше машин на этой улице было меньше.'
     ],
     ar: [
       'في الماضي كانت السيّارات أقلّ في هذا الشارع.',
@@ -1136,17 +945,12 @@ export const alternativeOrders = {
       'كانت في الماضي السيّارات أقلّ في هذا الشارع.',
       'في هذا الشارع في الماضي كانت السيّارات أقلّ.'
     ],
-    de: [
-      'In dieser Straße gab es früher weniger Autos.',
-      'Weniger Autos gab es früher in dieser Straße.',
-      'Früher gab es weniger Autos in dieser Straße.'
-    ]
+    de: ['In dieser Straße gab es früher weniger Autos.', 'Früher gab es weniger Autos in dieser Straße.']
   },
   'news-reports-2': {
-    uz: ['Xabarga köra, kelasi oy quriliş tugaydi.', 'Quriliş kelasi oy tugaydi, xabarga köra.'],
+    uz: ['Xabarga köra, kelasi oy quriliş tugaydi.'],
     tr: [
       'Habere göre gelecek ay inşaat bitecek.',
-      'İnşaat gelecek ay bitecek, habere göre.',
       'İnşaat habere göre gelecek ay bitecek.',
       'Gelecek ay, habere göre, inşaat bitecek.'
     ],
@@ -1181,22 +985,13 @@ export const alternativeOrders = {
     ],
     ru: [
       'Пишу, поскольку в согласованный срок мой заказ не прибыл.',
-      'Поскольку мой заказ не прибыл в согласованный срок, пишу.',
       'Пишу, поскольку мой заказ в согласованный срок не прибыл.'
     ],
-    en: [
-      'Because my order did not arrive on the agreed date, I am writing.',
-      'I am writing because on the agreed date my order did not arrive.'
-    ],
-    ar: [
-      'أكتب إليكم لأنّ طلبي في الموعد المتّفق عليه لم يصل.',
-      'لأنّ طلبي لم يصل في الموعد المتّفق عليه، أكتب إليكم.'
-    ]
+    en: ['Because my order did not arrive on the agreed date, I am writing.'],
+    ar: ['لأنّ طلبي لم يصل في الموعد المتّفق عليه، أكتب إليكم.']
   },
   'where-things-are-1': {
-    uz: ['Daftar ustida ruçka.'],
-    de: ['Auf dem Heft liegt der Stift.'],
-    ru: ['На тетради лежит ручка.']
+    de: ['Auf dem Heft liegt der Stift.']
   },
   'telling-time-3': {
     uz: ['Soat beşda dars boşlanadi.'],
@@ -1209,7 +1004,7 @@ export const alternativeOrders = {
   'takeaway-5': {
     uz: ['Iltimos, menga qoşiq ham bering.'],
     ar: ['من فضلك، أعطني ملعقة أيضًا.'],
-    tr: ['Lütfen, bana bir de kaşık verin.', 'Bir de kaşık verin bana, lütfen.'],
+    tr: ['Lütfen, bana bir de kaşık verin.'],
     de: ['Geben Sie mir auch einen Löffel, bitte.'],
     ru: [
       'Пожалуйста, дайте мне ещё и ложку.',
@@ -1217,27 +1012,15 @@ export const alternativeOrders = {
       'Дайте, пожалуйста, мне ещё и ложку.'
     ]
   },
-  'inside-a-building-1': {
-    uz: ['Qaysi qavatda bu bölim?'],
-    tr: ['Hangi katta bu bölüm?'],
-    ru: ['Этот отдел на каком этаже?']
-  },
   'paying-for-things-2': {
-    uz: ['Bankomat bormi yaqin atrofda?'],
-    tr: ['Bankamatik var mı yakınlarda?'],
     de: ['Gibt es einen Geldautomaten in der Nähe?'],
     ru: ['Есть поблизости банкомат?', 'Банкомат есть поблизости?']
   },
   'describing-people-2': {
-    uz: ['Juda xotirjam odam u.'],
-    tr: ['Çok sakin bir insan o.'],
-    de: ['Ein sehr ruhiger Mensch ist er.'],
-    ru: ['Он человек очень спокойный.', 'Очень спокойный он человек.']
+    ru: ['Он человек очень спокойный.']
   },
   'apologising-6': {
-    uz: ['Oldindan xabar beraman bundan keyin.'],
     ar: ['سأخبرك مسبقًا من الآن فصاعدًا.'],
-    tr: ['Önceden haber vereceğim bundan sonra.', 'Bundan sonra haber vereceğim önceden.'],
     de: ['Ich sage von jetzt an vorher Bescheid.'],
     en: ['I will let you know in advance from now on.', 'I will, from now on, let you know in advance.']
   },
@@ -1250,10 +1033,7 @@ export const alternativeOrders = {
     de: ['Danke, ich brauche keine Tüte.']
   },
   'apartment-4': {
-    uz: ['Ikkita stul bor deraza yonida.', 'Ikkita stul deraza yonida bor.'],
     en: ['By the window there are two chairs.'],
-    tr: ['İki sandalye var pencerenin yanında.', 'İki sandalye pencerenin yanında var.'],
-    ru: ['Два стула стоят у окна.'],
     ar: ['بجانب النافذة هناك كرسيّان.'],
     de: ['Zwei Stühle stehen am Fenster.']
   },
@@ -1263,24 +1043,16 @@ export const alternativeOrders = {
       'Schicken Sie es an diese Adresse, wenn Sie das Formular ausgefüllt haben.',
       'Schicken Sie es, wenn Sie das Formular ausgefüllt haben, an diese Adresse.'
     ],
-    uz: [
-      'Uni şu manzilga yuboring, blankni töldirgaç.',
-      'Blankni töldirgaç, şu manzilga uni yuboring.',
-      'Şu manzilga uni yuboring, blankni töldirgaç.'
-    ],
-    ru: ['Отправьте его по этому адресу, заполнив бланк.', 'По этому адресу отправьте его, заполнив бланк.'],
+    uz: ['Blankni töldirgaç, şu manzilga uni yuboring.'],
+    ru: ['Отправьте его по этому адресу, заполнив бланк.'],
     ar: ['أرسلها إلى هذا العنوان بعد ملء الاستمارة.', 'أرسلها بعد ملء الاستمارة إلى هذا العنوان.'],
-    tr: [
-      'Bu adrese gönderin formu doldurduktan sonra.',
-      'Bu adrese formu doldurduktan sonra gönderin.',
-      'Formu doldurduktan sonra gönderin bu adrese.'
-    ]
+    tr: ['Bu adrese formu doldurduktan sonra gönderin.']
   },
   'free-time-2': {
     en: ['On Sundays I go for a walk.'],
     ru: ['Я хожу гулять по воскресеньям.'],
     ar: ['أيّام الأحد أخرج للتنزّه.'],
-    tr: ['Yürüyüşe pazar günleri çıkarım.', 'Yürüyüşe çıkarım pazar günleri.'],
+    tr: ['Yürüyüşe pazar günleri çıkarım.'],
     de: ['Ich gehe sonntags spazieren.']
   },
   'delivery-problem-3': {
@@ -1308,8 +1080,7 @@ export const alternativeOrders = {
     en: ['If anything changes, I will let you know.'],
     de: ['Falls sich etwas ändert, gebe ich Ihnen Bescheid.'],
     ru: ['Я сообщу, если что-то изменится.'],
-    ar: ['إذا تغيّر شيء، سأخبرك.'],
-    tr: ['Size bir değişiklik olursa haber vereceğim.', 'Size haber vereceğim bir değişiklik olursa.']
+    tr: ['Size bir değişiklik olursa haber vereceğim.']
   },
   'memories-6': { en: ['I would like to see my old friends next time I visit.'] },
   'learning-strategies-5': { en: ['I will check my progress and adjust my method after a week.'] },
@@ -1317,13 +1088,8 @@ export const alternativeOrders = {
   'short-update-6': {
     en: ['At the next meeting, I would like five minutes.'],
     ar: ['في الاجتماع المقبل أطلب خمس دقائق.'],
-    tr: [
-      'Beş dakika rica ediyorum bir sonraki toplantıda.',
-      'Bir sonraki toplantıda rica ediyorum beş dakika.'
-    ],
     de: [
       'In der nächsten Besprechung hätte ich gern fünf Minuten.',
-      'Fünf Minuten hätte ich gern in der nächsten Besprechung.',
       'Ich hätte in der nächsten Besprechung gern fünf Minuten.',
       'Ich hätte gern in der nächsten Besprechung fünf Minuten.'
     ]
@@ -1339,30 +1105,13 @@ export const alternativeOrders = {
   'opinions-2': {
     ru: ['Я с вами согласен в этом.', 'Я с вами согласна в этом.']
   },
-  'problems-2': {
-    ru: ['Номер с двумя кроватями я просил.', 'Номер с двумя кроватями я просила.'],
-    de: ['Um ein Zimmer mit zwei Betten hatte ich gebeten.'],
-    tr: ['İstemiştim iki yataklı bir oda.']
-  },
   'travel-5': { ru: ['На встречу я немного опоздаю.'] },
   'numbers-4': { ru: ['У вас какой номер телефона?'] },
-  'hotel-5': {
-    ru: ['Есть балкон в номере, который я забронировал.', 'Есть балкон в номере, который я забронировала.'],
-    de: ['Einen Balkon hat das Zimmer, das ich gebucht habe.'],
-    uz: ['Balkoni bor men band qilgan xonaning.']
-  },
   'decisions-5': { ru: ['Чтобы у всех была одна и та же информация, давайте запишем наше решение.'] },
-  'classroom-phrases-1': { ru: ['Есть у меня вопрос.'] },
   'free-time-4': {
     ru: ['В свободное время чем вы занимаетесь?'],
     ar: ['في وقت فراغك ماذا تفعل؟'],
-    tr: ['Ne yaparsınız boş zamanınızda?'],
     en: ['In your free time, what do you do?']
-  },
-  'cooking-1': {
-    uz: ['Uçta pomidor kerak bizga.', 'Uçta pomidor bizga kerak.'],
-    ru: ['Три помидора нам нужны.'],
-    ar: ['إلى ثلاث حبّات من الطماطم نحتاج.']
   },
   'post-office-4': {
     ru: [
@@ -1370,9 +1119,7 @@ export const alternativeOrders = {
       'Вы не могли бы дать мне номер отслеживания?',
       'Вы не могли бы мне дать номер отслеживания?',
       'Номер отслеживания вы не могли бы мне дать?'
-    ],
-    tr: ['Verebilir misiniz takip numarasını?'],
-    uz: ['Bera olasizmi jönatmani kuzatiş raqamini?']
+    ]
   },
   'delivery-problem-4': {
     ru: ['Не могли бы вы отправить замену, если посылку не удастся найти?', 'Вы не могли бы отправить замену, если посылку не удастся найти?', 'Если посылку не удастся найти, вы не могли бы отправить замену?'],
@@ -1388,20 +1135,12 @@ export const alternativeOrders = {
       'Делает этот автобус остановки по пути?',
       'Этот автобус остановки делает по пути?'
     ],
-    ar: [
-      'هل هذه الحافلة تتوقّف في الطريق؟',
-      'هل في الطريق تتوقّف هذه الحافلة؟',
-      'هل تتوقّف في الطريق هذه الحافلة؟',
-      'هل هذه الحافلة في الطريق تتوقّف؟'
-    ],
-    tr: ['Yol üzerinde bu otobüs duruyor mu?', 'Bu otobüs duruyor mu yol üzerinde?'],
-    uz: ['Yölda bu avtobus töxtaydimi?', 'Bu avtobus töxtaydimi yölda?'],
-    en: ['On the way, does this bus make any stops?']
+    ar: ['هل هذه الحافلة تتوقّف في الطريق؟', 'هل تتوقّف في الطريق هذه الحافلة؟'],
+    tr: ['Yol üzerinde bu otobüs duruyor mu?'],
+    uz: ['Yölda bu avtobus töxtaydimi?']
   },
   'community-garden-5': { ru: ['Мы собрали в этом году больше помидоров, чем раньше.'] },
   'belongings-6': {
-    uz: ['Meniki emas bu daftar.'],
-    ru: ['Не моя эта тетрадь.'],
     de: ['Mir gehört dieses Heft nicht.']
   },
   'home-chores-2': {
@@ -1411,37 +1150,29 @@ export const alternativeOrders = {
       'Свою комнату я убираю сегодня.',
       'Сегодня я свою комнату убираю.'
     ],
-    uz: ['Xonamni bugun yiğiştiraman.', 'Xonamni yiğiştiraman bugun.'],
+    uz: ['Xonamni bugun yiğiştiraman.'],
     en: ['Today I am tidying my room.'],
     ar: ['اليوم أرتّب غرفتي.', 'أرتّب اليوم غرفتي.'],
-    tr: ['Odamı bugün topluyorum.', 'Odamı topluyorum bugün.'],
+    tr: ['Odamı bugün topluyorum.'],
     de: ['Ich räume heute mein Zimmer auf.', 'Mein Zimmer räume ich heute auf.']
   },
   'wellbeing-6': {
     ru: ['Я бы хотел немного отдохнуть.', 'Я бы хотела немного отдохнуть.']
   },
   'dietary-needs-2': {
-    ru: ['Мясо я не ем.', 'Я мясо не ем.'],
-    en: ['Meat, I do not eat.'],
-    de: ['Kein Fleisch esse ich.'],
-    uz: ['Göşt men yemayman.'],
-    ar: ['لا آكل أنا اللحم.']
+    ru: ['Мясо я не ем.', 'Я мясо не ем.']
   },
   'city-services-2': {
-    uz: ['Soat neçada yopiladi bu yer?', 'Soat neçada bu yer yopiladi?'],
-    ru: ['Здесь во сколько закрываются?'],
-    ar: ['يغلق هذا المكان في أيّ ساعة؟', 'هذا المكان في أيّ ساعة يغلق؟'],
-    tr: ['Saat kaçta kapanıyor burası?']
+    uz: ['Soat neçada bu yer yopiladi?'],
+    ar: ['هذا المكان في أيّ ساعة يغلق؟']
   },
   'airport-help-2': {
     ru: ['На багажной ленте не появился мой чемодан.'],
     de: ['Auf dem Gepäckband ist mein Koffer nicht angekommen.']
   },
   'travel-options-4': {
-    ru: ['Одна пересадка нужна в более дешёвом варианте.'],
     de: ['Man muss bei der günstigeren Verbindung einmal umsteigen.'],
-    ar: ['الخيار الأرخص يتطلّب تغيير وسيلة النقل مرّة واحدة.'],
-    uz: ['Bir marta almaşib ötiş kerak arzonroq variantda.']
+    ar: ['الخيار الأرخص يتطلّب تغيير وسيلة النقل مرّة واحدة.']
   },
   'memories-3': {
     ru: ['Район сильно изменился с тех пор, как я уехал.', 'Район сильно изменился с тех пор, как я уехала.']
@@ -1452,13 +1183,8 @@ export const alternativeOrders = {
       'Прошу деньги вернуть, если товара нет в наличии.',
       'Если товара в наличии нет, прошу вернуть деньги.'
     ],
-    uz: ['Pulimni qaytarişingizni sörayman, mahsulot mavjud bölmasa.'],
     en: ['I would like a refund if the product is unavailable.'],
-    tr: ['Ücretin iadesini rica ediyorum ürün mevcut değilse.'],
-    de: [
-      'Ich bitte um eine Rückerstattung, falls das Produkt nicht verfügbar ist.',
-      'Um eine Rückerstattung bitte ich, falls das Produkt nicht verfügbar ist.'
-    ]
+    de: ['Ich bitte um eine Rückerstattung, falls das Produkt nicht verfügbar ist.']
   },
   'learning-strategies-2': {
     ru: [
@@ -1477,65 +1203,48 @@ export const alternativeOrders = {
       'Gap içida yangi sözlarni takrorlayman, alohida emas.',
       'Alohida emas, gap içida yangi sözlarni takrorlayman.'
     ],
-    en: [
-      'In sentences I review new words rather than on their own.',
-      'Rather than on their own, I review new words in sentences.'
-    ],
+    en: ['Rather than on their own, I review new words in sentences.'],
     ar: [
       'في جمل أراجع الكلمات الجديدة بدلًا من مراجعتها منفردة.',
       'أراجع في جمل الكلمات الجديدة بدلًا من مراجعتها منفردة.'
     ],
     de: [
       'Neue Wörter wiederhole ich in Sätzen statt einzeln.',
-      'Statt einzeln wiederhole ich neue Wörter in Sätzen.',
       'In Sätzen wiederhole ich neue Wörter statt einzeln.',
       'In Sätzen statt einzeln wiederhole ich neue Wörter.'
     ]
   },
   'where-things-are-4': {
-    uz: ['Eşik oldida muşuk turibdi.', 'Muşuk turibdi eşik oldida.'],
-    ru: ['Перед дверью стоит кот.'],
-    ar: ['تقف القطّة أمام الباب.'],
-    tr: ['Kapının önünde kedi duruyor.', 'Kedi duruyor kapının önünde.'],
-    en: ['In front of the door, the cat is standing.', 'Standing in front of the door is the cat.']
+    ar: ['تقف القطّة أمام الباب.']
   },
   'telling-time-5': {
-    ru: ['Немного времени мне нужно.', 'Мне немного времени нужно.', 'Нужно мне немного времени.'],
-    uz: ['Biroz vaqt menga kerak.', 'Biroz vaqt kerak menga.'],
-    de: ['Etwas Zeit brauche ich.'],
-    ar: ['إلى قليل من الوقت أحتاج.'],
-    tr: ['İhtiyacım var biraz zamana.']
+    ru: ['Мне немного времени нужно.']
   },
   'takeaway-1': {
     ru: ['Я это возьму с собой.'],
-    uz: ['Özim bilan buni olib ketaman.', 'Özim bilan olib ketaman buni.']
+    uz: ['Özim bilan buni olib ketaman.']
   },
   'paying-for-things-4': {
     ru: ['В цену включён налог?'],
-    de: ['Ist im Preis die Steuer enthalten?'],
-    en: ['In the price, is tax included?']
+    de: ['Ist im Preis die Steuer enthalten?']
   },
   'apologising-4': { ru: ['Я сегодня же исправлю это.'] },
   'short-update-2': {
-    uz: ['Ikki narsa ötgan haftadan beri özgardi.', 'Ikki narsa özgardi ötgan haftadan beri.'],
+    uz: ['Ikki narsa ötgan haftadan beri özgardi.'],
     en: ['Since last week, two things have changed.'],
     ru: ['Две вещи изменились с прошлой недели.'],
     ar: ['منذ الأسبوع الماضي تغيّر أمران.'],
     tr: ['İki şey geçen haftadan beri değişti.'],
     de: ['Zwei Dinge haben sich seit letzter Woche geändert.']
   },
-  'introductions-3': { ar: ['أنت من أين؟'] },
   'plans-2': { ar: ['في الساعة السادسة لنلتقِ.'] },
   'family-2': {
     ar: ['تذهب أختي الصغرى إلى المدرسة.'],
-    tr: ['Okula küçük kız kardeşim gidiyor.'],
-    de: ['Zur Schule geht meine jüngere Schwester.'],
-    ru: ['В школу ходит моя младшая сестра.', 'Моя младшая сестра в школу ходит.']
+    ru: ['Моя младшая сестра в школу ходит.']
   },
   'problems-5': { ar: ['إذا لزم الأمر، يمكنني الانتظار.'] },
   'compare-5': {
     ar: ['إذا استقللنا سيارة أجرة واحدة، يمكننا توفير المال.'],
-    uz: ['Pulni tejaymiz, bitta taksida borsak.', 'Bitta taksida borsak, tejaymiz pulni.'],
     en: ['By sharing a taxi, we can save money.'],
     ru: [
       'Сэкономим деньги, если поедем на одном такси.',
@@ -1543,26 +1252,13 @@ export const alternativeOrders = {
       'Сэкономим деньги, если на одном такси поедем.',
       'Если поедем на одном такси, деньги сэкономим.'
     ],
-    tr: ['Tasarruf edebiliriz aynı taksiye binersek.'],
-    de: [
-      'Wenn wir uns ein Taxi teilen, können wir Geld sparen.',
-      'Geld können wir sparen, wenn wir uns ein Taxi teilen.'
-    ]
+    de: ['Wenn wir uns ein Taxi teilen, können wir Geld sparen.']
   },
   'changing-plans-5': { ar: ['لنلتقِ إذًا في الساعة العاشرة.'] },
-  'directions-1': { tr: ['Nerede tren istasyonu?'] },
   'directions-5': {
-    uz: ['Markazga qaysi avtobus boradi?', 'Qaysi avtobus boradi markazga?'],
-    tr: ['Şehir merkezine hangi otobüs gider?', 'Hangi otobüs gider şehir merkezine?'],
+    uz: ['Markazga qaysi avtobus boradi?'],
+    tr: ['Şehir merkezine hangi otobüs gider?'],
     ru: ['В центр какой автобус идёт?', 'Какой автобус в центр идёт?']
-  },
-  'instructions-5': { tr: ['Ne olduğunu bana bildirin, bir sorunla karşılaşırsanız.'] },
-  'phone-call-3': { tr: ['Bir mesaj bırakabilir miyim ona?'] },
-  'home-chores-3': { tr: ['Çamaşır yıkarız cumartesi günleri.'] },
-  'city-services-1': {
-    tr: ['Nerede en yakın eczane?'],
-    uz: ['Qayerda eng yaqin dorixona?'],
-    ru: ['Ближайшая аптека где?', 'Где аптека ближайшая?']
   },
   'formal-requests-6': { tr: ['Şimdiden bu konuyu çözmekteki yardımınız için teşekkür ederim.'] },
   'evaluating-evidence-2': { tr: ['Genel bir sonuca tek bir örneğe dayanarak varmamalıyız.'] },
@@ -1571,21 +1267,14 @@ export const alternativeOrders = {
     tr: ['Ayrı bir kaba koyun, lütfen.'],
     de: ['Tun Sie es bitte in eine eigene Schachtel.', 'Tun Sie es in eine eigene Schachtel, bitte.'],
     uz: ['Alohida idişga soling, iltimos.'],
-    en: ['Put it in a separate box, please.', 'Put it, please, in a separate box.'],
+    en: ['Put it in a separate box, please.'],
     ru: ['Пожалуйста, положите в отдельную коробку.', 'Положите в отдельную коробку, пожалуйста.']
   },
-  'meal-3': { tr: ['Kuruyemiş var mı bu yemekte?', 'Kuruyemiş bu yemekte var mı?'] },
   'describing-people-1': {
-    tr: ['Benden uzun küçük kız kardeşim.'],
-    ru: ['Моя младшая сестра меня выше.'],
-    de: ['Größer als ich ist meine jüngere Schwester.']
+    ru: ['Моя младшая сестра меня выше.']
   },
   'apologising-1': {
-    tr: ['Özür dilerim gecikme için.'],
-    uz: ['Uzr sörayman keçikkanim uçun.'],
-    en: ['For the delay, I apologize.'],
-    ru: ['За задержку прошу прощения.', 'Прошу за задержку прощения.'],
-    ar: ['عن التأخير أعتذر.'],
+    ru: ['За задержку прошу прощения.'],
     de: ['Für die Verspätung entschuldige ich mich.']
   },
   'shopping-6': {
@@ -1597,14 +1286,10 @@ export const alternativeOrders = {
     tr: ['Teşekkürler, sadece bakıyorum.']
   },
   'belongings-3': {
-    de: ['Auf dem Tisch liegt das Buch.'],
-    ru: ['На столе книга.'],
-    en: ['On the table is the book.']
+    de: ['Auf dem Tisch liegt das Buch.']
   },
   'inside-a-building-5': {
-    de: ['Am Ende des Flurs ist die Tür.'],
-    en: ['At the end of the corridor is the door.'],
-    ru: ['В конце коридора дверь.']
+    de: ['Am Ende des Flurs ist die Tür.']
   },
   'problems-6': {
     de: ['Sobald Sie etwas erfahren, geben Sie mir Bescheid.'],
@@ -1618,62 +1303,33 @@ export const alternativeOrders = {
       'Falls sich etwas ändert, sagen Sie mir Bescheid.',
       'Sagen Sie mir, falls sich etwas ändert, Bescheid.'
     ],
-    uz: ['Menga ayting, biror özgariş bölsa.', 'Biror özgariş bölsa, ayting menga.'],
     en: ['If anything changes, let me know.'],
-    ru: [
-      'Если что-нибудь изменится, сообщите мне.',
-      'Сообщите мне, если изменится что-нибудь.',
-      'Если что-нибудь изменится, мне сообщите.'
-    ],
-    tr: ['Bana haber verin bir değişiklik olursa.', 'Bir değişiklik olursa haber verin bana.']
+    ru: ['Если что-нибудь изменится, сообщите мне.', 'Сообщите мне, если изменится что-нибудь.']
   },
   'appointment-2': {
     de: ['Etwas ist mir dazwischengekommen. Ich kann nicht kommen.'],
-    ru: [
-      'Срочное дело возникло, и я не смогу прийти.',
-      'Возникло срочное дело, и прийти я не смогу.',
-      'Срочное дело возникло, и прийти я не смогу.'
-    ]
+    ru: ['Возникло срочное дело, и прийти я не смогу.']
   },
   'apartment-2': {
-    de: ['Neben dem Wohnzimmer ist die Küche.'],
-    en: ['Next to the living room is the kitchen.']
+    de: ['Neben dem Wohnzimmer ist die Küche.']
   },
   'phone-call-1': { de: ['Könnte ich mit Mira sprechen, bitte?'] },
   'feedback-6': { de: ['Bevor wir sie abschicken, schauen wir uns die überarbeitete Fassung gemeinsam an.'] },
   'meeting-summary-6': {
     de: ['Setzen Sie ihn auf die Tagesordnung der nächsten Besprechung, falls ein Punkt noch offen ist.'],
-    uz: [
-      'Uni keyingi yiğiliş kun tartibiga qöşing, agar biror masala oçiq qolgan bölsa.',
-      'Agar biror masala oçiq qolgan bölsa, keyingi yiğiliş kun tartibiga uni qöşing.'
-    ],
-    en: ['Put it on the agenda for the next meeting if any issue is still unresolved.']
+    uz: ['Agar biror masala oçiq qolgan bölsa, keyingi yiğiliş kun tartibiga uni qöşing.']
   },
   'where-things-are-2': {
-    de: ['Unter dem Tisch ist die Tasche.'],
-    en: ['Under the table is the bag.'],
-    ru: ['Под столом сумка.'],
-    ar: ['تحت الطاولة الحقيبة.']
+    de: ['Unter dem Tisch ist die Tasche.']
   },
   'telling-time-4': {
-    de: ['Eine halbe Stunde haben wir gewartet.'],
-    en: ['For half an hour, we waited.']
+    de: ['Eine halbe Stunde haben wir gewartet.']
   },
-  'introductions-4': { uz: ['Şu yerda men yaşayman.', 'Men yaşayman şu yerda.'] },
   'introductions-6': {
-    ru: ['Я новый язык учу.', 'Новый язык я учу.'],
-    de: ['Eine neue Sprache lerne ich.'],
-    ar: ['أتعلّم أنا لغة جديدة.'],
-    tr: ['Öğreniyorum yeni bir dil.']
-  },
-  'family-1': {
-    uz: ['Mening akam bu.'],
-    tr: ['Benim ağabeyim bu.'],
-    ar: ['أخي الأكبر هذا.'],
-    de: ['Mein älterer Bruder ist das.']
+    ru: ['Я новый язык учу.']
   },
   'story-1': {
-    uz: ['Avtobusga keça yetolmadim.', 'Avtobusga yetolmadim keça.', 'Keça yetolmadim avtobusga.'],
+    uz: ['Avtobusga keça yetolmadim.'],
     en: ['I missed the bus yesterday.'],
     ru: [
       'Я вчера опоздал на автобус.',
@@ -1685,12 +1341,10 @@ export const alternativeOrders = {
       'Я на автобус вчера опоздал.',
       'Я на автобус вчера опоздала.',
       'Вчера я на автобус опоздал.',
-      'Вчера я на автобус опоздала.',
-      'На автобус я опоздал вчера.',
-      'На автобус я опоздала вчера.'
+      'Вчера я на автобус опоздала.'
     ],
     ar: ['فاتتني الحافلة أمس.', 'فاتتني أمس الحافلة.'],
-    tr: ['Otobüsü dün kaçırdım.', 'Otobüsü kaçırdım dün.'],
+    tr: ['Otobüsü dün kaçırdım.'],
     de: [
       'Ich habe gestern den Bus verpasst.',
       'Den Bus habe ich gestern verpasst.',
@@ -1698,12 +1352,11 @@ export const alternativeOrders = {
     ]
   },
   'opinions-5': {
-    ru: ['Смысл в этом есть, но у меня есть вопрос.', 'В этом смысл есть, но у меня есть вопрос.'],
-    de: ['Das ist ein guter Punkt, aber eine Frage habe ich.']
+    ru: ['Смысл в этом есть, но у меня есть вопрос.', 'В этом смысл есть, но у меня есть вопрос.']
   },
   'problems-1': {
     uz: ['Xatolik bölgan, menimça.', 'Xatolik, menimça, bölgan.'],
-    ru: ['Произошла ошибка, кажется.', 'Кажется, ошибка произошла.', 'Ошибка, кажется, произошла.'],
+    ru: ['Произошла ошибка, кажется.'],
     tr: ['Bir hata olmuş sanırım.', 'Bir hata, sanırım, olmuş.'],
     de: ['Da ist ein Fehler passiert, glaube ich.', 'Da ist, glaube ich, ein Fehler passiert.'],
     en: ['There’s been a mistake, I think.']
@@ -1713,15 +1366,11 @@ export const alternativeOrders = {
       'Вы не могли бы проверить мою бронь?',
       'Не могли бы вы мою бронь проверить?',
       'Вы не могли бы мою бронь проверить?'
-    ],
-    uz: ['Tekşirib bera olasizmi band qilgan xonamni?']
+    ]
   },
   'travel-1': {
-    ru: ['Отменили мой поезд.', 'Поезд мой отменили.'],
-    ar: ['قطاري أُلغي.'],
-    de: ['Ausgefallen ist mein Zug.'],
-    tr: ['İptal edildi trenim.'],
-    uz: ['Bekor qilindi poyezdim.']
+    ru: ['Отменили мой поезд.'],
+    ar: ['قطاري أُلغي.']
   },
   'messages-4': {
     ar: [
@@ -1736,24 +1385,17 @@ export const alternativeOrders = {
     ru: ['Вы не могли бы закрыть дверь?', 'Не могли бы вы дверь закрыть?', 'Вы не могли бы дверь закрыть?']
   },
   'meal-1': {
-    ru: ['Вы какое блюдо посоветуете?', 'Какое блюдо посоветуете вы?'],
-    ar: ['تنصح بأيّ طبق؟']
+    ru: ['Вы какое блюдо посоветуете?']
   },
   'meal-4': {
-    uz: ['Guruç ham şu taom bilan olsam böladimi?', 'Guruç ham olsam böladimi şu taom bilan?'],
-    en: ['With that, could I have rice?'],
-    ar: ['هل يمكنني مع هذا الطبق طلب الأرزّ؟', 'مع هذا الطبق، هل يمكنني طلب الأرزّ؟']
+    uz: ['Guruç ham şu taom bilan olsam böladimi?'],
+    ar: ['هل يمكنني مع هذا الطبق طلب الأرزّ؟']
   },
-  'appointment-6': { tr: ['Teşekkür ederim başka bir saat ayarladığınız için.'] },
   'hotel-3': {
-    tr: ['En geç saat kaçta odadan çıkmam gerekiyor?', 'En geç saat kaçta çıkmam gerekiyor odadan?']
+    tr: ['En geç saat kaçta odadan çıkmam gerekiyor?']
   },
   'decisions-1': {
-    de: [
-      'Wir sind uns beim Ziel einig, aber wir sehen unterschiedliche Wege dorthin.',
-      'Beim Ziel sind wir uns einig, aber unterschiedliche Wege dorthin sehen wir.',
-      'Wir sind uns beim Ziel einig, aber unterschiedliche Wege dorthin sehen wir.'
-    ],
+    de: ['Wir sind uns beim Ziel einig, aber wir sehen unterschiedliche Wege dorthin.'],
     ru: [
       'С целью мы согласны, но по-разному видим, как её достичь.',
       'Мы согласны с целью, но видим по-разному, как её достичь.',
@@ -1763,15 +1405,11 @@ export const alternativeOrders = {
       'على الهدف نتّفق، لكنّنا نختلف حول طريقة الوصول إليه.',
       'نتّفق على الهدف، لكنّنا حول طريقة الوصول إليه نختلف.',
       'على الهدف نتّفق، لكنّنا حول طريقة الوصول إليه نختلف.'
-    ],
-    uz: ['Maqsadimiz bir, lekin turliça köramiz unga erişiş yöllarini.'],
-    tr: ['Hedef konusunda hemfikiriz ama farklı düşünüyoruz ona nasıl ulaşacağımız konusunda.']
+    ]
   },
   'free-time-1': {
     de: ['Musik höre ich gern.', 'Gern höre ich Musik.', 'Ich höre Musik gern.'],
-    ru: ['Я люблю музыку слушать.', 'Слушать музыку я люблю.'],
-    tr: ['Severim müzik dinlemeyi.'],
-    uz: ['Yaxşi köraman musiqa tinglaşni.']
+    ru: ['Я люблю музыку слушать.', 'Слушать музыку я люблю.']
   },
   'cooking-2': {
     ru: ['Вы не могли бы помыть овощи?', 'Не могли бы вы овощи помыть?', 'Вы не могли бы овощи помыть?']
@@ -1795,22 +1433,12 @@ export const alternativeOrders = {
     ]
   },
   'feedback-1': {
-    ru: ['Главная мысль ясно выражена.', 'Ясно выражена главная мысль.'],
-    ar: ['واضحة الفكرة الرئيسية.'],
-    tr: ['Açıkça anlaşılıyor ana fikir.', 'Ana fikir anlaşılıyor açıkça.'],
-    en: ['The main point clearly comes through.'],
-    de: ['Klar kommt der Hauptgedanke rüber.']
+    ru: ['Главная мысль ясно выражена.'],
+    en: ['The main point clearly comes through.']
   },
   'feedback-3': {
-    uz: [
-      'Boşiga mavzuga oid dastlabki ma’lumotlarni köçirsak böladimi?',
-      'Köçirsak böladimi mavzuga oid dastlabki ma’lumotlarni boşiga?'
-    ]
+    uz: ['Boşiga mavzuga oid dastlabki ma’lumotlarni köçirsak böladimi?']
   },
-  'colors-5': {
-    ru: ['Чёрный карандаш у меня есть.', 'Есть у меня чёрный карандаш.', 'У меня чёрный карандаш есть.']
-  },
-  'colors-6': { uz: ['Sariq rangni men yaxşi köraman.', 'Men yaxşi köraman sariq rangni.'] },
   'outdoors-1': {
     uz: ['Havo bugun iliq.'],
     en: ['Today it’s warm.'],
@@ -1819,29 +1447,21 @@ export const alternativeOrders = {
     tr: ['Hava bugün ılık.'],
     de: ['Es ist heute warm.']
   },
-  'outdoors-3': { tr: ['Ağaçların arasından patika geçiyor.', 'Patika geçiyor ağaçların arasından.'] },
   'bakery-1': {
-    uz: ['Bugun bu non yopilganmi?', 'Bugun yopilganmi bu non?', 'Bu non yopilganmi bugun?'],
+    uz: ['Bugun bu non yopilganmi?'],
     ru: [
       'Сегодня испекли этот хлеб?',
       'Этот хлеб сегодня испекли?',
       'Сегодня этот хлеб испекли?',
       'Испекли этот хлеб сегодня?'
     ],
-    tr: ['Bugün mü pişti bu ekmek?', 'Bugün mü bu ekmek pişti?'],
-    de: ['Wurde heute dieses Brot gebacken?'],
-    ar: [
-      'هل خُبز اليوم هذا الرغيف؟',
-      'هل هذا الرغيف خُبز اليوم؟',
-      'هل هذا الرغيف اليوم خُبز؟',
-      'هل اليوم خُبز هذا الرغيف؟'
-    ],
-    en: ['Today, was this bread baked?']
+    tr: ['Bugün mü bu ekmek pişti?'],
+    ar: ['هل خُبز اليوم هذا الرغيف؟', 'هل هذا الرغيف خُبز اليوم؟', 'هل اليوم خُبز هذا الرغيف؟']
   },
   'library-visit-1': {
-    uz: ['Qayerdan luğatlarni topsam böladi?', 'Qayerdan topsam böladi luğatlarni?'],
+    uz: ['Qayerdan luğatlarni topsam böladi?'],
     ru: ['Словари где можно найти?', 'Где словари можно найти?', 'Где можно словари найти?'],
-    tr: ['Nerede bulabilirim sözlükleri?', 'Nerede sözlükleri bulabilirim?']
+    tr: ['Nerede sözlükleri bulabilirim?']
   },
   'coach-trip-2': {
     ru: [
@@ -1860,7 +1480,7 @@ export const alternativeOrders = {
     ]
   },
   'community-garden-1': {
-    uz: ['Qöşnilar bilan bahorda uruğ ekdik.', 'Bahorda uruğ ekdik qöşnilar bilan.'],
+    uz: ['Qöşnilar bilan bahorda uruğ ekdik.'],
     en: [
       'In the spring we planted seeds with our neighbors.',
       'We planted seeds in the spring with our neighbors.',
@@ -1881,24 +1501,15 @@ export const alternativeOrders = {
       'في الربيع زرعنا مع جيراننا البذور.',
       'زرعنا مع جيراننا البذور في الربيع.'
     ],
-    tr: [
-      'Komşularımızla ilkbaharda tohum ektik.',
-      'Komşularımızla tohum ektik ilkbaharda.',
-      'İlkbaharda tohum ektik komşularımızla.'
-    ],
+    tr: ['Komşularımızla ilkbaharda tohum ektik.'],
     de: [
       'Wir haben im Frühling mit unseren Nachbarn Samen gesät.',
       'Mit unseren Nachbarn haben wir im Frühling Samen gesät.',
-      'Wir haben mit unseren Nachbarn im Frühling Samen gesät.',
-      'Samen haben wir im Frühling mit unseren Nachbarn gesät.'
+      'Wir haben mit unseren Nachbarn im Frühling Samen gesät.'
     ]
   },
   'maintenance-1': {
-    uz: [
-      'Jömrak yopiq bölsa ham, suv undan tomçilayapti.',
-      'Undan suv tomçilayapti, jömrak yopiq bölsa ham.',
-      'Suv undan tomçilayapti, jömrak yopiq bölsa ham.'
-    ],
+    uz: ['Jömrak yopiq bölsa ham, suv undan tomçilayapti.'],
     en: ['Even when it’s turned off, the faucet keeps dripping.'],
     ru: [
       'Даже когда кран закрыт, он капает.',
@@ -1915,16 +1526,14 @@ export const alternativeOrders = {
       'Auch dann tropft der Wasserhahn, wenn er zugedreht ist.',
       'Auch dann, wenn er zugedreht ist, tropft der Wasserhahn.'
     ],
-    tr: ['Damlatıyor musluk kapalıyken bile.', 'Kapalıyken bile musluk damlatıyor.']
+    tr: ['Kapalıyken bile musluk damlatıyor.']
   },
   'maintenance-3': {
     ru: [
       'Я могу прислать фото, чтобы вы определили, какая деталь нужна?',
       'Могу я фото прислать, чтобы вы определили, какая деталь нужна?',
       'Могу я прислать фото, чтобы вы определили, какая нужна деталь?'
-    ],
-    uz: ['Surat yuborsam böladimi, qaysi detal kerakligini biliş uçun?'],
-    tr: ['Bir fotoğraf gönderebilir miyim hangi parçanın gerektiğini anlamanız için?']
+    ]
   },
   'meeting-summary-5': {
     ru: [
@@ -1937,32 +1546,18 @@ export const alternativeOrders = {
       'Görevin ne zamana kadar bitmesi gerektiğini ve her görevden kimin sorumlu olduğunu yazın.'
     ]
   },
-  'belongings-4': {
-    ar: ['هل لك هذا المفتاح؟'],
-    tr: ['Sizin mi bu anahtar?']
-  },
-  'belongings-5': { ru: ['Телефон у меня есть.', 'У меня телефон есть.', 'Есть у меня телефон.'] },
   'hosting-meal-5': { tr: ['Teşekkür ederim, her şey çok lezzetli.'] },
   'city-services-5': {
-    en: ['At the back of the building is the entrance.'],
-    ru: ['С задней стороны здания находится вход.'],
     de: ['Auf der Rückseite des Gebäudes ist der Eingang.']
   },
   'airport-help-1': {
-    uz: ['Qaysi eşikdan reysimizga çiqamiz?', 'Qaysi eşikdan çiqamiz reysimizga?'],
-    ru: ['Наш рейс с какого выхода?'],
-    tr: ['Hangi kapıdan kalkıyor uçuşumuz?', 'Hangi kapıdan uçuşumuz kalkıyor?'],
+    uz: ['Qaysi eşikdan reysimizga çiqamiz?'],
+    tr: ['Hangi kapıdan uçuşumuz kalkıyor?'],
     en: ['From which gate does our flight leave?'],
-    ar: ['رحلتنا من أيّ بوّابة تغادر؟', 'من أيّ بوّابة رحلتنا تغادر؟'],
-    de: ['Unser Flug geht von welchem Gate?']
+    ar: ['رحلتنا من أيّ بوّابة تغادر؟', 'من أيّ بوّابة رحلتنا تغادر؟']
   },
   'news-reports-1': {
-    uz: [
-      'Yangi köprik oçilişi haqida mahalliy gazetada yozilgan.',
-      'Mahalliy gazetada yozilgan yangi köprik oçilişi haqida.'
-    ],
-    ar: ['الصحيفة المحلّيّة ذكرت أنّ جسرًا جديدًا سيفتتح.'],
-    tr: ['Yeni bir köprünün açılacağını yerel gazete yazıyor.']
+    ar: ['الصحيفة المحلّيّة ذكرت أنّ جسرًا جديدًا سيفتتح.']
   },
   'news-reports-6': {
     ru: [
@@ -1981,24 +1576,17 @@ export const alternativeOrders = {
   'evaluating-evidence-1': {
     de: [
       'Die Umfrageergebnisse sind hilfreich, aber spiegeln möglicherweise nicht die Meinungen aller Einwohner wider.'
-    ],
-    tr: ['Anket sonuçları yararlı, ancak yansıtmayabilir tüm sakinlerin görüşlerini.']
+    ]
   },
   'evaluating-evidence-4': {
-    uz: [
-      'Muqobil izohlarni ham qaror qilişdan oldin körib çiqaylik.',
-      'Muqobil izohlarni ham körib çiqaylik qaror qilişdan oldin.'
-    ],
+    uz: ['Muqobil izohlarni ham qaror qilişdan oldin körib çiqaylik.'],
     en: ['Before deciding, let us consider alternative explanations.'],
     ru: [
       'Рассмотрим и другие объяснения, прежде чем решать.',
       'Рассмотрим, прежде чем решать, и другие объяснения.'
     ],
     ar: ['قبل اتّخاذ القرار، لننظر في التفسيرات البديلة.', 'لننظر قبل اتّخاذ القرار في التفسيرات البديلة.'],
-    tr: [
-      'Alternatif açıklamaları da karar vermeden önce değerlendirelim.',
-      'Alternatif açıklamaları da değerlendirelim karar vermeden önce.'
-    ],
+    tr: ['Alternatif açıklamaları da karar vermeden önce değerlendirelim.'],
     de: ['Prüfen wir auch andere Erklärungen vor der Entscheidung.']
   },
   'delivery-problem-5': {
@@ -2052,15 +1640,10 @@ export const alternativeOrders = {
     ar: [
       'أؤيّد مقترحكم، لكن بشأن الموعد النهائيّ لديّ مخاوف.',
       'أؤيّد مقترحكم، لكن لديّ بشأن الموعد النهائيّ مخاوف.'
-    ],
-    tr: ['Önerinizi destekliyorum, ancak kaygılarım var son tarih konusunda.'],
-    uz: ['Taklifingizni qöllab-quvvatlayman, ammo xavotirim bor muddat borasida.']
+    ]
   },
   'negotiating-priorities-3': {
-    uz: [
-      'Bu vazifani qöşimça vaqt berilişi şarti bilan olaman.',
-      'Bu vazifani olaman qöşimça vaqt berilişi şarti bilan.'
-    ],
+    uz: ['Bu vazifani qöşimça vaqt berilişi şarti bilan olaman.'],
     ru: [
       'При условии, что мне дадут больше времени, я могу взять эту задачу.',
       'Я могу эту задачу взять при условии, что мне дадут больше времени.',
@@ -2069,33 +1652,25 @@ export const alternativeOrders = {
   },
   'telling-time-1': {
     uz: ['Soat hozir uç.'],
-    ru: ['Три часа сейчас.'],
     ar: ['الآن الساعة الثالثة.', 'الساعة الثالثة الآن.'],
-    tr: ['Şu an saat üç.', 'Saat üç şu an.']
+    tr: ['Şu an saat üç.']
   },
   'paying-for-things-1': {
-    ru: ['Карты вы принимаете?'],
-    tr: ['Kabul ediyor musunuz kart?']
+    ru: ['Карты вы принимаете?']
   },
   'paying-for-things-3': {
     ru: [
       'Вы не могли бы разменять эту купюру?',
       'Не могли бы вы эту купюру разменять?',
       'Вы не могли бы эту купюру разменять?'
-    ],
-    uz: ['Maydalab bera olasizmi bu pulni?']
+    ]
   },
   'describing-people-4': {
     uz: ['U boşqalarga har doim yordam beradi.', 'Har doim u boşqalarga yordam beradi.'],
     tr: ['O başkalarına her zaman yardım eder.', 'Her zaman o başkalarına yardım eder.']
   },
   'apologising-3': {
-    ru: [
-      'Я не хотел, чтобы вышло так.',
-      'Я не хотела, чтобы вышло так.',
-      'Не хотел я, чтобы так вышло.',
-      'Не хотела я, чтобы так вышло.'
-    ]
+    ru: ['Я не хотел, чтобы вышло так.', 'Я не хотела, чтобы вышло так.']
   },
   'short-update-1': {
     uz: ['Biz, qisqasi, rejadan orqada emasmiz.'],
@@ -2104,67 +1679,36 @@ export const alternativeOrders = {
       'Мы идём по плану, коротко говоря.',
       'Коротко говоря, мы по плану идём.'
     ],
-    ar: ['نحن ضمن الجدول الزمنيّ باختصار.'],
-    tr: ['Planın gerisinde değiliz kısacası.'],
     de: ['Kurz gesagt liegen wir im Zeitplan.']
   },
   'short-update-3': {
-    ar: ['الجزء الأوّل انتهى والثاني قيد العمل.'],
-    en: [
-      'The first is finished and the second part is underway.',
-      'The second is underway and the first part is finished.'
-    ]
-  },
-  'greetings-6': {
-    tr: ['Görüşürüz yarın!'],
-    ar: ['غدًا أراك!']
+    ar: ['الجزء الأوّل انتهى والثاني قيد العمل.']
   },
   'introductions-2': {
-    ru: ['Вас как зовут?', 'Как зовут вас?'],
-    uz: ['Nima ismingiz?']
+    ru: ['Вас как зовут?']
   },
   'colors-3': {
-    uz: ['Meniki qizil kitob.'],
-    en: ['Mine is the red book.'],
-    ar: ['لي الكتاب الأحمر.'],
     de: ['Mir gehört das rote Buch.']
   },
   'apartment-5': {
-    en: ['Upstairs is the bathroom.'],
-    ru: ['На верхнем этаже ванная.'],
-    ar: ['في الطابق العلويّ الحمّام.'],
     de: ['Oben ist das Badezimmer.']
   },
   'wellbeing-5': {
-    ru: ['Голова у меня болит.', 'У меня голова болит.', 'Болит у меня голова.', 'Голова болит у меня.'],
-    tr: ['Ağrıyor başım.'],
-    de: ['Kopfschmerzen habe ich.'],
-    uz: ['Oğriyapti boşim.']
+    ru: ['Голова у меня болит.', 'У меня голова болит.', 'Болит у меня голова.']
   },
   'cooking-4': {
-    ru: ['Немного соли добавьте.', 'Соли добавьте немного.', 'Добавьте соли немного.'],
-    tr: ['Ekleyin biraz tuz.'],
-    de: ['Geben Sie dazu etwas Salz.', 'Etwas Salz geben Sie dazu.', 'Dazu geben Sie etwas Salz.'],
-    uz: ['Soling ozgina tuz.']
+    de: ['Geben Sie dazu etwas Salz.', 'Dazu geben Sie etwas Salz.']
   },
   'hosting-meal-2': {
     ru: ['Сколько гостей придёт?'],
     uz: ['Mehmon neçta keladi?']
   },
   'takeaway-6': {
-    uz: ['Şu yerda hisobni tölayman.', 'Hisobni tölayman şu yerda.', 'Şu yerda tölayman hisobni.'],
-    en: ['Here I will pay.'],
-    ru: ['Здесь я заплачу.', 'Я здесь заплачу.'],
-    ar: ['هنا سأدفع.'],
-    tr: ['Ödeyeceğim burada.'],
+    uz: ['Şu yerda hisobni tölayman.'],
+    ru: ['Я здесь заплачу.'],
     de: ['Hier zahle ich.']
   },
   'appointment-4': {
-    uz: [
-      'Vaqtingiz bormi çorşanba kuni ertalab?',
-      'Çorşanba kuni vaqtingiz bormi ertalab?',
-      'Çorşanba kuni vaqtingiz ertalab bormi?'
-    ],
     en: ['On Wednesday morning, are you free?'],
     ru: [
       'В среду утром вы свободны?',
@@ -2173,43 +1717,30 @@ export const alternativeOrders = {
       'Вы свободны утром в среду?'
     ],
     ar: ['صباح الأربعاء، هل لديك وقت؟', 'هل لديك صباح الأربعاء وقت؟', 'هل صباح الأربعاء لديك وقت؟'],
-    tr: ['Müsait misiniz çarşamba sabahı?'],
     de: ['Haben Sie Zeit am Mittwochmorgen?']
   },
   'inside-a-building-3': {
-    uz: ['Lift bormi bu yerda?'],
     ru: ['Есть здесь лифт?', 'Здесь лифт есть?', 'Лифт здесь есть?', 'Есть лифт здесь?'],
-    ar: ['هل يوجد هنا مصعد؟', 'هل هنا يوجد مصعد؟', 'هنا، هل يوجد مصعد؟'],
-    tr: ['Asansör var mı burada?'],
-    de: ['Gibt es einen Aufzug hier?'],
-    en: ['Here, is there an elevator?']
+    ar: ['هل يوجد هنا مصعد؟', 'هل هنا يوجد مصعد؟'],
+    de: ['Gibt es einen Aufzug hier?']
   },
   'shopping-2': {
-    uz: ['Çek menga kerak.', 'Çek kerak menga.'],
-    ru: ['Чек мне нужен.', 'Мне чек нужен.'],
-    de: ['Einen Kassenbon brauche ich.'],
-    tr: ['İhtiyacım var fişe.']
+    ru: ['Мне чек нужен.']
   },
   'hotel-2': {
-    uz: ['Narxga nonuşta kiradimi?', 'Nonuşta kiradimi narxga?'],
-    en: ['In the price, is breakfast included?'],
+    uz: ['Narxga nonuşta kiradimi?'],
     ru: ['В стоимость входит завтрак?', 'Завтрак в стоимость входит?', 'Входит завтрак в стоимость?'],
-    tr: ['Fiyata kahvaltı dâhil mi?', 'Kahvaltı dâhil mi fiyata?'],
-    de: ['Ist im Preis das Frühstück enthalten?'],
-    ar: ['هل الفطور في السعر مشمول؟', 'في السعر، هل الفطور مشمول؟']
+    tr: ['Fiyata kahvaltı dâhil mi?'],
+    de: ['Ist im Preis das Frühstück enthalten?']
   },
   'travel-options-3': {
-    uz: ['Qöşimça haq bormi bagaj uçun?', 'Qöşimça haq bagaj uçun bormi?'],
-    en: ['For luggage, is there an extra charge?'],
     ru: [
       'Нужно доплачивать за багаж?',
       'Доплачивать за багаж нужно?',
       'Нужно за багаж доплачивать?',
       'За багаж доплачивать нужно?'
     ],
-    ar: ['هل توجد للأمتعة رسوم إضافيّة؟', 'للأمتعة، هل توجد رسوم إضافيّة؟'],
-    tr: ['Ek ücret var mı bagaj için?', 'Ek ücret bagaj için var mı?'],
-    de: ['Gepäck kostet extra?']
+    ar: ['هل توجد للأمتعة رسوم إضافيّة؟']
   },
   'paying-for-things-5': {
     uz: [
@@ -2218,7 +1749,7 @@ export const alternativeOrders = {
       'Iltimos, çekni menga bering.',
       'Menga, iltimos, çekni bering.'
     ],
-    en: ['Please give me the receipt.', 'Give me, please, the receipt.'],
+    en: ['Please give me the receipt.'],
     ru: [
       'Пожалуйста, дайте мне чек.',
       'Дайте мне, пожалуйста, чек.',
@@ -2230,656 +1761,29 @@ export const alternativeOrders = {
     de: ['Bitte geben Sie mir den Beleg.', 'Geben Sie mir den Beleg, bitte.']
   },
   'describing-change-3': {
-    uz: ['Hozir mahalla avvalgidan tinçroq.', 'Mahalla avvalgidan tinçroq hozir.'],
-    ru: ['В районе сейчас тише, чем раньше.', 'В районе тише сейчас, чем раньше.'],
+    uz: ['Hozir mahalla avvalgidan tinçroq.'],
+    ru: ['В районе сейчас тише, чем раньше.'],
     ar: ['الحيّ أصبح أهدأ ممّا كان عليه.'],
-    tr: ['Eskisine göre mahalle daha sakin.', 'Mahalle daha sakin eskisine göre.'],
-    de: ['Ruhiger als früher ist die Nachbarschaft.']
-  },
-  'messages-6': {
-    uz: ['Rahmat xabar berganingiz uçun.'],
-    en: ['For letting me know, thanks.'],
-    tr: ['Teşekkür ederim haber verdiğiniz için.']
+    tr: ['Eskisine göre mahalle daha sakin.']
   },
   'short-update-5': {
-    uz: ['Yöq heç qanday tösiq.'],
-    ru: ['Нас ничто не задерживает.', 'Ничто не задерживает нас.', 'Нас не задерживает ничто.'],
-    tr: ['Yok bizi engelleyen bir şey.', 'Bir şey yok bizi engelleyen.'],
+    ru: ['Нас ничто не задерживает.', 'Ничто не задерживает нас.'],
     de: ['Uns hält nichts auf.'],
     ar: ['لا يعيقنا شيء.']
   },
-  'free-time-5': { uz: ['Birga ba’zan film tomoşa qilamiz.', 'Birga film tomoşa qilamiz ba’zan.'] },
-  'outdoors-2': { uz: ['Sayr qilaylik daryo böyida.'] },
-  'library-visit-2': { uz: ['Qanday röyxatdan ötsam böladi kutubxonadan foydalaniş uçun?'] },
-  'inside-a-building-6': {
-    uz: ['Sörasam böladimi meni kutib olişlarini?'],
-    tr: ['Rica edebilir miyim beni karşılamalarını?']
-  },
-  'shopping-3': { uz: ['Qaytarib bersam böladimi buni?'] },
-  'apologising-5': { uz: ['Qanday qoplasam böladi buning örnini?'] },
+  'free-time-5': { uz: ['Birga ba’zan film tomoşa qilamiz.'] },
   'evaluating-evidence-3': {
     ru: ['То, что эти явления вместе наблюдаются, не доказывает, что одно вызвало другое.']
   },
   'dietary-needs-3': { ar: ['هل يمكنك بشكل منفصل تقديم الصلصة؟'] },
   'library-visit-5': {
-    ar: ['هل يمكنني عبر الإنترنت تمديد مدّة الاستعارة؟', 'عبر الإنترنت، هل يمكنني تمديد مدّة الاستعارة؟']
+    ar: ['هل يمكنني عبر الإنترنت تمديد مدّة الاستعارة؟']
   },
   'cooking-3': {
-    tr: ['İnce dilimler halinde ekmeği kesin.', 'Ekmeği kesin ince dilimler halinde.'],
-    de: ['In dünne Scheiben schneiden Sie das Brot.']
+    tr: ['İnce dilimler halinde ekmeği kesin.']
   },
-  'bakery-5': { tr: ['Peynir hangi hamur işinin içinde var?', 'Hangi hamur işinin içinde var peynir?'] },
-  'dietary-needs-4': { tr: ['Var mı acı olmayan bir yemek?'] },
-  'city-services-4': { tr: ['Randevu almam gerekiyor mu önceden?'] },
-  'airport-help-5': { tr: ['Ne zaman boş koltuğu olan bir sonraki uçuş?'] },
-  'numbers-3': { de: ['Zwanzig Jahre alt bin ich.', 'Zwanzig Jahre bin ich alt.'] },
+  'bakery-5': { tr: ['Peynir hangi hamur işinin içinde var?'] },
   'work-5': {
-    de: [
-      'Können wir auf nächste Woche das Treffen verschieben?',
-      'Können wir das Treffen verschieben auf nächste Woche?'
-    ]
+    de: ['Können wir auf nächste Woche das Treffen verschieben?']
   },
-};
-
-// These answers keep the intended meaning, but their word order is marked: it
-// relies on context or emphasis (a fronted object or place, a stressed pronoun,
-// a subject placed where it reads as new or contrasted), or it is a spoken style,
-// such as Turkish and Uzbek sentences that continue after the verb. Moving only a
-// courtesy word, or a tag such as "I think", is not marked. Give credit in
-// meaning-based exercises and show the reference sentence as the natural
-// standalone phrasing.
-export const ordersWithSuggestion = {
-  'greetings-6': {
-    ar: ['غدًا أراك!'],
-    tr: ['Görüşürüz yarın!']
-  },
-  'introductions-2': {
-    uz: ['Nima ismingiz?'],
-    ru: ['Как зовут вас?']
-  },
-  'introductions-4': { uz: ['Şu yerda men yaşayman.', 'Men yaşayman şu yerda.'] },
-  'introductions-6': {
-    ru: ['Новый язык я учу.'],
-    ar: ['أتعلّم أنا لغة جديدة.'],
-    tr: ['Öğreniyorum yeni bir dil.'],
-    de: ['Eine neue Sprache lerne ich.']
-  },
-  'cafe-1': {
-    ru: ['Чай я бы хотел.', 'Чай я бы хотела.', 'Чай я хотел бы.', 'Чай я хотела бы.'],
-    tr: ['Alabilir miyim çay?']
-  },
-  'directions-5': {
-    uz: ['Qaysi avtobus boradi markazga?'],
-    tr: ['Hangi otobüs gider şehir merkezine?']
-  },
-  'directions-6': {
-    uz: ['Töxtang şu yerda, iltimos.', 'Iltimos, töxtang şu yerda.'],
-    tr: ['Durun burada, lütfen.', 'Lütfen durun burada.']
-  },
-  'plans-1': { tr: ['Vaktiniz var mı yarın?'] },
-  'plans-3': {
-    ru: ['Время у меня есть после работы.'],
-    de: ['Zeit habe ich nach der Arbeit.']
-  },
-  'plans-5': {
-    uz: ['Sizga qönğiroq qilaman keyinroq.'],
-    ru: ['Вам я позвоню позже.'],
-    ar: ['سأتّصل لاحقًا بك.'],
-    tr: ['Sizi arayacağım daha sonra.']
-  },
-  'family-1': {
-    uz: ['Mening akam bu.'],
-    ar: ['أخي الأكبر هذا.'],
-    tr: ['Benim ağabeyim bu.'],
-    de: ['Mein älterer Bruder ist das.']
-  },
-  'family-2': { ru: ['В школу ходит моя младшая сестра.'] },
-  'family-4': {
-    uz: ['Birga ovqatlanamiz dam oliş kunlari.', 'Dam oliş kunlari ovqatlanamiz birga.'],
-    ar: ['معًا نتناول الطعام في عطلة نهاية الأسبوع.']
-  },
-  'family-6': { tr: ['Anne babamı ziyaret ederim sık sık.'] },
-  'routine-2': {
-    uz: ['Nonuşta qilaman uyda.'],
-    en: ['At home, I have breakfast.'],
-    ru: ['Дома я завтракаю.'],
-    ar: ['في البيت أتناول الفطور.'],
-    tr: ['Kahvaltı yaparım evde.']
-  },
-  'routine-3': { ar: ['مشيًا على الأقدام أذهب إلى العمل.', 'إلى العمل أذهب مشيًا على الأقدام.'] },
-  'routine-4': {
-    uz: ['Soat ön ikkida tuşlik tanaffusim boşlanadi.', 'Tuşlik tanaffusim boşlanadi soat ön ikkida.'],
-    ru: ['В полдень начинается мой обеденный перерыв.'],
-    tr: ['Saat on ikide öğle aram başlıyor.', 'Öğle aram başlıyor saat on ikide.']
-  },
-  'market-3': { ru: ['Две буханки хлеба я ещё возьму.'] },
-  'shopping-1': { tr: ['Var mı daha küçük bedeni?'] },
-  'shopping-2': {
-    uz: ['Çek menga kerak.', 'Çek kerak menga.'],
-    ru: ['Чек мне нужен.'],
-    tr: ['İhtiyacım var fişe.'],
-    de: ['Einen Kassenbon brauche ich.']
-  },
-  'shopping-3': { uz: ['Qaytarib bersam böladimi buni?'] },
-  'story-1': {
-    uz: ['Avtobusga yetolmadim keça.', 'Keça yetolmadim avtobusga.'],
-    ru: ['На автобус я опоздал вчера.', 'На автобус я опоздала вчера.'],
-    tr: ['Otobüsü kaçırdım dün.']
-  },
-  'story-4': { uz: ['Dökon yopilib bölgan edi yetib kelganimda.'] },
-  'opinions-1': { de: ['Eine gute Idee ist das meiner Meinung nach.'] },
-  'opinions-5': { de: ['Das ist ein guter Punkt, aber eine Frage habe ich.'] },
-  'problems-1': { ru: ['Кажется, ошибка произошла.', 'Ошибка, кажется, произошла.'] },
-  'problems-2': {
-    tr: ['İstemiştim iki yataklı bir oda.'],
-    de: ['Um ein Zimmer mit zwei Betten hatte ich gebeten.']
-  },
-  'problems-3': { uz: ['Tekşirib bera olasizmi band qilgan xonamni?'] },
-  'reflection-1': {
-    uz: ['Bir yildan beri örganyapman bu tilni.'],
-    en: ['For a year, I’ve been learning this language.'],
-    tr: ['Bir yıldır öğreniyorum bu dili.', 'Bu dili öğreniyorum bir yıldır.']
-  },
-  'travel-1': {
-    uz: ['Bekor qilindi poyezdim.'],
-    ru: ['Поезд мой отменили.'],
-    tr: ['İptal edildi trenim.'],
-    de: ['Ausgefallen ist mein Zug.']
-  },
-  'travel-3': {
-    uz: ['Poyezd almaştirişim kerakmi boşqa şaharda?'],
-    en: ['In another city, do I have to change trains?'],
-    ar: ['في مدينة أخرى، هل عليّ تبديل القطار؟'],
-    tr: ['Aktarma yapmam gerekiyor mu başka bir şehirde?']
-  },
-  'work-1': { tr: ['Ne zaman bu görevin teslim tarihi?'] },
-  'work-3': { uz: ['Tuşuntirib bera olasizmi şu qismini yana bir bor?'] },
-  'work-5': { de: ['Können wir das Treffen verschieben auf nächste Woche?'] },
-  'work-6': {
-    uz: ['Menga ayting, biror özgariş bölsa.', 'Biror özgariş bölsa, ayting menga.'],
-    ru: ['Если что-нибудь изменится, мне сообщите.'],
-    tr: ['Bana haber verin bir değişiklik olursa.', 'Bir değişiklik olursa haber verin bana.']
-  },
-  'messages-1': { tr: ['Kusura bakmayın, geç cevap verdiğim için.'] },
-  'messages-5': { uz: ['Vaqtni tasdiqlab qöyaylik yana bir bor.'] },
-  'messages-6': {
-    uz: ['Rahmat xabar berganingiz uçun.'],
-    en: ['For letting me know, thanks.'],
-    tr: ['Teşekkür ederim haber verdiğiniz için.']
-  },
-  'numbers-2': { tr: ['On kişi var burada.'] },
-  'numbers-3': { de: ['Zwanzig Jahre alt bin ich.', 'Zwanzig Jahre bin ich alt.'] },
-  'numbers-5': { uz: ['Raqamni ayta olasizmi yana bir bor?'] },
-  'numbers-6': { ru: ['Запишите, пожалуйста, его.', 'Его запишите, пожалуйста.'] },
-  'apartment-1': { ar: ['في شقّة صغيرة أسكن.'] },
-  'apartment-2': { en: ['Next to the living room is the kitchen.'] },
-  'apartment-4': {
-    uz: ['Ikkita stul bor deraza yonida.', 'Ikkita stul deraza yonida bor.'],
-    tr: ['İki sandalye var pencerenin yanında.', 'İki sandalye pencerenin yanında var.']
-  },
-  'apartment-5': {
-    en: ['Upstairs is the bathroom.'],
-    ru: ['На верхнем этаже ванная.'],
-    ar: ['في الطابق العلويّ الحمّام.']
-  },
-  'meal-1': {
-    ru: ['Какое блюдо посоветуете вы?'],
-    ar: ['تنصح بأيّ طبق؟']
-  },
-  'meal-3': { tr: ['Kuruyemiş var mı bu yemekte?', 'Kuruyemiş bu yemekte var mı?'] },
-  'meal-4': {
-    uz: ['Guruç ham olsam böladimi şu taom bilan?'],
-    en: ['With that, could I have rice?'],
-    ar: ['مع هذا الطبق، هل يمكنني طلب الأرزّ؟']
-  },
-  'appointment-2': {
-    ru: ['Срочное дело возникло, и я не смогу прийти.', 'Срочное дело возникло, и прийти я не смогу.']
-  },
-  'appointment-4': {
-    uz: [
-      'Vaqtingiz bormi çorşanba kuni ertalab?',
-      'Çorşanba kuni vaqtingiz bormi ertalab?',
-      'Çorşanba kuni vaqtingiz ertalab bormi?'
-    ],
-    tr: ['Müsait misiniz çarşamba sabahı?']
-  },
-  'appointment-6': { tr: ['Teşekkür ederim başka bir saat ayarladığınız için.'] },
-  'hotel-1': { ru: ['У меня забронирован на две ночи номер.'] },
-  'hotel-2': {
-    uz: ['Nonuşta kiradimi narxga?'],
-    en: ['In the price, is breakfast included?'],
-    ar: ['هل الفطور في السعر مشمول؟', 'في السعر، هل الفطور مشمول؟'],
-    tr: ['Kahvaltı dâhil mi fiyata?'],
-    de: ['Ist im Preis das Frühstück enthalten?']
-  },
-  'hotel-3': { tr: ['En geç saat kaçta çıkmam gerekiyor odadan?'] },
-  'hotel-5': { uz: ['Balkoni bor men band qilgan xonaning.'] },
-  'compare-2': {
-    uz: ['Ertaroq yölga çiqişni ma’qul köraman, tirbandlikka qolmaslik uçun.'],
-    tr: ['Daha erken çıkmayı tercih ederim trafiğe kalmamak için.']
-  },
-  'compare-4': {
-    ru: [
-      'Какой вариант выбрали бы вы, если бы у вас было больше времени?',
-      'Если бы у вас было больше времени, какой вариант выбрали бы вы?'
-    ]
-  },
-  'compare-5': {
-    uz: ['Pulni tejaymiz, bitta taksida borsak.', 'Bitta taksida borsak, tejaymiz pulni.'],
-    tr: ['Tasarruf edebiliriz aynı taksiye binersek.'],
-    de: ['Geld können wir sparen, wenn wir uns ein Taxi teilen.']
-  },
-  'instructions-1': { uz: ['Narigi tomondagi kiriş eşigidan foydalaning, eşik qulflangan bölsa.'] },
-  'instructions-2': { tr: ['Bütün belgelerin yanınızda olduğundan emin olun başlamadan önce.'] },
-  'instructions-3': {
-    uz: ['Uni şu manzilga yuboring, blankni töldirgaç.', 'Şu manzilga uni yuboring, blankni töldirgaç.'],
-    ru: ['По этому адресу отправьте его, заполнив бланк.'],
-    tr: ['Bu adrese gönderin formu doldurduktan sonra.', 'Formu doldurduktan sonra gönderin bu adrese.']
-  },
-  'decisions-1': {
-    uz: ['Maqsadimiz bir, lekin turliça köramiz unga erişiş yöllarini.'],
-    tr: ['Hedef konusunda hemfikiriz ama farklı düşünüyoruz ona nasıl ulaşacağımız konusunda.'],
-    de: [
-      'Beim Ziel sind wir uns einig, aber unterschiedliche Wege dorthin sehen wir.',
-      'Wir sind uns beim Ziel einig, aber unterschiedliche Wege dorthin sehen wir.'
-    ]
-  },
-  'decisions-3': {
-    en: ['What if we start with a smaller version and in two weeks review it?'],
-    ru: ['Что, если начнём с более скромного варианта и вернёмся через две недели к нему?'],
-    tr: ['Nasıl olur, daha küçük bir sürümle başlayıp iki hafta sonra değerlendirsek?'],
-    de: ['Wie wäre es, wenn wir kleiner anfangen und das Ergebnis besprechen in zwei Wochen?']
-  },
-  'decisions-4': {
-    uz: ['Taklifni qöllab-quvvatlayman, har bir qadam uçun kim mas’ul ekanini kelişib olsak.']
-  },
-  'classroom-phrases-6': {
-    uz: ['Nimani anglatadi bu söz?'],
-    ru: ['Это слово означает что?'],
-    tr: ['Ne anlama geliyor bu kelime?'],
-    de: ['Dieses Wort bedeutet was?']
-  },
-  'free-time-1': {
-    uz: ['Yaxşi köraman musiqa tinglaşni.'],
-    tr: ['Severim müzik dinlemeyi.']
-  },
-  'free-time-2': { tr: ['Yürüyüşe çıkarım pazar günleri.'] },
-  'free-time-3': {
-    ru: ['На гитаре играет моя старшая сестра.', 'На гитаре моя старшая сестра играет.'],
-    ar: ['على الغيتار تعزف أختي الكبرى.']
-  },
-  'free-time-5': { uz: ['Birga film tomoşa qilamiz ba’zan.'] },
-  'cooking-1': {
-    uz: ['Uçta pomidor kerak bizga.', 'Uçta pomidor bizga kerak.'],
-    ar: ['إلى ثلاث حبّات من الطماطم نحتاج.']
-  },
-  'cooking-3': {
-    tr: ['Ekmeği kesin ince dilimler halinde.'],
-    de: ['In dünne Scheiben schneiden Sie das Brot.']
-  },
-  'cooking-4': {
-    uz: ['Soling ozgina tuz.'],
-    ru: ['Немного соли добавьте.', 'Соли добавьте немного.', 'Добавьте соли немного.'],
-    tr: ['Ekleyin biraz tuz.'],
-    de: ['Etwas Salz geben Sie dazu.']
-  },
-  'phone-call-2': {
-    en: ['She’s right now away from her desk.'],
-    de: ['Nicht an ihrem Platz ist sie gerade.']
-  },
-  'phone-call-4': {
-    uz: ['Menga qayta qönğiroq qila olasizmi soat beşdan keyin?'],
-    tr: ['Beni geri arayabilir misiniz saat beşten sonra?']
-  },
-  'phone-call-5': {
-    uz: ['Sizni yaxşi eşityapman endi.'],
-    tr: ['Sizi net duyabiliyorum şimdi.']
-  },
-  'post-office-1': { en: ['This package, I’d like to send to Germany.'] },
-  'post-office-3': {
-    tr: ['Bir hafta içinde ulaşır mı genellikle?', 'Genellikle ulaşır mı bir hafta içinde?']
-  },
-  'post-office-4': {
-    uz: ['Bera olasizmi jönatmani kuzatiş raqamini?'],
-    tr: ['Verebilir misiniz takip numarasını?']
-  },
-  'describing-change-1': { uz: ['Heç kimni tanimasdim bu yerga endi köçib kelganimda.'] },
-  'describing-change-2': {
-    de: ['Ein paar Wochen hat es gedauert, bis ich mich an den neuen Alltag gewöhnt hatte.']
-  },
-  'describing-change-3': {
-    uz: ['Mahalla avvalgidan tinçroq hozir.'],
-    ru: ['В районе тише сейчас, чем раньше.'],
-    tr: ['Mahalle daha sakin eskisine göre.'],
-    de: ['Ruhiger als früher ist die Nachbarschaft.']
-  },
-  'delivery-problem-6': {
-    uz: ['Çek nusxasini yuboraman, qöşimça ma’lumot kerak bölsa.'],
-    tr: [
-      'Fişin bir kopyasını gönderebilirim, daha fazla bilgi gerekirse.',
-      'Daha fazla bilgi gerekirse gönderebilirim fişin bir kopyasını.'
-    ]
-  },
-  'feedback-1': {
-    ru: ['Ясно выражена главная мысль.'],
-    ar: ['واضحة الفكرة الرئيسية.'],
-    tr: ['Açıkça anlaşılıyor ana fikir.', 'Ana fikir anlaşılıyor açıkça.'],
-    de: ['Klar kommt der Hauptgedanke rüber.']
-  },
-  'feedback-3': { uz: ['Köçirsak böladimi mavzuga oid dastlabki ma’lumotlarni boşiga?'] },
-  'feedback-4': {
-    tr: [
-      'Bu bölümü anlamak daha kolay olurdu somut bir örnek eklesek.',
-      'Somut bir örnek eklesek daha kolay olurdu bu bölümü anlamak.'
-    ],
-    de: ['Leichter zu verstehen wäre dieser Abschnitt, wenn wir ein konkretes Beispiel hinzufügen würden.']
-  },
-  'colors-1': {
-    en: ['This cup is what color?'],
-    de: ['Diese Tasse hat welche Farbe?']
-  },
-  'colors-3': {
-    uz: ['Meniki qizil kitob.'],
-    en: ['Mine is the red book.'],
-    ar: ['لي الكتاب الأحمر.'],
-    de: ['Mir gehört das rote Buch.']
-  },
-  'colors-5': {
-    ru: ['Чёрный карандаш у меня есть.', 'Есть у меня чёрный карандаш.', 'У меня чёрный карандаш есть.']
-  },
-  'colors-6': { uz: ['Sariq rangni men yaxşi köraman.', 'Men yaxşi köraman sariq rangni.'] },
-  'outdoors-2': { uz: ['Sayr qilaylik daryo böyida.'] },
-  'outdoors-3': { tr: ['Ağaçların arasından patika geçiyor.', 'Patika geçiyor ağaçların arasından.'] },
-  'outdoors-4': {
-    en: ['In the shade, shall we sit for a while?'],
-    ar: ['هل في الظلّ نجلس قليلًا؟'],
-    de: ['Wollen wir uns in den Schatten eine Weile setzen?']
-  },
-  'bakery-1': {
-    uz: ['Bugun yopilganmi bu non?', 'Bu non yopilganmi bugun?'],
-    en: ['Today, was this bread baked?'],
-    ar: ['هل هذا الرغيف اليوم خُبز؟'],
-    tr: ['Bugün mü pişti bu ekmek?'],
-    de: ['Wurde heute dieses Brot gebacken?']
-  },
-  'bakery-5': { tr: ['Hangi hamur işinin içinde var peynir?'] },
-  'bakery-6': { en: ['Put everything, please, in a paper bag.'] },
-  'library-visit-1': {
-    uz: ['Qayerdan topsam böladi luğatlarni?'],
-    tr: ['Nerede bulabilirim sözlükleri?']
-  },
-  'library-visit-2': { uz: ['Qanday röyxatdan ötsam böladi kutubxonadan foydalaniş uçun?'] },
-  'library-visit-3': { tr: ['Bu kitabı ödünç alabilir miyim iki haftalığına?'] },
-  'library-visit-5': { ar: ['عبر الإنترنت، هل يمكنني تمديد مدّة الاستعارة؟'] },
-  'coach-trip-1': {
-    uz: ['Bu avtobus töxtaydimi yölda?'],
-    en: ['On the way, does this bus make any stops?'],
-    ar: ['هل في الطريق تتوقّف هذه الحافلة؟', 'هل هذه الحافلة في الطريق تتوقّف؟'],
-    tr: ['Bu otobüs duruyor mu yol üzerinde?']
-  },
-  'community-garden-1': {
-    uz: ['Bahorda uruğ ekdik qöşnilar bilan.'],
-    tr: ['Komşularımızla tohum ektik ilkbaharda.', 'İlkbaharda tohum ektik komşularımızla.'],
-    de: ['Samen haben wir im Frühling mit unseren Nachbarn gesät.']
-  },
-  'maintenance-1': {
-    uz: [
-      'Undan suv tomçilayapti, jömrak yopiq bölsa ham.',
-      'Suv undan tomçilayapti, jömrak yopiq bölsa ham.'
-    ],
-    tr: ['Damlatıyor musluk kapalıyken bile.']
-  },
-  'maintenance-3': {
-    uz: ['Surat yuborsam böladimi, qaysi detal kerakligini biliş uçun?'],
-    tr: ['Bir fotoğraf gönderebilir miyim hangi parçanın gerektiğini anlamanız için?']
-  },
-  'meeting-summary-1': {
-    uz: [
-      'Bu taklifni jamoa muhokama qildi, lekin hali bir qarorga kelmadi.',
-      'Bu taklifni jamoa muhokama qildi, lekin bir qarorga hali kelmadi.'
-    ],
-    tr: [
-      'Öneriyi ekip tartıştı ama henüz bir karar vermedi.',
-      'Ekip öneriyi tartıştı ama bir karar vermedi henüz.',
-      'Öneriyi ekip tartıştı ama bir karar vermedi henüz.'
-    ]
-  },
-  'meeting-summary-6': {
-    uz: ['Uni keyingi yiğiliş kun tartibiga qöşing, agar biror masala oçiq qolgan bölsa.'],
-    en: ['Put it on the agenda for the next meeting if any issue is still unresolved.']
-  },
-  'polite-requests-1': {
-    ru: ['Помогите, пожалуйста, мне.'],
-    tr: ['Yardım edin bana, lütfen.']
-  },
-  'belongings-1': {
-    uz: ['Mening sumkam bu.'],
-    ru: ['Это сумка моя.'],
-    ar: ['حقيبتي هذه.'],
-    tr: ['Benim çantam bu.'],
-    de: ['Meine Tasche ist das.']
-  },
-  'belongings-3': { en: ['On the table is the book.'] },
-  'belongings-4': {
-    ar: ['هل لك هذا المفتاح؟'],
-    tr: ['Sizin mi bu anahtar?']
-  },
-  'belongings-5': { ru: ['Телефон у меня есть.', 'У меня телефон есть.', 'Есть у меня телефон.'] },
-  'belongings-6': { uz: ['Meniki emas bu daftar.'] },
-  'home-chores-1': {
-    uz: ['Har kuni idişlarni men yuvaman.'],
-    tr: ['Bulaşıkları yıkarım her gün.']
-  },
-  'home-chores-2': {
-    uz: ['Xonamni yiğiştiraman bugun.'],
-    tr: ['Odamı topluyorum bugün.']
-  },
-  'wellbeing-1': { de: ['Gut fühle ich mich heute.'] },
-  'wellbeing-4': {
-    ar: ['إلى كوب من الماء أحتاج.'],
-    tr: ['İhtiyacım var bir bardak suya.']
-  },
-  'wellbeing-5': {
-    uz: ['Oğriyapti boşim.'],
-    ru: ['Голова болит у меня.'],
-    tr: ['Ağrıyor başım.'],
-    de: ['Kopfschmerzen habe ich.']
-  },
-  'dietary-needs-1': { ru: ['Аллергия у меня на орехи.'] },
-  'dietary-needs-2': {
-    uz: ['Göşt men yemayman.'],
-    en: ['Meat, I do not eat.'],
-    ar: ['لا آكل أنا اللحم.'],
-    de: ['Kein Fleisch esse ich.']
-  },
-  'dietary-needs-4': { tr: ['Var mı acı olmayan bir yemek?'] },
-  'hosting-meal-1': {
-    uz: ['Keçki ovqatga keling yakşanba kuni.'],
-    ar: ['لتناول العشاء تعالَ يوم الأحد.']
-  },
-  'hosting-meal-3': {
-    en: ['On the table, put two more plates.'],
-    ru: ['Ещё две тарелки поставьте на стол.'],
-    de: ['Auf den Tisch stellen Sie noch zwei Teller.']
-  },
-  'city-services-1': {
-    uz: ['Qayerda eng yaqin dorixona?'],
-    ru: ['Ближайшая аптека где?', 'Где аптека ближайшая?'],
-    tr: ['Nerede en yakın eczane?']
-  },
-  'city-services-2': {
-    uz: ['Soat neçada yopiladi bu yer?'],
-    ar: ['يغلق هذا المكان في أيّ ساعة؟']
-  },
-  'city-services-4': { tr: ['Randevu almam gerekiyor mu önceden?'] },
-  'city-services-5': {
-    en: ['At the back of the building is the entrance.'],
-    ru: ['С задней стороны здания находится вход.']
-  },
-  'changing-plans-1': { uz: ['Keç qolaman, avtobus keçikayotgani uçun.'] },
-  'changing-plans-2': {
-    uz: ['Yetib boraman yigirma daqiqadan keyin.'],
-    tr: ['Varacağım yirmi dakika sonra.']
-  },
-  'changing-plans-6': { tr: ['Size haber vereceğim bir değişiklik olursa.'] },
-  'airport-help-1': {
-    uz: ['Qaysi eşikdan çiqamiz reysimizga?'],
-    ru: ['Наш рейс с какого выхода?'],
-    tr: ['Hangi kapıdan kalkıyor uçuşumuz?'],
-    de: ['Unser Flug geht von welchem Gate?']
-  },
-  'airport-help-4': {
-    uz: ['Keyingi reysga ulgurmadim, birinçi reys keçikkani sababli.'],
-    ar: ['فاتتني بسبب تأخّر الرحلة الأولى رحلة الربط.']
-  },
-  'airport-help-5': { tr: ['Ne zaman boş koltuğu olan bir sonraki uçuş?'] },
-  'travel-options-2': { de: ['Kann ich eine andere Verbindung nehmen mit dieser Fahrkarte?'] },
-  'travel-options-3': {
-    uz: ['Qöşimça haq bormi bagaj uçun?', 'Qöşimça haq bagaj uçun bormi?'],
-    en: ['For luggage, is there an extra charge?'],
-    ar: ['للأمتعة، هل توجد رسوم إضافيّة؟'],
-    tr: ['Ek ücret var mı bagaj için?', 'Ek ücret bagaj için var mı?'],
-    de: ['Gepäck kostet extra?']
-  },
-  'travel-options-4': { uz: ['Bir marta almaşib ötiş kerak arzonroq variantda.'] },
-  'memories-2': {
-    ru: ['На этой улице меньше машин было раньше.'],
-    tr: ['Bu sokakta daha az araba vardı eskiden.'],
-    de: ['Weniger Autos gab es früher in dieser Straße.']
-  },
-  'memories-5': {
-    uz: [
-      'Tez-tez gaplaşib turamiz, hozir uzoqda yaşasak ham.',
-      'Hozir uzoqda yaşasak ham, gaplaşib turamiz tez-tez.'
-    ],
-    tr: ['Sık sık konuşuruz, şimdi birbirimizden uzakta yaşasak da.']
-  },
-  'news-reports-1': {
-    uz: [
-      'Yangi köprik oçilişi haqida mahalliy gazetada yozilgan.',
-      'Mahalliy gazetada yozilgan yangi köprik oçilişi haqida.'
-    ],
-    tr: ['Yeni bir köprünün açılacağını yerel gazete yazıyor.']
-  },
-  'news-reports-2': {
-    uz: ['Quriliş kelasi oy tugaydi, xabarga köra.'],
-    tr: ['İnşaat gelecek ay bitecek, habere göre.']
-  },
-  'news-reports-4': { de: ['Der Termin ist noch nicht auf der offiziellen Website bestätigt.'] },
-  'formal-requests-1': {
-    en: ['I am writing because on the agreed date my order did not arrive.'],
-    ru: ['Поскольку мой заказ не прибыл в согласованный срок, пишу.'],
-    ar: ['أكتب إليكم لأنّ طلبي في الموعد المتّفق عليه لم يصل.']
-  },
-  'formal-requests-4': {
-    uz: ['Pulimni qaytarişingizni sörayman, mahsulot mavjud bölmasa.'],
-    tr: ['Ücretin iadesini rica ediyorum ürün mevcut değilse.'],
-    de: ['Um eine Rückerstattung bitte ich, falls das Produkt nicht verfügbar ist.']
-  },
-  'learning-strategies-2': {
-    en: ['In sentences I review new words rather than on their own.'],
-    de: ['Statt einzeln wiederhole ich neue Wörter in Sätzen.']
-  },
-  'learning-strategies-4': {
-    uz: ['Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.'],
-    tr: ['Plana uymam daha kolay olur her gün on dakika ayırırsam.']
-  },
-  'evaluating-evidence-1': {
-    tr: ['Anket sonuçları yararlı, ancak yansıtmayabilir tüm sakinlerin görüşlerini.']
-  },
-  'evaluating-evidence-4': {
-    uz: ['Muqobil izohlarni ham körib çiqaylik qaror qilişdan oldin.'],
-    tr: ['Alternatif açıklamaları da değerlendirelim karar vermeden önce.']
-  },
-  'negotiating-priorities-1': {
-    uz: ['Taklifingizni qöllab-quvvatlayman, ammo xavotirim bor muddat borasida.'],
-    tr: ['Önerinizi destekliyorum, ancak kaygılarım var son tarih konusunda.']
-  },
-  'negotiating-priorities-3': { uz: ['Bu vazifani olaman qöşimça vaqt berilişi şarti bilan.'] },
-  'negotiating-priorities-6': {
-    en: ['We will on Friday review the outcome and agree on the next phase together.']
-  },
-  'where-things-are-1': { ru: ['На тетради лежит ручка.'] },
-  'where-things-are-2': {
-    en: ['Under the table is the bag.'],
-    ru: ['Под столом сумка.'],
-    ar: ['تحت الطاولة الحقيبة.']
-  },
-  'where-things-are-4': {
-    uz: ['Eşik oldida muşuk turibdi.', 'Muşuk turibdi eşik oldida.'],
-    en: ['In front of the door, the cat is standing.', 'Standing in front of the door is the cat.'],
-    tr: ['Kapının önünde kedi duruyor.', 'Kedi duruyor kapının önünde.']
-  },
-  'telling-time-1': { tr: ['Saat üç şu an.'] },
-  'telling-time-3': { ru: ['В пять начинается урок.'] },
-  'telling-time-4': { en: ['For half an hour, we waited.'] },
-  'telling-time-5': {
-    uz: ['Biroz vaqt menga kerak.', 'Biroz vaqt kerak menga.'],
-    ru: ['Немного времени мне нужно.', 'Нужно мне немного времени.'],
-    ar: ['إلى قليل من الوقت أحتاج.'],
-    tr: ['İhtiyacım var biraz zamana.'],
-    de: ['Etwas Zeit brauche ich.']
-  },
-  'takeaway-1': { uz: ['Özim bilan olib ketaman buni.'] },
-  'takeaway-2': { en: ['Put it, please, in a separate box.'] },
-  'takeaway-5': { tr: ['Bir de kaşık verin bana, lütfen.'] },
-  'takeaway-6': {
-    uz: ['Hisobni tölayman şu yerda.', 'Şu yerda tölayman hisobni.'],
-    en: ['Here I will pay.'],
-    ru: ['Здесь я заплачу.'],
-    ar: ['هنا سأدفع.'],
-    tr: ['Ödeyeceğim burada.']
-  },
-  'inside-a-building-1': { ru: ['Этот отдел на каком этаже?'] },
-  'inside-a-building-3': {
-    uz: ['Lift bormi bu yerda?'],
-    en: ['Here, is there an elevator?'],
-    ar: ['هنا، هل يوجد مصعد؟'],
-    tr: ['Asansör var mı burada?']
-  },
-  'inside-a-building-5': { en: ['At the end of the corridor is the door.'] },
-  'inside-a-building-6': {
-    uz: ['Sörasam böladimi meni kutib olişlarini?'],
-    tr: ['Rica edebilir miyim beni karşılamalarını?']
-  },
-  'paying-for-things-1': { tr: ['Kabul ediyor musunuz kart?'] },
-  'paying-for-things-3': { uz: ['Maydalab bera olasizmi bu pulni?'] },
-  'paying-for-things-4': { en: ['In the price, is tax included?'] },
-  'paying-for-things-5': { en: ['Give me, please, the receipt.'] },
-  'describing-people-1': { de: ['Größer als ich ist meine jüngere Schwester.'] },
-  'describing-people-2': {
-    uz: ['Juda xotirjam odam u.'],
-    ru: ['Очень спокойный он человек.'],
-    tr: ['Çok sakin bir insan o.'],
-    de: ['Ein sehr ruhiger Mensch ist er.']
-  },
-  'apologising-1': {
-    uz: ['Uzr sörayman keçikkanim uçun.'],
-    en: ['For the delay, I apologize.'],
-    ru: ['Прошу за задержку прощения.'],
-    ar: ['عن التأخير أعتذر.'],
-    tr: ['Özür dilerim gecikme için.']
-  },
-  'apologising-3': { ru: ['Не хотел я, чтобы так вышло.', 'Не хотела я, чтобы так вышло.'] },
-  'apologising-5': { uz: ['Qanday qoplasam böladi buning örnini?'] },
-  'apologising-6': { tr: ['Önceden haber vereceğim bundan sonra.', 'Bundan sonra haber vereceğim önceden.'] },
-  'short-update-2': { uz: ['Ikki narsa özgardi ötgan haftadan beri.'] },
-  'short-update-3': {
-    en: [
-      'The first is finished and the second part is underway.',
-      'The second is underway and the first part is finished.'
-    ]
-  },
-  'short-update-5': {
-    uz: ['Yöq heç qanday tösiq.'],
-    ru: ['Нас не задерживает ничто.'],
-    tr: ['Yok bizi engelleyen bir şey.', 'Bir şey yok bizi engelleyen.']
-  },
-  'short-update-6': {
-    tr: [
-      'Beş dakika rica ediyorum bir sonraki toplantıda.',
-      'Bir sonraki toplantıda rica ediyorum beş dakika.'
-    ],
-    de: ['Fünf Minuten hätte ich gern in der nächsten Besprechung.']
-  }
 };

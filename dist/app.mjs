@@ -19,7 +19,7 @@ import { introduceVocabulary, vocabularyCoverage, recordObjectiveVocabularyRevie
 import { createReviewRound, scoreReviewRound, ensureObjectiveReview } from './vocabulary-review.mjs';
 import { skillModes, skillRoundSize, createSkillRound, recordSkillRound, skillSnapshot } from './skill-lab.mjs';
 import { buildLessonActivities, recoveryActivity, lessonScore, lessonPassingScore, lessonQuestionTotal, lessonQuestionProgress, lessonReferenceMatch, lessonSequenceSignature, replaySavedLesson } from './lesson-flow.mjs';
-import { wordBankResult, wordBankSelection } from './word-bank.mjs';
+import { wordBankMatches, wordBankSelection } from './word-bank.mjs';
 import { readingAidText } from './reading-aid.mjs';
 import { alphabets, letterExample, letterExampleIndex } from './alphabet.mjs';
 import { arabicAddressContext, arabicUsageHint } from './arabic-address.mjs';
@@ -1174,11 +1174,8 @@ function renderSkillSession() {
   } else if (!speaking) {
     const correct = outcome.referenceMatch;
     const unscored = !outcome.scorable ? `<span class="q-sr-only">${h(t('skillUnscored'))}</span>` : '';
-    // The note follows the verdict rather than replacing it, so screen readers still hear "Correct!".
-    const accepted = `<span class="q-sr-only">${h(t('correct'))}</span>` +
-      (outcome.suggestReference ? naturalWordingMarkup(entry, target) : '');
-    showFeedback(icon(correct ? 'check' : 'close') +
-      (correct ? accepted : phraseMarkup(entry, target, false)) + unscored, correct);
+    showFeedback(icon(correct ? 'check' : 'close') + (correct
+      ? `<span class="q-sr-only">${h(t('correct'))}</span>` : phraseMarkup(entry, target, false)) + unscored, correct);
   }
   main.querySelector('[data-action="skill-next"]').focus({ preventScroll: true });
 }
@@ -1361,11 +1358,6 @@ function showFeedback(html, correct, id = 'answer-feedback') {
   main.querySelectorAll('.q-action').forEach(action => { action.hidden = true; });
 }
 
-function naturalWordingMarkup(entry, target) {
-  // The leading space keeps "Correct!" and the note apart when the status is read aloud.
-  return ` <span><strong>${h(t('moreNaturalWording'))}</strong> ${phraseMarkup(entry, target, false)}</span>`;
-}
-
 function questionSkill(question) {
   const task = question.task ?? 'translation';
   if (['intro', 'recovery'].includes(task)) return 'info';
@@ -1541,11 +1533,10 @@ function checkWordBank() {
   const heardDictation = page === 'quiz' && run.questions[run.index].task === 'dictation' &&
     run.heardIndex === run.index && run.revealedIndex !== run.index;
   const heardSkillPrompt = page === 'skill' && run.skill === 'listening' && run.heard && !run.revealed;
-  const { correct, suggestReference } = wordBankResult(bank, run.bankPlaced,
-    { allowAlternatives: !heardDictation && !heardSkillPrompt });
+  const correct = wordBankMatches(bank, run.bankPlaced, { allowAlternatives: !heardDictation && !heardSkillPrompt });
   if (page === 'quiz') {
     const placed = [...run.bankPlaced];
-    finishAnswer(correct, undefined, { suggestReference });
+    finishAnswer(correct);
     // Show the answered sentence, marked right or wrong, without the tray.
     const zone = main.querySelector('#word-bank-zone');
     if (zone) zone.outerHTML = wordBankMarkup(bank, placed, true, correct ? 'is-correct' : 'is-wrong');
@@ -1553,7 +1544,7 @@ function checkWordBank() {
   } else {
     const scorable = run.skill === 'writing' || (run.heard && !run.revealed);
     run.outcomes[run.index] = {
-      attempted: true, scorable, referenceMatch: correct, suggestReference
+      attempted: true, scorable, referenceMatch: correct
     };
     stopAudio();
     renderSkillSession();
@@ -1759,7 +1750,7 @@ function showNextQuestionButton() {
   if (count && steps) count.textContent = fmt(steps.step) + ' / ' + fmt(steps.total);
 }
 
-function finishAnswer(correct, selectedId, { suggestReference = false } = {}) {
+function finishAnswer(correct, selectedId) {
   if (page !== 'quiz' || run.answers[run.index]) return;
   const question = run.questions[run.index];
   const answer = question.studyEntry ?? question.entry;
@@ -1796,8 +1787,7 @@ function finishAnswer(correct, selectedId, { suggestReference = false } = {}) {
     showFeedback(`<span class="q-sr-only">${correct ? correctText : incorrectText}</span>${usageHint}`, correct);
   } else if (correct) {
     const label = compactQuiz() ? `<span class="q-sr-only">${correctText}</span>` : `<strong>${correctText}</strong>`;
-    const note = suggestReference ? naturalWordingMarkup(answer, to) : '';
-    showFeedback(icon('check') + label + note + usageHint, true);
+    showFeedback(icon('check') + label + usageHint, true);
   } else {
     showFeedback(icon('close') + (compactQuiz() ? answerText : incorrectText) + usageHint, false);
   }

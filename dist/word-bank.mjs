@@ -1,6 +1,6 @@
 import { shuffled } from './engine.mjs';
 import { phrases } from './content.mjs';
-import { alternativeOrders, ordersWithSuggestion, reviewedWritingPromptIds } from './word-orders.mjs';
+import { alternativeOrders, reviewedWritingPromptIds } from './word-orders.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
 
 // Every word tile is a separate object with a stable position ID. This allows
@@ -118,28 +118,17 @@ export function makeWordBank(entry, target, random = Math.random, related = []) 
   if (scrambled.length > 1 && scrambled.every((token, index) => token.id === (tiles[index]?.id ?? token.id))) {
     scrambled.push(scrambled.shift());
   }
-  const bank = { expected: tiles, tray: scrambled, alternatives: wordBankAlternatives(entry, target, words) };
-  const suggestionOrders = (ordersWithSuggestion[entry.id]?.[target] ?? [])
-    .map(order => tileWords(order, target))
-    .filter(order => sameWords(order, words));
-  if (suggestionOrders.length) bank.suggestionOrders = suggestionOrders;
-  return bank;
+  const alternatives = wordBankAlternatives(entry, target, words);
+  return { expected: tiles, tray: scrambled, alternatives };
 }
 
-export function wordBankResult(bank, ids, { allowAlternatives = true } = {}) {
-  const incorrect = { correct: false, suggestReference: false };
-  if (!bank || !Array.isArray(ids) || !ids.length) return incorrect;
+export function wordBankMatches(bank, ids, { allowAlternatives = true } = {}) {
+  if (!bank || !Array.isArray(ids) || !ids.length) return false;
   const byId = new Map((bank.tray ?? bank.expected).map(tile => [tile.id, tile]));
-  if (new Set(ids).size !== ids.length || ids.some(id => !byId.has(id))) return incorrect;
+  if (new Set(ids).size !== ids.length || ids.some(id => !byId.has(id))) return false;
   const answer = ids.map(id => byId.get(id).text);
-  const matches = order => order.length === answer.length && order.every((text, index) => text === answer[index]);
-  if (matches(bank.expected.map(tile => tile.text))) return { correct: true, suggestReference: false };
-  if (!allowAlternatives || !(bank.alternatives ?? []).some(matches)) return incorrect;
-  return { correct: true, suggestReference: (bank.suggestionOrders ?? []).some(matches) };
-}
-
-export function wordBankMatches(bank, ids, options) {
-  return wordBankResult(bank, ids, options).correct;
+  const accepted = [bank.expected.map(tile => tile.text), ...(allowAlternatives ? bank.alternatives ?? [] : [])];
+  return accepted.some(order => order.length === answer.length && order.every((text, index) => text === answer[index]));
 }
 
 export function wordBankSelection(bank, ids) {

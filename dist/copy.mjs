@@ -46,7 +46,6 @@ const rows = [
   ['question', 'Savol', 'Question', 'Вопрос', 'السؤال', 'Soru', 'Frage'],
   ['correct', 'Töğri!', 'Correct!', 'Верно!', 'صحيح!', 'Doğru!', 'Richtig!'],
   ['correctAnswer', 'Töğri javob', 'Correct answer', 'Правильный ответ', 'الإجابة الصحيحة', 'Doğru cevap', 'Richtige Antwort'],
-  ['moreNaturalWording', 'Tabiiyroq ifoda', 'More natural wording', 'Более естественная формулировка', 'صياغة أكثر سلاسة', 'Daha doğal ifade', 'Natürlichere Formulierung'],
   ['next', 'Keyingi savol', 'Next question', 'Следующий вопрос', 'السؤال التالي', 'Sonraki soru', 'Nächste Frage'],
   ['results', 'Natijani köriş', 'See results', 'Посмотреть результат', 'اعرض النتيجة', 'Sonucu gör', 'Ergebnis ansehen'],
   ['lessonDone', 'Dars tugallandi!', 'Lesson complete!', 'Урок пройден!', 'اكتمل الدرس!', 'Ders tamamlandı!', 'Lektion abgeschlossen!'],

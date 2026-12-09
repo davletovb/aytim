@@ -110,7 +110,8 @@ test('writing practice and skill checks accept equivalent orders of the same til
     ['ru', 6, 'describing-people-2', 'Он человек очень спокойный.'],
     ['ar', 8, 'short-update-5', 'لا يعيقنا شيء.', 'شيء لا يعيقنا.'],
     ['tr', 7, 'maintenance-1', 'Kapalıyken bile musluk damlatıyor.'],
-    ['uz', 7, 'learning-strategies-4', 'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.']
+    ['uz', 7, 'learning-strategies-4', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.',
+      'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.']
   ];
   for (const [target, level, id, correctOrder, incorrectOrder] of examples) {
     const base = target === 'uz' ? 'en' : 'uz';
