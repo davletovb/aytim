@@ -6,7 +6,7 @@ import { accessibleLevel, checkpointPassMark } from '../dist/journey.mjs';
 import { skillModes, skillRoundSize, createSkillRound, matchesReference, recordSkillRound, skillSnapshot } from '../dist/skill-lab.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
-import { writingPhrases } from '../dist/word-bank.mjs';
+import { tileWords, wordBankMatches, writingPhrases } from '../dist/word-bank.mjs';
 import { reviewedWritingPromptIds } from '../dist/word-orders.mjs';
 
 const makeCourse = level => {
@@ -98,6 +98,46 @@ test('writing practice and skill checks sample every reviewed multiword prompt',
         }
       }
       assert.deepEqual(seen, expected, target);
+    }
+  }
+});
+
+test('writing practice and skill checks accept equivalent orders of the same tiles', () => {
+  const examples = [
+    ['de', 3, 'cooking-4', 'Geben Sie dazu etwas Salz.'],
+    ['de', 6, 'story-1', 'Ich habe den Bus gestern verpasst.'],
+    ['en', 8, 'feedback-1', 'The main point clearly comes through.', 'The main clearly point comes through.'],
+    ['ru', 6, 'describing-people-2', 'Он человек очень спокойный.'],
+    ['ar', 8, 'short-update-5', 'لا يعيقنا شيء.', 'شيء لا يعيقنا.'],
+    ['tr', 7, 'maintenance-1', 'Kapalıyken bile musluk damlatıyor.'],
+    ['uz', 7, 'learning-strategies-4', 'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.']
+  ];
+  for (const [target, level, id, correctOrder, incorrectOrder] of examples) {
+    const base = target === 'uz' ? 'en' : 'uz';
+    for (const assessment of [false, true]) {
+      const label = target + ' ' + id + (assessment ? ' skill check' : ' practice');
+      const course = makeCourse(level);
+      let bank;
+      for (let seed = 1; seed <= 48 && !bank; seed++) {
+        const round = createSkillRound('writing', course, base, target, assessment, seededRandom(seed));
+        bank = round.tasks.find(task => task.entry.id === id)?.wordBank;
+      }
+      assert.ok(bank, label + ' should include the prompt');
+
+      const tilesFor = sentence => {
+        const remaining = [...bank.tray];
+        return tileWords(sentence, target).map(word => {
+          const index = remaining.findIndex(tile => tile.text === word);
+          assert.ok(index >= 0 && !remaining[index].id.startsWith('x'), label + ' missing tile ' + word);
+          return remaining.splice(index, 1)[0].id;
+        });
+      };
+      const answer = tilesFor(correctOrder);
+      assert.equal(wordBankMatches(bank, answer), true, label + ' rejected ' + correctOrder);
+      assert.equal(wordBankMatches(bank, answer, { allowAlternatives: false }), false, label + ' exact order');
+      if (incorrectOrder) {
+        assert.equal(wordBankMatches(bank, tilesFor(incorrectOrder)), false, label + ' accepted ' + incorrectOrder);
+      }
     }
   }
 });
