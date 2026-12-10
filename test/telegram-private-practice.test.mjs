@@ -7,6 +7,7 @@ import { newCourse, seededRandom } from '../dist/engine.mjs';
 import { dialogueExercise } from '../src/telegram-dialogues.mjs';
 import { createPrivateExercise } from '../src/telegram-private-practice.mjs';
 import { lessonUnlocked, orderedUnits } from '../dist/journey.mjs';
+import { reviewedWritingPhrases } from '../dist/word-bank.mjs';
 
 test('private exercises use the shared curriculum across all directed pairs', () => {
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
@@ -16,7 +17,10 @@ test('private exercises use the shared curriculum across all directed pairs', ()
       assert.equal(item.kind, kind);
       if (kind === 'build') {
         assert.ok(item.exercise.bank.expected.length >= 2);
-        assert.ok(item.exercise.bank.alternatives.length > 0);
+        // Only phrases whose orders were checked: an accepted alternative or a reviewed writing prompt.
+        const entry = item.unit.phrases.find(phrase => phrase.text[target] === item.exercise.answer);
+        assert.ok(item.exercise.bank.alternatives.length > 0 ||
+          reviewedWritingPhrases(item.unit.phrases, target).includes(entry), base + '>' + target);
       }
       if (kind === 'gap') assert.ok(item.exercise.options[item.exercise.correct]);
       if (kind === 'dialogue') assert.equal(item.exercise.turns.start.options.filter(option => option.next).length, 2);
@@ -29,6 +33,16 @@ test('private exercises use the shared curriculum across all directed pairs', ()
   const english = dialogueExercise(cafe, 'tr', seededRandom(11), 'en');
   assert.equal(english.turns.start.goal, 'Order tea or ask for the menu.');
   assert.deepEqual(english.turns.start.options, turns.start.options);
+});
+
+test('word building also offers reviewed writing prompts with a single natural order', () => {
+  const answers = new Set();
+  for (let seed = 1; seed <= 40; seed++) {
+    answers.add(createPrivateExercise('build', newCourse(), 'en', 'tr', [], seededRandom(seed)).exercise.answer);
+  }
+  // "Yarın görüşürüz!" is a reviewed writing prompt with one natural order. "Tanıştığımıza memnun
+  // oldum." has no accepted alternative and was not reviewed, so it stays out.
+  assert.deepEqual([...answers].sort(), ['İyiyim, teşekkür ederim.', 'Yarın görüşürüz!'].sort());
 });
 
 test('the English apology gap avoids scoring interchangeable pronouns in chat', () => {

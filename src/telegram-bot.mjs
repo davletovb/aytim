@@ -1,5 +1,6 @@
 import { words } from '../dist/words.mjs';
 import { reviewQueue, pairKey, searchText, shuffled } from '../dist/engine.mjs';
+import { accessibleLevel, path } from '../dist/journey.mjs';
 import { practiceWidgetHtml, practiceWidgetData } from './telegram-widgets.mjs';
 import { appKeyboard, chatLabel, chatLanguage, dashboardKeyboard, continuationKeyboard, homeButton, languageDirection,
   progressKeyboard, navigationActions, navigationButton, primaryButton, vocabularyCompanion } from './telegram-navigation.mjs';
@@ -79,7 +80,7 @@ function progressContent(learner,base){
   const s=stateOf(learner),c=s&&courseOf(s);
   return messageText(chatLabel('progress',base), s ? [
     languageDirection(s.base, s.target, base),
-    t(base,'level',{level:c?.journey?.level??1}) + '\n' + t(base,'reviewDue',{n:c?reviewQueue(c).length:0})
+    t(base,'level',{level:c?accessibleLevel(c):1,total:path.length}) + '\n' + t(base,'reviewDue',{n:c?reviewQueue(c).length:0})
   ] : [t(base,'choosePair')]);
 }
 function progressView(env,id,learner,message,base){
@@ -127,7 +128,8 @@ function stateOf(row) {
 const courseOf=s=>s?.courses?.[pairKey(s.base,s.target)];
 export function questionFor(s,random=Math.random,now=Date.now(),{listening=false}={}) {
   const c=courseOf(s);if(!c)return null;
-  const permitted=words.filter(w=>w.level<=(c.journey?.level??1)
+  const level=accessibleLevel(c);
+  const permitted=words.filter(w=>w.level<=level
     &&c.vocabProgress?.[w.id]&&c.cards?.[w.id]&&w.text[s.base]&&w.text[s.target]);
   const unique=[],a=new Set(),b=new Set();
   for(const w of shuffled(permitted,random)){

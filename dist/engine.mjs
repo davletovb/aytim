@@ -3,6 +3,7 @@ import { lessonExchanges } from './dialogues.mjs';
 import { words, wordGroups } from './words.mjs';
 import { lessonTopics } from './lesson-words.mjs';
 import { recordVocabularyAttempts } from './vocabulary-progress.mjs';
+import { accessibleLevel } from './journey.mjs';
 
 export const defaultPair = { base: 'uz', target: 'en' };
 export const passingScore = 80; // Minimum percentage of correctly answered questions.
@@ -188,8 +189,9 @@ export function recordPractice(course, answers, now = Date.now()) {
 }
 
 export function reviewQueue(course, all = false, now = Date.now()) {
+  const level = accessibleLevel(course);
   return reviewEntries
-    .filter(phrase => phrase.level && phrase.level <= (course.journey?.level ?? 1) && course.cards[phrase.id] && (all || course.cards[phrase.id].due <= now))
+    .filter(phrase => phrase.level && phrase.level <= level && course.cards[phrase.id] && (all || course.cards[phrase.id].due <= now))
     .sort((first, second) => course.cards[first.id].due - course.cards[second.id].due);
 }
 

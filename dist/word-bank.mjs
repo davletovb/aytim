@@ -1,6 +1,6 @@
 import { shuffled } from './engine.mjs';
 import { phrases } from './content.mjs';
-import { alternativeOrders } from './word-orders.mjs';
+import { alternativeOrders, reviewedWritingPromptIds } from './word-orders.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
 
 // Every word tile is a separate object with a stable position ID. This allows
@@ -78,6 +78,12 @@ function sameWords(first, second) {
 export function writingPhrases(entries, target) {
   const count = entry => entry.text[target].trim().split(/\s+/u).length;
   return entries.filter(entry => count(entry) > 1).sort((a, b) => count(b) - count(a));
+}
+
+export function reviewedWritingPhrases(entries, target) {
+  // The established prompt and the additional prompts with an editorial pass.
+  return writingPhrases(entries, target).filter((entry, index) =>
+    index === 0 || reviewedWritingPromptIds.has(entry.id));
 }
 
 export function wordBankAlternatives(entry, target, words = tileWords(entry.text[target], target)) {

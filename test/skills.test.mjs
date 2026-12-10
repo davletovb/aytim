@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { codes, languages } from '../dist/content.mjs';
-import { newCourse } from '../dist/engine.mjs';
+import { codes, languages, units } from '../dist/content.mjs';
+import { newCourse, seededRandom } from '../dist/engine.mjs';
 import { accessibleLevel, checkpointPassMark } from '../dist/journey.mjs';
 import { skillModes, skillRoundSize, createSkillRound, matchesReference, recordSkillRound, skillSnapshot } from '../dist/skill-lab.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { copy } from '../dist/copy.mjs';
+import { tileWords, wordBankMatches, writingPhrases } from '../dist/word-bank.mjs';
+import { reviewedWritingPromptIds } from '../dist/word-orders.mjs';
 
 const makeCourse = level => {
   const current = newCourse();
@@ -68,6 +70,85 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
       assert.ok(advanced.tasks.every(task => task.wordBank?.tray.length >= 1));
     }
   }
+});
+
+test('writing practice and skill checks sample every reviewed multiword prompt', () => {
+  const catalogIds = new Set(units.flatMap(unit => unit.phrases.map(entry => entry.id)));
+  for (const id of reviewedWritingPromptIds) assert.ok(catalogIds.has(id), id);
+  for (const target of codes) {
+    const base = target === 'uz' ? 'en' : 'uz';
+    const prompts = new Map(units.map(unit => {
+      const reviewed = writingPhrases(unit.phrases, target).filter((entry, index) =>
+        index === 0 || reviewedWritingPromptIds.has(entry.id));
+      assert.ok(reviewed.length >= 2, target + ': ' + unit.id);
+      return [unit.id, reviewed];
+    }));
+    const expected = new Set([...prompts.values()].flat());
+    for (const assessment of [false, true]) {
+      const seen = new Set();
+      for (let seed = 1; seed <= 48; seed++) {
+        for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) {
+          const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
+          assert.equal(round.tasks.length, skillRoundSize);
+          for (const task of round.tasks) {
+            assert.ok(prompts.get(task.unitId).includes(task.entry), target + ': ' + task.entry.id);
+            assert.ok(task.wordBank.expected.length > 1, target + ': ' + task.entry.id);
+            seen.add(task.entry);
+          }
+        }
+      }
+      assert.deepEqual(seen, expected, target);
+    }
+  }
+});
+
+test('writing practice and skill checks accept equivalent orders of the same tiles', () => {
+  const examples = [
+    ['de', 3, 'cooking-4', 'Geben Sie dazu etwas Salz.'],
+    ['de', 6, 'story-1', 'Ich habe den Bus gestern verpasst.'],
+    ['en', 8, 'feedback-1', 'The main point clearly comes through.', 'The main clearly point comes through.'],
+    ['ru', 6, 'describing-people-2', 'Он человек очень спокойный.'],
+    ['ar', 8, 'short-update-5', 'لا يعيقنا شيء.', 'شيء لا يعيقنا.'],
+    ['tr', 7, 'maintenance-1', 'Kapalıyken bile musluk damlatıyor.'],
+    ['uz', 7, 'learning-strategies-4', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.',
+      'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.']
+  ];
+  for (const [target, level, id, correctOrder, incorrectOrder] of examples) {
+    const base = target === 'uz' ? 'en' : 'uz';
+    for (const assessment of [false, true]) {
+      const label = target + ' ' + id + (assessment ? ' skill check' : ' practice');
+      const course = makeCourse(level);
+      let bank;
+      for (let seed = 1; seed <= 48 && !bank; seed++) {
+        const round = createSkillRound('writing', course, base, target, assessment, seededRandom(seed));
+        bank = round.tasks.find(task => task.entry.id === id)?.wordBank;
+      }
+      assert.ok(bank, label + ' should include the prompt');
+
+      const tilesFor = sentence => {
+        const remaining = [...bank.tray];
+        return tileWords(sentence, target).map(word => {
+          const index = remaining.findIndex(tile => tile.text === word);
+          assert.ok(index >= 0 && !remaining[index].id.startsWith('x'), label + ' missing tile ' + word);
+          return remaining.splice(index, 1)[0].id;
+        });
+      };
+      const answer = tilesFor(correctOrder);
+      assert.equal(wordBankMatches(bank, answer), true, label + ' rejected ' + correctOrder);
+      assert.equal(wordBankMatches(bank, answer, { allowAlternatives: false }), false, label + ' exact order');
+      if (incorrectOrder) {
+        assert.equal(wordBankMatches(bank, tilesFor(incorrectOrder)), false, label + ' accepted ' + incorrectOrder);
+      }
+    }
+  }
+});
+
+test('open speaking begins at the directions lesson level', () => {
+  const level = units.find(unit => unit.id === 'directions').level;
+  const before = createSkillRound('speaking', makeCourse(level - 1), 'uz', 'en', true);
+  const at = createSkillRound('speaking', makeCourse(level), 'uz', 'en', true);
+  assert.ok(before.tasks.every(task => !task.openEnded));
+  assert.equal(at.tasks.filter(task => task.openEnded).length, 2);
 });
 
 test('higher-level checks cannot be recorded before their level is unlocked', () => {
@@ -225,7 +306,9 @@ test('save validation rejects malformed or oversized skill results', () => {
   const state = skills => ({ base: 'uz', target: 'en', courses: { 'uz>en': { ...newCourse(), skills } } });
   assert.throws(() => validateState(state({ listening: { practice: -1, tests: {} } })));
   assert.throws(() => validateState(state({ unknown: { practice: 1, tests: {} } })));
-  assert.throws(() => validateState(state({ writing: { practice: 1, tests: { 9: { attempts: 1, best: 0, total: 0, completed: 0 } } } })));
+  assert.throws(() => validateState(state({ writing: { practice: 1, tests: { 21: { attempts: 1, best: 0, total: 0, completed: 0 } } } })));
+  assert.throws(() => validateState(state({ writing: { legacyTests: { 9: {} } } })));
+  assert.throws(() => validateState(state({ writing: { tests: { '01': {} } } })));
   assert.throws(() => validateState(state({ speaking: { practice: 0, tests: { 1: { attempts: 1, best: 5, total: 0, completed: 5 } } } })));
 });
 

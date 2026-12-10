@@ -65,7 +65,7 @@ function settle(path, base, local, remote, known, settingsFromLocal) {
   if (section === 'skills') {
     // ['courses', pair, 'skills', skill, 'practice'] or [..., 'tests', level, field]
     if (field === 'practice' || part === 'attempts') return counter(base, local, remote, known);
-    if (field === 'tests' && part) return Math.max(local, remote);
+    if ((field === 'tests' || field === 'legacyTests') && part) return Math.max(local, remote);
     return clone(local);
   }
   if (section === 'vocabProgress') {
@@ -98,9 +98,14 @@ function merge(path, base, local, remote, known, settingsFromLocal) {
   return result;
 }
 
-// A correct count can never exceed its attempts once both sides are added up.
-function tidy(state) {
-  for (const course of Object.values(state.courses)) {
+function tidy(state, local, remote) {
+  for (const [pair, course] of Object.entries(state.courses)) {
+    // A one-sided edit based on an older copy can still omit migration metadata.
+    for (const key of ['curriculumVersion', 'legacyUnlockedV1Level']) {
+      const value = Math.max(local.courses[pair]?.[key] ?? 0, remote.courses[pair]?.[key] ?? 0);
+      if (value) course[key] = value;
+    }
+    // Counts must stay valid after adding both devices' practice.
     for (const progress of Object.values(course.vocabProgress ?? {})) {
       progress.correct = Math.min(progress.correct, progress.attempts);
       if (progress.recallAttempts !== undefined) progress.recallCorrect = Math.min(progress.recallCorrect, progress.recallAttempts);
@@ -115,7 +120,8 @@ export function mergeProgress(base, local, remote) {
   // Settings follow the device in use. Without a common copy they follow the account,
   // unless only this device has finished onboarding: then its choices are deliberate.
   const settingsFromLocal = known || (Boolean(local.onboarded) && !remote.onboarded);
-  const merged = merge([], withDayXp(base ? validateState(base) : undefined), withDayXp(validateState(local)),
-    withDayXp(validateState(remote)), known, settingsFromLocal);
-  return validateState(tidy(merged));
+  const localState = withDayXp(validateState(local));
+  const remoteState = withDayXp(validateState(remote));
+  const merged = merge([], withDayXp(base ? validateState(base) : undefined), localState, remoteState, known, settingsFromLocal);
+  return validateState(tidy(merged, localState, remoteState));
 }
