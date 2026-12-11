@@ -3,7 +3,7 @@ import { reviewQueue, pairKey, saveReview } from '../dist/engine.mjs';
 import { createReviewRound, scoreReviewRound, ensureObjectiveReview, reviewRoundSize } from '../dist/vocabulary-review.mjs';
 import { recordObjectiveVocabularyReview } from '../dist/vocabulary-progress.mjs';
 import { validateState } from '../dist/progress-data.mjs';
-import { recordJourney } from '../dist/journey.mjs';
+import { accessibleLevel, recordJourney } from '../dist/journey.mjs';
 import { recordActivity } from '../dist/home-progress.mjs';
 import { chatLabel, continuationKeyboard, homeButton, languageDirection, primaryButton } from './telegram-navigation.mjs';
 import { chatBase, chatText as t } from './telegram-copy.mjs';
@@ -29,7 +29,7 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
   const base = state?.base, target = state?.target;
   const course = state?.courses?.[pairKey(base, target)];
   if (!course || !base || !target || base === target) return null;
-  const level = course.journey?.level ?? 1;
+  const level = accessibleLevel(course);
   // Distractors must also have been introduced, never future-level material.
   const pool = words.filter(entry => entry.level <= level && course.cards?.[entry.id] &&
     course.vocabProgress?.[entry.id] && entry.text[base] && entry.text[target]);
@@ -292,8 +292,9 @@ async function saveCompletedReview(env,telegramId,row,now=Date.now()){
     if(pairKey(state.base,state.target)!==row.pair)
       return {error:t(base,'pairChanged')};
     const course=state.courses[row.pair];
+    const level=course?accessibleLevel(course):0;
     if(!course || round.entries.some(key => !catalog.has(key) || !course.cards?.[key] ||
-      !course.vocabProgress?.[key] || catalog.get(key).level>(course.journey?.level??1)))
+      !course.vocabProgress?.[key] || catalog.get(key).level>level))
       return {error:t(base,'wordsChanged')};
     ensureObjectiveReview(course,now);
     recordObjectiveVocabularyReview(course,evaluation,now);

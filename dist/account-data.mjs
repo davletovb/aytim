@@ -31,7 +31,8 @@ export function hasProgress(state) {
   return Object.values(state.courses).some(course => Object.keys(course.cards).length ||
     Object.values(course.best).some(Boolean) || Object.values(course.practiceBest ?? {}).some(Boolean) ||
     Object.values(course.storyBest ?? {}).some(Boolean) || Object.values(course.activityDays ?? {}).some(day => day.sessions) ||
-    Object.keys(course.journey?.evidence ?? {}).length || course.placement);
+    Object.keys(course.journey?.evidence ?? {}).length || course.placement ||
+    course.journey?.level > 1 || course.legacyUnlockedV1Level > 1);
 }
 
 const read = (storage, key) => JSON.parse(storage.getItem(key) ?? 'null');

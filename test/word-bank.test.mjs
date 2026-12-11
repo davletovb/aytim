@@ -12,6 +12,14 @@ import { readingAid, aidWords, readingAidText, romanizeRussian } from '../dist/r
 import { practiceQuestion, gapCandidates } from '../dist/practice.mjs';
 import { markRussianStress } from '../dist/russian-stress.mjs';
 
+function idsFor(bank, sentence, code) {
+  const remaining = [...bank.expected];
+  return tileWords(sentence, code).map(word => {
+    const index = remaining.findIndex(tile => tile.text === word);
+    return index < 0 ? undefined : remaining.splice(index, 1)[0].id;
+  });
+}
+
 test('the Russian reading aid is produced for every phrase, word and tile', () => {
   const samples = [
     ['Здравствуйте!', 'Zdravstvuyte!'],
@@ -240,10 +248,24 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
   assert.equal(wordBankMatches(phoneDe, ['2', '1', '0', '3', '4', '5', '6']), true, 'Gerade ist sie nicht an ihrem Platz');
   const arabicVso = makeWordBank(byId.get('free-time-3'), 'ar', () => 0.4);
   assert.equal(wordBankMatches(arabicVso, ['2', '0', '1', '3', '4']), true, 'Arabic VSO alternative');
-  const idsFor = (bank, sentence, code) => {
-    const remaining = [...bank.expected];
-    return tileWords(sentence, code).map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
-  };
+  for (const [id, code, sentence] of [
+    ['routine-6', 'de', 'Ich gehe heute früher ins Bett.'],
+    ['routine-6', 'en', 'Today I’ll go to bed earlier.'],
+    ['numbers-6', 'ru', 'Пожалуйста, запишите его.'],
+    ['numbers-6', 'uz', 'Uni yozib qöying, iltimos.'],
+    ['cafe-5', 'de', 'Bitte die Rechnung.'],
+    ['phone-call-5', 'en', 'I can now hear you clearly.'],
+    ['phone-call-5', 'ar', 'أسمعك الآن بوضوح.'],
+    ['cooking-4', 'de', 'Geben Sie dazu etwas Salz.'],
+    ['library-visit-1', 'ru', 'Где словари можно найти?'],
+    ['news-reports-2', 'tr', 'İnşaat habere göre gelecek ay bitecek.'],
+    ['paying-for-things-5', 'uz', 'Çekni menga bering, iltimos.']
+  ]) {
+    const bank = makeWordBank(byId.get(id), code, () => 0.4);
+    assert.equal(wordBankMatches(bank, idsFor(bank, sentence, code)), true, id + ' ' + code);
+  }
+  const phoneEn = makeWordBank(byId.get('phone-call-5'), 'en', () => 0.4);
+  assert.equal(wordBankMatches(phoneEn, idsFor(phoneEn, 'I can hear clearly you now.', 'en')), false);
   const meetingTr = makeWordBank(byId.get('meeting-summary-5'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(meetingTr, idsFor(meetingTr,
     'Kimin her görevden sorumlu olduğunu ve görevin ne zamana kadar bitmesi gerektiğini yazın.', 'tr')), false);
@@ -253,6 +275,126 @@ test('valid alternative word orders are accepted for lesson sentences', () => {
   const decisionsTr = makeWordBank(byId.get('decisions-4'), 'tr', () => 0.4);
   assert.equal(wordBankMatches(decisionsTr, idsFor(decisionsTr,
     'Kimin her adımdan sorumlu olacağı konusunda anlaşırsak bu öneriyi destekleyebilirim.', 'tr')), false);
+  // "U odam" reads as "that person", so this order describes someone else.
+  const describingUz = makeWordBank(byId.get('describing-people-2'), 'uz', () => 0.4);
+  assert.equal(wordBankMatches(describingUz, idsFor(describingUz, 'U odam juda xotirjam.', 'uz')), false);
+});
+
+test('unnatural word orders are marked wrong', () => {
+  const byId = new Map(phrases.map(entry => [entry.id, entry]));
+  const unnatural = [
+    // Echo questions and questions that keep the question word in place.
+    ['colors-1', 'en', 'This cup is what color?'],
+    ['colors-1', 'de', 'Diese Tasse hat welche Farbe?'],
+    ['classroom-phrases-6', 'de', 'Dieses Wort bedeutet was?'],
+    ['classroom-phrases-6', 'ru', 'Это слово означает что?'],
+    ['city-services-2', 'ar', 'يغلق هذا المكان في أيّ ساعة؟'],
+    ['introductions-3', 'ar', 'أنت من أين؟'],
+    // Orders that only sound right with emphasis or a contrast.
+    ['dietary-needs-2', 'en', 'Meat, I do not eat.'],
+    ['bakery-1', 'en', 'Today, was this bread baked?'],
+    ['where-things-are-2', 'en', 'Under the table is the bag.'],
+    ['belongings-3', 'en', 'On the table is the book.'],
+    ['wellbeing-5', 'de', 'Kopfschmerzen habe ich.'],
+    ['travel-1', 'de', 'Ausgefallen ist mein Zug.'],
+    ['family-2', 'de', 'Zur Schule geht meine jüngere Schwester.'],
+    ['plans-5', 'ru', 'Вам я позвоню позже.'],
+    ['telling-time-5', 'ar', 'إلى قليل من الوقت أحتاج.'],
+    ['hotel-2', 'ar', 'في السعر، هل الفطور مشمول؟'],
+    ['belongings-1', 'ar', 'حقيبتي هذه.'],
+    ['family-1', 'ar', 'أخي الأكبر هذا.'],
+    ['dietary-needs-2', 'uz', 'Göşt men yemayman.'],
+    ['travel-options-3', 'tr', 'Ek ücret bagaj için var mı?'],
+    // Orders that turn "the" into "a".
+    ['where-things-are-2', 'ru', 'Под столом сумка.'],
+    ['belongings-3', 'ru', 'На столе книга.'],
+    ['apartment-4', 'tr', 'İki sandalye pencerenin yanında var.'],
+    ['apartment-4', 'uz', 'Ikkita stul deraza yonida bor.'],
+    // "It" before the words it stands for.
+    ['meeting-summary-6', 'en', 'Put it on the agenda for the next meeting if any issue is still unresolved.'],
+    // Turkish and Uzbek orders that continue after the verb.
+    ['wellbeing-5', 'tr', 'Ağrıyor başım.'],
+    ['free-time-4', 'tr', 'Ne yaparsınız boş zamanınızda?'],
+    ['messages-6', 'tr', 'Teşekkür ederim haber verdiğiniz için.'],
+    ['cooking-4', 'uz', 'Soling ozgina tuz.'],
+    ['learning-strategies-4', 'uz', 'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.'],
+    ['hotel-6', 'tr', 'Daha sessiz bir oda alabilir miyim, varsa?'],
+    ['news-reports-2', 'uz', 'Quriliş kelasi oy tugaydi, xabarga köra.'],
+    // A future or question clause after a condition needs فـ once the condition comes first.
+    ['changing-plans-6', 'ar', 'إذا تغيّر شيء، سأخبرك.'],
+    ['hotel-6', 'ar', 'إن توفّرت، هل يمكنني الحصول على غرفة أهدأ؟']
+  ];
+  const natural = [
+    // A courtesy word or a tag such as "I think" may move.
+    ['problems-1', 'tr', 'Bir hata olmuş sanırım.'],
+    ['numbers-6', 'uz', 'Uni yozib qöying, iltimos.'],
+    ['directions-6', 'en', 'Please stop here.'],
+    // A time phrase may set the scene, and German may start with another part of the sentence.
+    ['routine-4', 'uz', 'Soat ön ikkida tuşlik tanaffusim boşlanadi.'],
+    ['routine-4', 'tr', 'Saat on ikide öğle aram başlıyor.'],
+    ['routine-4', 'ru', 'В полдень начинается мой обеденный перерыв.'],
+    ['learning-strategies-4', 'uz', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.'],
+    ['describing-change-2', 'de', 'Ein paar Wochen hat es gedauert, bis ich mich an den neuen Alltag gewöhnt hatte.'],
+    ['colors-3', 'de', 'Mir gehört das rote Buch.'],
+    // English may start with where a room or an entrance is.
+    ['apartment-2', 'en', 'Next to the living room is the kitchen.'],
+    ['apartment-5', 'en', 'Upstairs is the bathroom.'],
+    ['city-services-5', 'en', 'At the back of the building is the entrance.'],
+    ['inside-a-building-5', 'en', 'At the end of the corridor is the door.'],
+    // The same words moved back in front of the verb.
+    ['hotel-6', 'tr', 'Daha sessiz bir oda varsa alabilir miyim?'],
+    ['news-reports-2', 'uz', 'Quriliş, xabarga köra, kelasi oy tugaydi.']
+  ];
+  for (const [id, code, answer] of unnatural) {
+    const label = id + ' ' + code + ': ' + answer;
+    assert.ok(!(alternativeOrders[id]?.[code] ?? []).includes(answer), label + ' is not listed');
+    let fitted = false;
+    for (const form of speakerForms) {
+      applySpeakerForms(form);
+      const bank = makeWordBank(byId.get(id), code, () => 0.4);
+      assert.equal(wordBankMatches(bank, bank.expected.map(tile => tile.id)), true, label + ' reference');
+      const ids = idsFor(bank, answer, code);
+      if (ids.includes(undefined)) continue;
+      fitted = true;
+      assert.equal(wordBankMatches(bank, ids), false, label + ' (' + form + ')');
+    }
+    applySpeakerForms('m');
+    assert.ok(fitted, label + ' uses the given tiles');
+  }
+  for (const [id, code, answer] of natural) {
+    const bank = makeWordBank(byId.get(id), code, () => 0.4);
+    assert.equal(wordBankMatches(bank, idsFor(bank, answer, code)), true, id + ' ' + code + ': ' + answer);
+  }
+});
+
+test('Turkish and Uzbek answers do not continue after the verb', () => {
+  // Words after the verb are a spoken style, so those orders are marked wrong. Moving only
+  // "please", "thanks" or a tag such as "I think", "I hope" or "not on their own" is fine.
+  const tails = [['lütfen'], ['teşekkürler'], ['teşekkür', 'ederim'], ['iltimos'], ['rahmat'],
+    ['sanırım'], ['bence'], ['umarım'], ['neyse', 'ki'], ['menimça'], ['tek', 'başına', 'değil'], ['alohida', 'emas']];
+  const lastWord = words => {
+    let end = words.length;
+    const tail = () => tails.find(tail => tail.length < end &&
+      tail.every((word, index) => words[end - tail.length + index] === word));
+    for (let found = tail(); found; found = tail()) end -= found.length;
+    return words[end - 1];
+  };
+  // "Teşekkür ederim" can also be the verb itself, so the plain last words are compared first.
+  const sameEnd = (order, reference) => order.at(-1) === reference.at(-1) || lastWord(order) === lastWord(reference);
+  const byId = new Map(phrases.map(entry => [entry.id, entry]));
+  let checked = 0;
+  for (const code of ['tr', 'uz']) {
+    for (const [id, languages] of Object.entries(alternativeOrders)) {
+      const references = [byId.get(id).text[code], feminineForms[id]?.[code]].filter(Boolean)
+        .map(text => tileWords(text, code));
+      for (const order of languages[code] ?? []) {
+        checked++;
+        const words = tileWords(order, code);
+        assert.ok(references.some(reference => sameEnd(words, reference)), id + ' ' + code + ': ' + order);
+      }
+    }
+  }
+  assert.ok(checked >= 200, 'the check covers the Turkish and Uzbek orders');
 });
 
 test('meaning-based dictation accepts reviewed word orders for both Russian speaker forms', () => {

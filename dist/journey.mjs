@@ -4,6 +4,7 @@ import { lessonTopics } from './lesson-words.mjs';
 import { stories, storyPassed } from './stories.mjs';
 import { completed, reviewQueue } from './engine.mjs';
 import { reviewRoundSize } from './vocabulary-review.mjs';
+import { checkpointKey, usesLegacyAssessments } from './curriculum-version.mjs';
 
 const stepDescriptions = [
   localized('Salomlaşiş va özingizni taniştirişni maşq qilyapsiz.', 'You’re practicing greetings and introducing yourself.', 'Вы учитесь здороваться и представляться.', 'تتدرّب على إلقاء التحية والتعريف بنفسك.', 'Selamlaşmayı ve kendini tanıtmayı çalışıyorsun.', 'Du übst, jemanden zu begrüßen und dich vorzustellen.'),
@@ -44,14 +45,15 @@ const maxLevel = path.length;
 // Lessons still unlock sequentially within the active level; placement is another
 // way for experienced learners to begin above Level 1.
 export function journeyFor(course) {
-  course.journey ??= { level: 1, evidence: {}, recent: {}, lastActivity: null };
-  const journey = course.journey;
-  journey.level = Math.min(maxLevel, Math.max(1, journey.level));
+  const journey = course.journey ??= { level: 1, evidence: {}, recent: {}, lastActivity: null };
+  journey.level ??= 1;
   journey.evidence ??= {};
   journey.recent ??= {};
   journey.lastActivity ??= null;
-  while (journey.level < maxLevel && levelComplete(course, journey.level)) journey.level++;
-  return journey;
+  const level = accessibleLevel(course);
+  // A rollback view can use another curriculum's progress without changing its level.
+  if (level > journey.level && !usesLegacyAssessments(course)) journey.level = level;
+  return level === journey.level ? journey : { ...journey, level };
 }
 
 export function lessonUnlocked(course, unit) {
@@ -65,7 +67,7 @@ export function lessonUnlocked(course, unit) {
 
 export function levelComplete(course, level) {
   const step = path[level - 1];
-  return Boolean(step && (course.practiceBest?.['checkpoint-' + level] ?? 0) >= checkpointPassMark);
+  return Boolean(step && (course.practiceBest?.[checkpointKey(course, level)] ?? 0) >= checkpointPassMark);
 }
 
 export function checkpointUnlocked(course, level) {
@@ -76,7 +78,9 @@ export function checkpointUnlocked(course, level) {
 export function accessibleLevel(course) {
   // Read-only access checks must not mutate a saved course (e.g., while browsing
   // vocabulary). Persist advancement when the journey is explicitly accessed.
-  let level = Math.min(maxLevel, Math.max(1, course.journey?.level ?? 1));
+  const savedLevel = course.journey?.level ?? 1;
+  const legacyLevel = usesLegacyAssessments(course) ? course.legacyUnlockedV1Level ?? 1 : 1;
+  let level = Math.min(maxLevel, Math.max(1, savedLevel, legacyLevel));
   while (level < maxLevel && levelComplete(course, level)) level++;
   return level;
 }
@@ -85,7 +89,7 @@ export function journeyStatus(course) {
   const journey = journeyFor(course);
   const current = path[journey.level - 1];
   const done = current.units.filter(unit => completed(unit, course)).length;
-  const testPassed = (course.practiceBest?.['checkpoint-' + current.level] ?? 0) >= checkpointPassMark;
+  const testPassed = levelComplete(course, current.level);
   const fill = testPassed ? 1 : done / (current.units.length + 1);
   return { current, fill, next: path[journey.level], complete: journey.level === maxLevel && fill === 1 };
 }
@@ -133,7 +137,8 @@ export function workingLevel(course, skill) {
 }
 
 export function recordJourney(course, answers, activity, now = Date.now()) {
-  const journey = journeyFor(course);
+  const { level } = journeyFor(course);
+  const journey = course.journey;
   for (const { id, correct, skill } of answers) {
     if (skill) journey.recent[skill] = [...(journey.recent[skill] ?? []), correct].slice(-6);
     if (!correct || !entryLevels.has(id)) continue;
@@ -143,11 +148,11 @@ export function recordJourney(course, answers, activity, now = Date.now()) {
     journey.evidence[id] = Math.max(journey.evidence[id] ?? 0, skill === 'recall' || delayed ? 2 : 1);
   }
   journey.lastActivity = activity;
-  return journey.level;
+  return level;
 }
 
 export function applyPlacement(course, answers) {
-  const journey = journeyFor(course);
+  const { level: current } = journeyFor(course);
   // Two questions per level, in level order. A level with both answers right is
   // passed. One slip in the whole test is forgiven when the next level is then
   // answered perfectly; otherwise the learner starts at the level they missed.
@@ -163,9 +168,13 @@ export function applyPlacement(course, answers) {
       slipForgiven = true;
     } else break;
   }
-  journey.level = Math.max(journey.level, placed);
+  if (usesLegacyAssessments(course)) {
+    course.legacyUnlockedV1Level = Math.max(course.legacyUnlockedV1Level ?? 1, placed);
+  } else {
+    course.journey.level = Math.max(course.journey.level, placed);
+  }
   course.placementDone = true;
-  return journey.level;
+  return Math.max(current, placed);
 }
 
 // Whether more placement answers could still change the result of applyPlacement:

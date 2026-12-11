@@ -86,6 +86,32 @@ test('a review card both devices changed keeps the more cautious schedule', () =
   assert.deepEqual(mergeProgress(base, missed, recalled).courses[pair].cards.word, { step: -1, due: day + 600000 });
 });
 
+test('curriculum metadata keeps its highest value and legacy skill scores merge like current scores', () => {
+  const base = start();
+  Object.assign(base.courses[pair], {
+    curriculumVersion: 1,
+    legacyUnlockedV1Level: 7,
+    skills: { writing: { practice: 1, tests: {}, legacyTests: { 8: { attempts: 1, best: 2, total: 3, completed: 4 } } } }
+  });
+  const phone = structuredClone(base);
+  phone.courses[pair].curriculumVersion = 2;
+  phone.courses[pair].legacyUnlockedV1Level = 8;
+  phone.courses[pair].skills.writing.legacyTests[8] = { attempts: 2, best: 4, total: 4, completed: 4 };
+  const desktop = structuredClone(base);
+  desktop.courses[pair].legacyUnlockedV1Level = 9;
+  desktop.courses[pair].skills.writing.legacyTests[8] = { attempts: 3, best: 3, total: 5, completed: 5 };
+  const merged = mergeProgress(base, phone, desktop).courses[pair];
+  assert.equal(merged.curriculumVersion, 2);
+  assert.equal(merged.legacyUnlockedV1Level, 9);
+  assert.deepEqual(merged.skills.writing.legacyTests[8], { attempts: 4, best: 4, total: 5, completed: 5 });
+
+  const outdated = structuredClone(phone);
+  delete outdated.courses[pair].curriculumVersion;
+  delete outdated.courses[pair].legacyUnlockedV1Level;
+  assert.equal(mergeProgress(phone, outdated, phone).courses[pair].curriculumVersion, 2);
+  assert.equal(mergeProgress(phone, outdated, phone).courses[pair].legacyUnlockedV1Level, 8);
+});
+
 test('without a common copy, counters keep the larger value instead of counting twice', () => {
   const older = lesson(start(), units[0], 6, 120);
   const newer = lesson(older, units[1], 5, 200);

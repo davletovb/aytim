@@ -15,6 +15,9 @@ test('only a learner with no saved copy and no learning sees onboarding', () => 
   assert.equal(needsOnboarding({ hasLocal: false, state: fresh({ onboarded: true }) }), false);
   const practiced = fresh({ courses: { 'uz>en': { ...newCourse(), best: { greetings: 100 } } } });
   assert.equal(needsOnboarding({ hasLocal: false, state: practiced }), false);
+  const placed = fresh({ courses: { 'uz>en': { ...newCourse(), curriculumVersion: 2,
+    journey: { level: 13, evidence: {}, recent: {}, lastActivity: null } } } });
+  assert.equal(needsOnboarding({ hasLocal: false, state: placed }), false);
   assert.equal(existingLearner(null), false);
 });
 

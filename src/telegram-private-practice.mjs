@@ -1,7 +1,7 @@
 import { newCourse, pairKey, shuffled, validPair } from '../dist/engine.mjs';
 import { accessibleLevel, lessonUnlocked, needsSupport, orderedUnits } from '../dist/journey.mjs';
 import { gapCandidates, practiceQuestion, writingQuestion } from '../dist/practice.mjs';
-import { tileWords, wordBankAlternatives, wordBankMatches, wordBankSelection } from '../dist/word-bank.mjs';
+import { reviewedWritingPhrases, tileWords, wordBankAlternatives, wordBankMatches, wordBankSelection } from '../dist/word-bank.mjs';
 import { dialogueExercise, dialogueScenes } from './telegram-dialogues.mjs';
 import { appKeyboard, chatLabel, homeButton, languageDirection, navigationButton, primaryButton } from './telegram-navigation.mjs';
 import { chatBase, chatText as t } from './telegram-copy.mjs';
@@ -42,10 +42,14 @@ function candidates(kind, course, target, speaker = 'm') {
     const unit = unitForSpeaker(rawUnit, speaker);
     if (kind === 'dialogue') return dialogueScenes[unit.id] ? [{ unit }] : [];
     const entries = kind === 'gap' ? gapCandidates(unit.phrases, target) : unit.phrases;
+    // Word building marks any unlisted order wrong, so it only uses phrases whose orders were
+    // checked: ones with an accepted alternative, and reviewed writing prompts, which may have
+    // just one natural order.
+    const reviewed = kind === 'build' && new Set(reviewedWritingPhrases(unit.phrases, target).map(entry => entry.id));
     return entries.flatMap(entry => {
       const tiles = tileWords(entry.text[target], target);
       if (tiles.length < 2 || tiles.length > maxTiles) return [];
-      if (kind === 'build' && !wordBankAlternatives(entry, target, tiles).length) return [];
+      if (kind === 'build' && !reviewed.has(entry.id) && !wordBankAlternatives(entry, target, tiles).length) return [];
       return [{ unit, entry }];
     });
   });

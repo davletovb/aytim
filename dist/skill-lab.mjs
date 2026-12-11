@@ -1,7 +1,9 @@
+import { units } from './content.mjs';
 import { path, accessibleLevel, workingLevel } from './journey.mjs';
 import { shuffled } from './engine.mjs';
-import { makeWordBank, writingPhrases } from './word-bank.mjs';
+import { makeWordBank, reviewedWritingPhrases, writingPhrases } from './word-bank.mjs';
 import { uzbekSpelling } from './uzbek-spelling.mjs';
+import { usesLegacyAssessments } from './curriculum-version.mjs';
 
 // Skill practice is diagnostic, not a substitute for the eight level checkpoints.
 // None of these results can directly unlock a level.
@@ -12,6 +14,7 @@ export const skillModes = Object.freeze({
 });
 export const skillRoundSize = 5;
 const skillNames = Object.keys(skillModes);
+const openSpeakingLevel = units.find(unit => unit.id === 'directions').level;
 
 export function createSkillRound(skill, course, base, target, assessment = false, random = Math.random) {
   if (!skillNames.includes(skill) || base === target) throw new RangeError('Invalid skill or language pair');
@@ -20,24 +23,22 @@ export function createSkillRound(skill, course, base, target, assessment = false
   const step = path[level - 1];
   if (!step) throw new RangeError('Invalid skill level');
   // Five different lesson contexts in each round. All content is already level-tagged.
-  const tasks = shuffled(step.units, random).slice(0, skillRoundSize).map((unit, index) => {
-    // Word-order activities need at least two tiles. Use meaningful
-    // multiword phrases for both writing and listening, including the
-    // diagnostic skill practice outside the lesson flow.
-    const multiword = writingPhrases(unit.phrases, target);
-    const candidates = multiword.length ? multiword : unit.phrases;
-    const entry = skill === 'writing'
-      ? candidates[0]
-      : shuffled(skill === 'listening' ? candidates : unit.phrases, random)[0];
-    return {
+  const tasks = [];
+  for (const unit of shuffled(step.units, random)) {
+    const candidates = skill === 'writing' ? reviewedWritingPhrases(unit.phrases, target)
+      : skill === 'listening' ? writingPhrases(unit.phrases, target) : unit.phrases;
+    if (skill === 'writing' && !candidates.length) continue;
+    const entry = shuffled(candidates.length ? candidates : unit.phrases, random)[0];
+    tasks.push({
       entry,
       unitId: unit.id,
       context: unit.description,
       wordBank: skill === 'writing' || skill === 'listening' ? makeWordBank(entry, target, random, unit.phrases) : undefined,
-      openEnded: skill === 'speaking' && level >= 4 && index % 2 === 1,
+      openEnded: skill === 'speaking' && level >= openSpeakingLevel && tasks.length % 2 === 1,
       level
-    };
-  });
+    });
+    if (tasks.length === skillRoundSize) break;
+  }
   return { skill, level, assessment, tasks };
 }
 
@@ -132,9 +133,11 @@ export function recordSkillRound(course, round, outcomes) {
   course.skills ??= {};
   const progress = course.skills[round.skill] ??= { practice: 0, tests: {} };
   if (round.assessment) {
+    const section = usesLegacyAssessments(course) ? 'legacyTests' : 'tests';
+    const tests = progress[section] ??= {};
     const key = String(round.level);
-    const previous = progress.tests[key] ?? { attempts: 0, best: 0, total: 0, completed: 0 };
-    progress.tests[key] = {
+    const previous = tests[key] ?? { attempts: 0, best: 0, total: 0, completed: 0 };
+    tests[key] = {
       attempts: previous.attempts + 1,
       best: Math.max(previous.best, matched),
       total: Math.max(previous.total, scored),
@@ -156,7 +159,8 @@ export function recordSkillRound(course, round, outcomes) {
 export function skillSnapshot(course, skill, level) {
   if (!skillNames.includes(skill)) throw new RangeError('Invalid skill');
   const progress = course.skills?.[skill];
-  const test = progress?.tests?.[String(level)];
+  const tests = usesLegacyAssessments(course) ? progress?.legacyTests : progress?.tests;
+  const test = tests?.[String(level)];
   return {
     practice: progress?.practice ?? 0,
     practiceBest: course.practiceBest?.['skill-' + skill],

@@ -2,6 +2,7 @@ import { codes, languages, lessonDistractors, lessonExamples, phrase, phrases, u
 import { copy } from './copy.mjs';
 import { pluralText } from './plurals.mjs';
 import { CloudSync } from './cloud-sync.mjs';
+import { checkpointKey } from './curriculum-version.mjs';
 import { resetLearningCaches } from './learning-reset.mjs';
 import { existingLearner, needsOnboarding, targetFor } from './onboarding.mjs';
 import { TelegramAuth, insideTelegram, launchLanguage, launchUserId, miniAppData } from './auth.mjs';
@@ -422,7 +423,7 @@ function homeLink(label, action) {
 
 function pathStops(step, current, highlightNext) {
   const nextLesson = highlightNext && step.units.find(unit => !completed(unit, current));
-  const best = current.practiceBest['checkpoint-' + step.level];
+  const best = current.practiceBest[checkpointKey(current, step.level)];
   const testDone = best >= checkpointPassMark;
   const testLocked = !checkpointUnlocked(current, step.level);
   const testNext = highlightNext && !nextLesson && !testDone && !testLocked;
@@ -736,7 +737,7 @@ function activityCard({ action, id, symbol, tone, title, description, tag, tagIc
 }
 
 function checkpointScore(level, current) {
-  const best = current.practiceBest['checkpoint-' + level];
+  const best = current.practiceBest[checkpointKey(current, level)];
   return best === undefined ? '' : t('best') + ' · ' + fmt(best) + ' / ' + fmt(checkpointQuestionCount);
 }
 
@@ -1713,7 +1714,7 @@ function saveQuizResult() {
     if (run.kind === 'lesson') saveLesson(current, run.unit, graded, now);
     else recordPractice(current, run.answers, now);
     if (run.kind === 'practice' || run.kind === 'checkpoint') {
-      const key = run.kind === 'checkpoint' ? 'checkpoint-' + run.level : run.mode;
+      const key = run.kind === 'checkpoint' ? checkpointKey(current, run.level) : run.mode;
       current.practiceBest[key] = Math.max(current.practiceBest[key] ?? 0, score);
       journeyFor(current);
     }
