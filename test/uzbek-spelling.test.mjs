@@ -10,6 +10,7 @@ import { copy } from '../dist/copy.mjs';
 import { path } from '../dist/journey.mjs';
 import { alternativeOrders } from '../dist/word-orders.mjs';
 import { languageNotes } from '../dist/language-notes.mjs';
+import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist/grammar-hints.mjs';
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
 import { chatLanguage } from '../src/telegram-navigation.mjs';
@@ -24,6 +25,14 @@ function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
   seen.add(value);
   for (const [key, child] of Object.entries(value)) uzbekTexts(child, [...trail, key], found, seen);
   return found;
+}
+
+// A note can quote words in the language being taught. Match whole words across
+// translations, allowing different capitalization and punctuation.
+function withoutQuotedWords(text, examples) {
+  const normalize = word => word.replace(/[.,:;?!…«»()]/gu, '').toLowerCase();
+  const quotedWords = new Set(examples.split(/\s+/u).map(normalize));
+  return text.split(/\s+/u).filter(word => !quotedWords.has(normalize(word))).join(' ');
 }
 
 test('the earlier Uzbek spelling becomes the 2026 alphabet, whatever apostrophe was typed', () => {
@@ -54,19 +63,29 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
   const texts = uzbekTexts({ content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders });
   assert.ok(texts.length > 2000, 'the walk reaches the catalog');
-  // Notes quote the language they explain (ich, ash-shams), as their English version does too.
-  const notes = Object.entries(languageNotes).flatMap(([target, list]) => list.map((note, index) => ({ note, path: `notes.${target}.${index}` })));
   const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
   assert.ok(alphabetNote?.uz.includes('Ö, ğ, ş va ç'), 'the notes on Uzbek explain the new letters');
   const earlier = /[OoGg][ʻʼʹ‘’'`]|sh|ch/i;
   const wording = texts.map(({ path, text }) => ({ path, text: text.replace(/\{[^{}]*\}/g, '') }));
-  const written = [
-    ...wording,
-    ...notes.filter(({ note }) => note !== alphabetNote).map(({ note, path }) => ({
-      path, text: note.uz.split(/\s+/).filter(word => !note.en.includes(word.replace(/[.,:;?!…«»()]/g, ''))).join(' ')
-    }))
-  ];
-  for (const { path, text } of written) assert.doesNotMatch(text, earlier, path);
+  for (const { path, text } of wording) assert.doesNotMatch(text, earlier, path);
+  for (const [source, groups] of Object.entries({ languageNotes, levelGrammarNotes, phraseGrammarHints })) {
+    for (const [group, notes] of Object.entries(groups)) {
+      for (const [key, note] of Object.entries(notes)) {
+        if (note === alphabetNote) continue;
+        const target = source === 'phraseGrammarHints' ? key : group;
+        const text = target === 'uz' ? note.uz : withoutQuotedWords(note.uz, note.en);
+        assert.doesNotMatch(text, earlier, `${source}.${group}.${key}`);
+      }
+    }
+  }
+  for (const [pair, notes] of Object.entries(pairGrammarNotes)) {
+    if (!pair.startsWith('uz>')) continue;
+    // Pair notes have no English translation. These German examples use ch.
+    for (const [index, note] of notes.entries()) {
+      const text = pair === 'uz>de' ? withoutQuotedWords(note, 'ich Tisch') : note;
+      assert.doesNotMatch(text, earlier, `pairGrammarNotes.${pair}.${index}`);
+    }
+  }
   // Nothing is lost when a voice is given the earlier spelling.
   for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
 });

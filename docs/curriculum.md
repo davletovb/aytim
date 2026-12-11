@@ -8,7 +8,7 @@ Uzbek is written in the revised Latin alphabet of Law O‘RQ-1184 (signed
 21 October 2026, in force from 22 April 2027): **Ö, Ğ, Ş, Ç** replace O‘, G‘, Sh,
 Ch; *ng* is still two letters, and the apostrophe (tutuq belgisi, ’) is unchanged.
 This covers lessons, stories, vocabulary, the interface and the Telegram bot. The
-notes on Uzbek in Luğat introduce the new letters and their earlier spelling.
+hidden Uzbek reference notes explain the new letters and their earlier spellings.
 Because keyboards, recognizers and older texts still use the earlier spelling,
 everything that compares a learner's Uzbek with Aytim's (typed and spoken answers,
 Luğat search, typed bot words) accepts both, with any apostrophe glyph
@@ -59,11 +59,12 @@ adjacent consonants that look like a single sound in Latin script, as in
 same help without stored data: `dist/reading-aid.mjs` romanizes it letter for
 letter (BGN/PCGN) and marks lexical stress using `dist/russian-stress.mjs`. Both appear
 under the text, on word-bank tiles and on gap options, and **Settings** turns
-them off. Lug'at also opens with an alphabet primer for those two scripts,
-built in `dist/alphabet.mjs` from the letters, their reading aids and example
-words drawn from the learner's unlocked vocabulary, and `dist/language-notes.mjs`
-adds short notes per target language, each written in all six interface
-languages.
+them off. The alphabet primer in `dist/alphabet.mjs`, language reference notes
+in `dist/language-notes.mjs`, and curriculum grammar hints in
+`dist/grammar-hints.mjs` are hidden in the app. The curriculum hints describe
+the planned 20 levels and selected lesson phrases in all six interface
+languages. Guidance for all 30 ordered language pairs is written in the
+learner's base language.
 
 Level tests are available immediately at the learner's current unlocked level,
 including before completing any lessons. A score of 10/12 or better (80%, rounded

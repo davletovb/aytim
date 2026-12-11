@@ -1,7 +1,5 @@
-// A few short notes on the language being learned, shown in Luğat. Each note
-// is written in all six interface languages, because it explains the target
-// language to whoever is reading it. These describe how the language works;
-// they are not a grammar course.
+// Short target-language reference notes in all six interface languages.
+// The vocabulary view keeps them hidden alongside the alphabet primer.
 function note(uz, en, ru, ar, tr, de) {
   return { uz, en, ru, ar, tr, de };
 }
