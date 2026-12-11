@@ -108,7 +108,7 @@ export const levelGrammarNotes = {
       '-roq bildet Vergleiche, -sa Bedingungen und -iş uçun drückt einen Zweck aus.'
     ),
     12: withExample(
-      'Reys bekor qilindi. Agar reys keçiksa, qayerga borişimni ayting.',
+      'Reys bekor qilindi. Agar keyingi reys keçiksa, qayerga borişimni ayting.',
       'E’londa majhul nisbatni qöllang. Şartni -sa bilan, bilvosita savolni -işimni kabi şakl bilan tuzing.',
       'Use a passive in announcements. Form the condition with -sa and the embedded question with a form such as -işimni.',
       'В объявлениях используйте страдательную форму. Условие выражайте с -sa, косвенный вопрос — формой вроде -işimni.',
@@ -181,7 +181,7 @@ export const levelGrammarNotes = {
     ),
     20: withExample(
       'Yordam ber. Yordam bera olasizmi? Yordam berişingizni sörayman. Fikringizni tuşunaman, ammo bu xulosaga töliq qöşila olmayman. Ikki hisobot xulosani qöllab-quvvatlaydi, ammo asoslari farq qiladi.',
-      'Manbadagi dalillarni birlashtiring. Buyruq, yumşoq iltimos va rasmiy murojaat orasida vaziyatga qarab tanlang.',
+      'Bir neçta manbadagi dalillarni birlaştiring. Buyruq, yumşoq iltimos va rasmiy murojaat orasida vaziyatga qarab tanlang.',
       'Combine claims from multiple sources. Choose a direct command, a softened request, or formal wording to suit the situation.',
       'Объединяйте данные из нескольких источников. Подбирайте прямое обращение, мягкую просьбу или официальную формулу по ситуации.',
       'اجمع المعطيات من أكثر من مصدر. اختر بين الأمر المباشر والطلب الملطّف والصيغة الرسمية بحسب الموقف.',
@@ -201,7 +201,7 @@ export const levelGrammarNotes = {
     ),
     2: withExample(
       'Open your book. Put it on the desk. There is a pen by the book.',
-      'Yangi birlikdagi sanaladigan ot bilan a yoki an, ma’lum ot bilan the ni qöllang. Your egalikni, on va by joyni bildiradi.',
+      'Yangi birlikdagi sanaladigan ot bilan a yoki an, ma’lum ot bilan the ni qöllang. Your egalikni bildiradi. Buyruq gapni fe’lning asosiy şakli bilan boşlang.',
       'Use a or an for a new singular count noun and the for an identifiable one. Your marks possession. Start a command with the plain verb.',
       'С новым исчисляемым существительным в единственном числе берите a или an, с уже известным — the. Your обозначает принадлежность. Команда начинается с начальной формы глагола.',
       'استعمل a أو an لاسم مفرد معدود يُذكر لأول مرّة وthe لشيء محدّد. تدلّ your على الملكية. ابدأ الأمر بالفعل في صيغته الأساسية.',
@@ -228,7 +228,7 @@ export const levelGrammarNotes = {
     ),
     5: withExample(
       'I usually walk, but I’m tired today. I’m often hungry after work.',
-      'Odat uçun oddiy hozirgi zamonni qöllang. Raviş odatda asosiy fe’ldan oldin, be dan keyin keladi.',
+      'Odatlar uçun oddiy hozirgi zamonni qöllang. Takroriylik ravişi asosiy fe’ldan oldin, be dan keyin keladi. Holat va odatlarni and, but yoki because bilan boğlang.',
       'Use the simple present for routines. Place a frequency adverb before a main verb or after be. Link states and habits with and, but, or because.',
       'Для привычек используйте простое настоящее. Наречие частоты ставится перед смысловым глаголом или после be. Для связи подходят and, but и because.',
       'استعمل المضارع البسيط لوصف العادات. ضع ظرف التكرار قبل الفعل الرئيسي أو بعد be. اربط الجمل بـand أو but أو because.',
@@ -264,7 +264,7 @@ export const levelGrammarNotes = {
     ),
     9: withExample(
       'I’ll give you a call tomorrow because I’m busy today. Want to come? Would you like to come?',
-      'Rejani will bilan, sababni because bilan ayting. Give dan keyin oluvçi kelishi mumkin. Taklifni would you like bilan yumşating.',
+      'Rejani will bilan, sababni because bilan ayting. Give dan keyin oluvçi kelişi mumkin. Taklifni would you like bilan yumşating.',
       'State a plan with will and a reason with because. A recipient can follow give directly. Use would you like for an invitation.',
       'План выражайте с will, причину — с because. Получатель может стоять сразу после give. Для приглашения употребляйте would you like.',
       'بيّن الخطّة بـwill والسبب بـbecause. يمكن أن يأتي المتلقّي مباشرة بعد give. استعمل would you like للدعوة.',
@@ -290,8 +290,8 @@ export const levelGrammarNotes = {
       'Vergleiche mit Formen wie smaller oder more expensive. If leitet die Bedingung ein, to mit dem Verb kann einen Zweck ausdrücken.'
     ),
     12: withExample(
-      'My train was canceled. If it’s canceled again, tell me where I can wait.',
-      'E’lonlarda be va ötgan zamon sifatdoşidan majhul nisbat yasang. Bilvosita savolda ega yordamçi fe’ldan oldin keladi.',
+      'My train was canceled. If the next train is delayed, tell me where I can wait.',
+      'E’lonlarda be va ötgan zamon sifatdoşidan majhul nisbat yasang. Kelajakda yuz berişi mumkin bölgan şart if bilan aytilsa, şart gapida hozirgi zamonni qöllang. Bilvosita savolda darak gap tartibini saqlang.',
       'Use be plus the past participle for announcements. Use a present form in a real future if-clause, and statement order in an embedded question.',
       'Объявления используют be с причастием прошедшего времени. В реальном условии на будущее ставьте настоящее, в косвенном вопросе сохраняйте порядок утверждения.',
       'كوّن المبني للمجهول بـbe واسم المفعول. استعمل المضارع في الشرط المستقبلي الممكن وترتيب الجملة الخبرية في السؤال غير المباشر.',
@@ -401,7 +401,7 @@ export const levelGrammarNotes = {
     ),
     4: withExample(
       'Ты дома? Я не дома. Столы и друзья.',
-      'Yaqinlarga ты deb murojaat qiling. Не ni inkor qilinadigan bölim oldiga qöying. Köplikda otning asosi ham özgarishi mumkin.',
+      'Yaqinlarga ты deb murojaat qiling. Не ni inkor qilinadigan bölim oldiga qöying. Köplikda otning asosi ham özgarişi mumkin.',
       'Use ты with someone familiar. Put не before the part you negate. Some plural forms, such as друзья, change the noun stem as well as the ending.',
       'С близким человеком используйте ты. Не ставится перед тем, что отрицается. У некоторых слов во множественном числе меняется и основа, например друзья.',
       'خاطب المقرّب بـты. ضع не قبل الجزء المنفيّ. قد يتغيّر جذر الاسم إلى جانب نهايته في بعض صيغ الجمع مثل друзья.',
@@ -410,7 +410,7 @@ export const levelGrammarNotes = {
     ),
     5: withExample(
       'Я обычно хожу пешком, но сегодня мне трудно идти.',
-      'Odatda takrorlanadigan iş uçun tugallanmagan vidni qöllang. Holatni мне трудно kabi jönaliş şakli bilan aytiş mumkin.',
+      'Takrorlanadigan iş uçun tugallanmagan vidning hozirgi zamonini qöllang. Обычно kabi ravişni fe’lga yaqin qöying. Holatni мне трудно kabi jönaliş şakli bilan aytiş mumkin.',
       'Use the imperfective present for a habit. Place a word like обычно near the verb. A state can use the dative experiencer мне.',
       'Привычку передаёт настоящее время несовершенного вида. Обычно ставится рядом с глаголом. Состояние может выражаться конструкцией с дательным мне.',
       'استعمل المضارع من الجانب غير التامّ للعادة، وضع обычно قرب الفعل. يمكن التعبير عن الحال باستعمال мне في حالة المجرور غير المباشر.',
@@ -472,7 +472,7 @@ export const levelGrammarNotes = {
       'Ein einfacher Komparativ wie дешевле bleibt unverändert. Если leitet die Bedingung ein, чтобы mit Infinitiv den Zweck desselben Subjekts.'
     ),
     12: withExample(
-      'Рейс отменён. Поезд отменили. Если поезд опоздает, скажите, где ждать.',
+      'Рейс отменён. Поезд отменили. Если следующий поезд опоздает, скажите, где ждать.',
       'E’londa qisqa majhul sifatdoş yoki egasi aytilmagan köplik fe’li işlatiladi. Если bilan şartni, где bilan bilvosita savolni tuzing.',
       'Announcements can use a short passive participle or an impersonal third-person plural. Если introduces a future condition and где introduces an embedded question.',
       'В объявлениях употребляют краткое страдательное причастие или неопределённо-личную форму третьего лица множественного числа. Если вводит условие, где — косвенный вопрос.',
@@ -499,13 +499,13 @@ export const levelGrammarNotes = {
       'Das kurze Passivpartizip meldet den Zustand. Если leitet die Bedingung ein. Не могли бы вы mildert die Bitte.'
     ),
     15: withExample(
-      'По сообщению, стройка завершена. Хотя я понимаю текст, говорить трудно. Чем больше я практикуюсь, тем легче говорить.',
-      'Manbani по сообщению bilan, zid holatni хотя bilan va darajalarning boğliqligini чем ... тем bilan ayting.',
-      'Attribute a report with по сообщению, concede a point with хотя, and link two degrees with чем ... тем.',
-      'По сообщению вводит источник, хотя — уступку. Чем ... тем связывает изменение двух степеней.',
-      'انسب الخبر إلى مصدره بـпо сообщению، وبيّن التنازل بـхотя واربط درجتين بـчем ... тем.',
-      'Kaynağı по сообщению, ödünlemeyi хотя, birlikte değişen iki dereceyi чем ... тем ile belirtin.',
-      'По сообщению führt die Quelle an, хотя einen Gegensatz, чем ... тем die Veränderung zweier Größen.'
+      'Согласно сообщению, строительство завершено. Хотя я понимаю текст, говорить трудно. Чем больше я практикуюсь, тем легче говорить.',
+      'Manbani согласно сообщению bilan, zid holatni хотя bilan va darajalarning boğliqligini чем ... тем bilan ayting.',
+      'Identify the source with согласно сообщению, concede a point with хотя, and link two degrees with чем ... тем.',
+      '«Согласно сообщению» указывает на источник, «хотя» вводит уступку. «Чем ... тем» связывает изменения двух величин.',
+      'انسب الخبر إلى مصدره بـсогласно сообщению، وبيّن التنازل بـхотя واربط درجتين بـчем ... тем.',
+      'Kaynağı согласно сообщению, ödünlemeyi хотя, birlikte değişen iki dereceyi чем ... тем ile belirtin.',
+      'Согласно сообщению führt die Quelle an, хотя einen Gegensatz, чем ... тем die Veränderung zweier Größen.'
     ),
     16: withExample(
       'По-моему, лучше выехать раньше. Я бы выбрал это, если бы у меня было больше времени. Заполнив бланк, отправьте его.',
@@ -583,7 +583,7 @@ export const levelGrammarNotes = {
     ),
     4: withExample(
       'أنتَ، أنتِ. لا أذهب. معلّمون، كتب.',
-      'Yaqinlarga ham tinglovçining jinsiga mos birlik şaklida murojaat qiling. Hozirgi fe’lni لا bilan inkor qiling. Köplik qöşimça yoki ichki şakl özgarişi bilan tuziladi.',
+      'Yaqinlarga ham tinglovçining jinsiga mos birlik şaklida murojaat qiling. Hozirgi fe’lni لا bilan inkor qiling. Köplik qöşimça yoki içki şakl özgarişi bilan tuziladi.',
       'Casual singular address still distinguishes gender. Use لا with a present-tense verb. Compare a suffix plural with a broken plural.',
       'В дружеском обращении к одному человеку сохраняется различие по роду. Настоящее время отрицается с لا. Сравните множественное число с окончанием и ломаное множественное.',
       'يبقى التمييز بين المذكّر والمؤنّث في خطاب الصديق المفرد. انفِ المضارع بـلا. قارن جمعًا باللاحقة مثل معلّمون بجمع التكسير مثل كتب.',
@@ -654,8 +654,8 @@ export const levelGrammarNotes = {
       'Ein Elativ wie أرخص bildet den Vergleich. إذا leitet die Bedingung ein, لِـ den Zweck. فـ verbindet die folgende Frage mit der Bedingung.'
     ),
     12: withExample(
-      'أُلغي القطار. إذا تأخّر القطار، فأخبرني أين أنتظر.',
-      'أُلغي da fe’l ichidagi unlilar majhul nisbatni bildiradi. إذا bilan ehtimoliy şartni, أين bilan bilvosita savolni tuzing.',
+      'أُلغي القطار. إذا تأخّر القطار التالي، فأخبرني أين أنتظر.',
+      'أُلغي da fe’l içidagi unlilar majhul nisbatni bildiradi. إذا bilan ehtimoliy şartni, أين bilan bilvosita savolni tuzing.',
       'The internal vowels of أُلغي mark a passive announcement. Use إذا for a real condition and أين to embed a where question.',
       'В أُلغي внутренние гласные обозначают страдательный залог. Реальное условие выражается с إذا, косвенный вопрос о месте — с أين.',
       'تدلّ حركات أُلغي الداخلية على البناء للمجهول. استعمل إذا للشرط الممكن وأين لإدراج سؤال عن المكان في الجملة.',
@@ -673,7 +673,7 @@ export const levelGrammarNotes = {
     ),
     14: withExample(
       'تمّ تسليم الطرد. إذا لم تجده، فهل يمكنك إرسال بديل؟',
-      'تمّ bilan harakat nomi tugagan natijani bildiradi. إذا لم muammoni, فهل يمكنك muloyim yeçim sörashni ifodalaydi.',
+      'تمّ bilan harakat nomi tugagan natijani bildiradi. إذا لم muammoni, فهل يمكنك muloyim yeçim söraşni ifodalaydi.',
       'Use تمّ plus a verbal noun to report completion. Introduce the problem with إذا لم and request a solution politely with فهل يمكنك.',
       'تمّ с отглагольным именем сообщает о завершённом действии. إذا لم задаёт условие, فهل يمكنك вводит вежливую просьбу о решении.',
       'أبلغ عن اكتمال الإجراء باستعمال تمّ والمصدر. اذكر المشكلة بـإذا لم واطلب حلًّا بلباقة بـفهل يمكنك.',
@@ -836,7 +836,7 @@ export const levelGrammarNotes = {
       'Daha bildet einen Vergleich, -sA eine Bedingung und der Infinitiv mit için einen Zweck.'
     ),
     12: withExample(
-      'Tren iptal edildi. Gecikirse nerede bekleyeceğimi söyleyin.',
+      'Tren iptal edildi. Bir sonraki tren gecikirse nerede bekleyeceğimi söyleyin.',
       'E’londa -Il kabi majhul qöşimçasini qöllang. -sA şartni, egalik va kelişik qöşimçali -(y)AcAk bilvosita savolni bildiradi.',
       'Use a passive suffix such as -Il in announcements. -sA marks the condition. A form such as bekleyeceğimi embeds a question with possessive and case endings.',
       'В объявлениях используйте страдательный суффикс вроде -Il. -sA обозначает условие. В косвенном вопросе форма bekleyeceğimi получает притяжательное и падежное окончания.',
@@ -1001,7 +1001,7 @@ export const levelGrammarNotes = {
     ),
     10: withExample(
       'Seit zwei Tagen tut mir der Rücken weh. Sie müssen einen Termin vereinbaren. Kommen Sie nicht zu spät.',
-      'Davom etayotgan holatni seit va Präsens bilan ayting. Mir oğriqni his qilayotgan odamga işora qiladi. Müssen zaruratni bildiradi.',
+      'Davom etayotgan holatni seit va Präsens bilan ayting. Mir oğriqni his qilayotgan odamga işora qiladi. Müssen zaruratni bildiradi, nicht esa buyruqni inkor qiladi.',
       'Use seit and the present for an ongoing symptom. Mir is the dative experiencer. Müssen expresses an obligation and nicht can negate a command.',
       'Продолжающийся симптом выражайте настоящим временем с seit. Mir — дательный того, кто испытывает боль. Müssen выражает обязанность, nicht отрицает указание.',
       'استعمل seit والمضارع للعرض المستمرّ. تدلّ mir على من يشعر بالألم. تعبّر müssen عن الإلزام ويمكن لـnicht نفي الأمر.',
@@ -1018,7 +1018,7 @@ export const levelGrammarNotes = {
       'Auch ein Komparativ vor dem Nomen bekommt die Adjektivendung. Wenn leitet die Bedingung ein, um ... zu den Zweck.'
     ),
     12: withExample(
-      'Der Zug wurde gestrichen. Wenn er ausfällt, sagen Sie mir, wo ich warten kann.',
+      'Der Zug wurde gestrichen. Wenn sich der nächste Zug verspätet, sagen Sie mir, wo ich warten kann.',
       'E’londa werden va sifatdoşdan majhul nisbat yasang. Wenn şartni, wo bilvosita savolni bildiradi. Ergaş gapda tuslangan fe’l oxirda keladi.',
       'Use werden plus a past participle for a passive announcement. Use wenn for a real condition and put the finite verb at the end of the embedded wo question.',
       'Для объявления используйте пассив с werden и причастием. Wenn вводит реальное условие. В косвенном вопросе с wo спрягаемый глагол стоит в конце.',
@@ -1055,7 +1055,7 @@ export const levelGrammarNotes = {
     ),
     16: withExample(
       'Meiner Meinung nach sollten wir früher losfahren. Ich würde das wählen, wenn ich mehr Zeit hätte. Sobald Sie das Formular ausgefüllt haben, schicken Sie es ab.',
-      'Meiner Meinung nach fikrni, würde va hätte farazni, sobald keyingi qadamning vaqtini bildiradi.',
+      'Meiner Meinung nach fikrni, würde va hätte farazni bildiradi. Qadamlar ketma-ketligini sobald yoki bevor bilan ifodalang.',
       'State a view with meiner Meinung nach. Use würde and hätte for a hypothetical, and sobald or bevor for the sequence of steps.',
       'Выражайте мнение с meiner Meinung nach. Würde и hätte задают гипотезу, sobald и bevor — порядок действий.',
       'أبدِ الرأي بـmeiner Meinung nach. استعمل würde وhätte للافتراض وsobald أو bevor لترتيب الخطوات.',
@@ -1090,7 +1090,7 @@ export const levelGrammarNotes = {
       'Möglicherweise schränkt die Aussage ein, sofern die Zusage. Um bezeichnet die Größe der Änderung, auf den erreichten Wert.'
     ),
     20: withExample(
-      'Hilf mir bitte. Könnten Sie mir helfen? Ich bitte Sie um Unterstützung. Ich verstehe Ihren Punkt. Vielleicht lässt sich das auch anders deuten. Beide Berichte stützen das Ergebnis, obwohl ihre Begründungen voneinander abweichen.',
+      'Hilf mir bitte. Könnten Sie mir helfen? Ich bitte Sie um Unterstützung. Ich verstehe Ihren Standpunkt. Vielleicht lässt sich das auch anders deuten. Beide Berichte stützen das Ergebnis, obwohl ihre Begründungen voneinander abweichen.',
       'Du, muloyim Sie va rasmiy sörov şakllarini vaziyatga moslang. Stützen va voneinander abweichen manbalarni umumlaştirişga yordam beradi.',
       'Adapt a du request, a polite Sie question, and a formal formula to the audience. Stützen and voneinander abweichen help relate findings from different sources.',
       'Подбирайте просьбу на du, вежливый вопрос на Sie или официальную формулу по адресату. Stützen и voneinander abweichen связывают выводы разных источников.',
@@ -1105,7 +1105,7 @@ export const levelGrammarNotes = {
 export const phraseGrammarHints = {
   'greetings-1': {
     uz: text(
-      'Salom! kundalik salomlaşuvdir. Shu darsdagi Qalaysiz? esa -siz bilan hurmatni bildiradi.',
+      'Salom! kundalik salomlaşuvdir. Şu darsdagi Qalaysiz? esa -siz bilan hurmatni bildiradi.',
       'Salom! is an everyday greeting. The same lesson follows it with Qalaysiz?, whose -siz addresses the listener politely.',
       'Salom! — повседневное приветствие. В том же уроке Qalaysiz? содержит вежливое обращение на -siz.',
       'Salom! تحيّة يومية. وتدلّ -siz في Qalaysiz? في الدرس نفسه على مخاطبة مهذّبة.',
@@ -1293,7 +1293,7 @@ export const phraseGrammarHints = {
   },
   'meal-5': {
     ar: text(
-      'ملعقتين ikkita qoşiqni bildiradi. إحضار dan keyin ikkilikning -ين şakli keladi. ملعقتان ega vazifasida kelishi mumkin.',
+      'ملعقتين ikkita qoşiqni bildiradi. إحضار dan keyin ikkilikning -ين şakli keladi. ملعقتان ega vazifasida kelişi mumkin.',
       'ملعقتين means two spoons. It takes the dual ending -ين after إحضار here. ملعقتان can be used as a nominative subject.',
       'ملعقتين означает «две ложки». После إحضار здесь используется двойственное окончание -ين. ملعقتان может быть подлежащим в именительном падеже.',
       'ملعقتين تدلّ على ملعقتين اثنتين، وتأتي بالياء هنا بعد إحضار. أمّا ملعقتان فهي الصيغة المرفوعة التي يمكن استعمالها مبتدأً.',
@@ -1311,13 +1311,13 @@ export const phraseGrammarHints = {
   },
   'hosting-meal-1': {
     ar: withExample(
-      'تعالَ، تعالي، تعالوا.',
-      'تعالَ bir erkakka aytiladigan buyruq şakli. Keçki ovqatga taklif ohangni yumşatadi. Bir ayolga تعالي, guruhga تعالوا deyiladi.',
-      'تعالَ addresses one man. The dinner invitation makes the imperative hospitable. Use تعالي for one woman and تعالوا for a group.',
-      'تعالَ обращено к одному мужчине. В приглашении на ужин императив звучит гостеприимно. К одной женщине обращаются تعالي, к группе — تعالوا.',
-      'تعالَ أمر للمذكّر المفرد. تجعل دعوة العشاء الأمر ودّيًا. خاطب امرأة واحدة بـتعالي وجماعة بـتعالوا.',
-      'تعالَ bir erkeğe yönelik emirdir. Akşam yemeği daveti bu buyruğa konuksever bir ton verir. Bir kadına تعالي, gruba تعالوا denir.',
-      'تعالَ spricht einen Mann an. Durch die Einladung zum Essen wirkt der Imperativ gastfreundlich. Für eine Frau steht تعالي, für eine Gruppe تعالوا.'
+      'تعالَ، تعالَيْ، تعالَوْا.',
+      'تعالَ bir erkakka aytiladigan buyruq şakli. Keçki ovqatga taklif ohangni yumşatadi. Bir ayolga تعالَيْ, guruhga تعالَوْا deyiladi.',
+      'تعالَ addresses one man. The dinner invitation makes the imperative hospitable. Use تعالَيْ for one woman and تعالَوْا for a group.',
+      'تعالَ обращено к одному мужчине. В приглашении на ужин императив звучит гостеприимно. К одной женщине обращаются تعالَيْ, к группе — تعالَوْا.',
+      'تعالَ أمر للمذكّر المفرد. تجعل دعوة العشاء الأمر ودّيًا. خاطب امرأة واحدة بـتعالَيْ وجماعة بـتعالَوْا.',
+      'تعالَ bir erkeğe yönelik emirdir. Akşam yemeği daveti bu buyruğa konuksever bir ton verir. Bir kadına تعالَيْ, gruba تعالَوْا denir.',
+      'تعالَ spricht einen Mann an. Durch die Einladung zum Essen wirkt der Imperativ gastfreundlich. Für eine Frau steht تعالَيْ, für eine Gruppe تعالَوْا.'
     ),
     uz: text(
       'Keling — kel fe’lining hurmatli buyruq şakli. Ovqatga dagi -ga taklif qilinayotgan tadbirni bildiradi.',
@@ -1492,7 +1492,7 @@ export const phraseGrammarHints = {
   },
   'evaluating-evidence-1': {
     en: text(
-      'May not represent all deganda barcha aholi vakilligi kafolatlanmaganini ehtiyotkor ifodalaysiz.',
+      'May not represent all deganda barça aholi vakilligi kafolatlanmaganini ehtiyotkor ifodalaysiz.',
       'May not represent all leaves open the possibility that some residents are missing from the survey’s coverage.',
       'May not represent all оставляет открытой возможность того, что опрос не охватил часть жителей.',
       'تترك may not represent all احتمال أن يكون بعض السكّان خارج نطاق الاستطلاع قائمًا.',

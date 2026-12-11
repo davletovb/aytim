@@ -59,7 +59,12 @@ test('phrase grammar hints use stable lesson phrase IDs and six localized explan
   }
   assert.deepEqual(targetLanguages, new Set(codes));
   assert.match(phraseGrammarHints['greetings-1'].ru.en, /Привет.*вас/u);
-  assert.match(phraseGrammarHints['hosting-meal-1'].ar.en, /تعالَ.*one man/u);
+  const invitation = phraseGrammarHints['hosting-meal-1'].ar;
+  assert.match(invitation.en, /تعالَ.*one man/u);
+  for (const note of Object.values(invitation)) {
+    assert.match(note, /تعالَيْ.*تعالَوْا/u);
+    assert.doesNotMatch(note, /تعالي|تعالوا/u);
+  }
 });
 
 test('pair grammar notes cover all 30 ordered directions in the base language', () => {
