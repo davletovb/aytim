@@ -10,4 +10,6 @@ Run `node --test test/stage4-curriculum.test.mjs` for a rehearsal of all 50 less
 
 Stage 5 completes Levels 11–20 and activates the new catalog, reading bands, bracketed placement, and progress migration together. The application continues to use the published eight-level catalog in Stage 4.
 
+The vocabulary audit's remaining digital terms belong to `internet-and-devices` in Level 11. That lesson covers internet and Wi-Fi, passwords, chargers, batteries, computers and laptops, websites, email, apps, and online accounts. Rent and contracts belong to `renting-an-apartment` in Level 14.
+
 [Approved plan](../../docs/phase-4-20-level-expansion-plan.md)

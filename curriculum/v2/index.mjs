@@ -5,7 +5,7 @@ import { lessonTopics as v1LessonTopics } from '../../dist/lesson-words.mjs';
 import { stories as v1Stories } from '../../dist/stories.mjs';
 import { levelPlan, morphology, stepDescriptions } from './levels.mjs';
 import { newLessons } from './lessons.mjs';
-import { newWordGroups, comparisonAdditions } from './vocabulary.mjs';
+import { newWordGroups, legacyGroupAdditions, comparisonAdditions } from './vocabulary.mjs';
 import { newReadings } from './readings.mjs';
 import { legacyRegisters } from './register.mjs';
 
@@ -75,6 +75,9 @@ for (const group of v1WordGroups) {
   }
 }
 vocabularyLists.get('comparison').push(...comparisonAdditions);
+for (const [id, additions] of Object.entries(legacyGroupAdditions)) {
+  vocabularyLists.get(id).push(...additions);
+}
 
 const wordGroups = v1WordGroups.map(group => {
   const level = lessonLevels.get(groupOwners.get(group.id));

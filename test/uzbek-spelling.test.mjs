@@ -64,7 +64,10 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(content.languages.uz.name, 'Özbekça');
   assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
-  const texts = uzbekTexts({ content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders });
+  const texts = uzbekTexts({
+    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders,
+    stage4Catalog, stepDescriptions, v2WordOrders
+  });
   assert.ok(texts.length > 2000, 'the walk reaches the catalog');
   const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
   assert.ok(alphabetNote?.uz.includes('Ö, ğ, ş va ç'), 'the notes on Uzbek explain the new letters');
