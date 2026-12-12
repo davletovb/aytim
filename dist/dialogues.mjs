@@ -359,7 +359,7 @@ export const exchanges = {
 // lesson phrases, so introducing authentic replies cannot change lesson scores,
 // vocabulary unlocks or the catalog's 384 source phrases.
 export function lessonExchanges(unit) {
-  return (exchanges[unit?.id] ?? []).map(([cueIndex, reply, distractorIndices], index) => {
+  return (unit?.exchanges ?? exchanges[unit?.id] ?? []).map(([cueIndex, reply, distractorIndices], index) => {
     const cue = unit.phrases[cueIndex - 1];
     const answer = Number.isInteger(reply) ? unit.phrases[reply - 1] : {
       ...reply,
