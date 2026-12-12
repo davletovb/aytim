@@ -56,7 +56,7 @@ export const newLessons = [
       p('Yöq, bu daftar ön beş yevro turadi.', 'No, this notebook costs fifteen euros.', 'Нет, эта тетрадь стоит пятнадцать евро.', 'لا، ثمن هذا الدفتر خمسة عشر يورو.', 'Hayır, bu defter on beş avro.', 'Nein, dieses Heft kostet fünfzehn Euro.', 'Lā, thamanu hādhā ad-daftari khamsata ʿashara yūrū.'),
       p('Nega bu kitob qimmatroq?', 'Why is this book more expensive?', 'Почему эта книга дороже?', 'لماذا هذا الكتاب أغلى؟', 'Bu kitap neden daha pahalı?', 'Warum ist dieses Buch teurer?', 'Limādhā hādhā al-kitābu aghlā?'),
       p('Bu kitobda ming bet bor.', 'This book has a thousand pages.', 'В этой книге тысяча страниц.', 'في هذا الكتاب ألف صفحة.', 'Bu kitapta bin sayfa var.', 'Dieses Buch hat tausend Seiten.', 'Fī hādhā al-kitābi alfu ṣafḥa.'),
-      p('Hammasi neça pul böldi?', 'How much does it all come to?', 'Сколько получилось за всё?', 'كم المبلغ الإجماليّ؟', 'Toplam kaç avro ediyor?', 'Wie viel kostet alles zusammen?', 'Kam al-mablaghu al-ijmāliyy?'),
+      p('Hammasi neça pul böldi?', 'How much does it all come to?', 'Сколько всего получилось?', 'كم المبلغ الإجماليّ؟', 'Toplam kaç avro ediyor?', 'Wie viel kostet alles zusammen?', 'Kam al-mablaghu al-ijmāliyy?'),
       p('Hammasi bir yuz yigirma yevro böldi.', 'It comes to one hundred twenty euros.', 'Всё вместе стоит сто двадцать евро.', 'المجموع مئة وعشرون يورو.', 'Hepsi yüz yirmi avro tuttu.', 'Das macht zusammen hundertzwanzig Euro.', 'Al-majmūʿu miʾatun wa-ʿishrūna yūrū.')
     ], [
       p('Arzonroği bormi?', 'Is there a cheaper one?', 'Есть что-нибудь подешевле?', 'هل يوجد ما هو أرخص؟', 'Daha ucuzu var mı?', 'Gibt es etwas Günstigeres?', 'Hal yūjadu mā huwa arkhaṣ?'),
@@ -70,7 +70,7 @@ export const newLessons = [
       p('Bugun beşinçi may.', 'Today is May 5.', 'Сегодня пятое мая.', 'اليوم الخامس من مايو.', 'Bugün beş Mayıs.', 'Heute ist der fünfte Mai.', 'Al-yawmu al-khāmisu min Māyū.'),
       p('Dars qaysi kuni böladi?', 'What day is the class on?', 'В какой день будет занятие?', 'في أيّ يوم سيكون الدرس؟', 'Ders hangi gün?', 'An welchem Tag findet der Unterricht statt?', 'Fī ayyi yawmin sayakūnu ad-dars?'),
       p('Dars çorşanba kuni böladi.', 'The class is on Wednesday.', 'Занятие будет в среду.', 'الدرس يوم الأربعاء.', 'Ders çarşamba günü.', 'Der Unterricht findet am Mittwoch statt.', 'Ad-darsu yawma al-arbiʿāʾ.'),
-      p('Juma kuni men boşman.', 'I’m free on Friday.', 'В пятницу у меня есть время.', 'عندي وقت يوم الجمعة.', 'Cuma günü müsaitim.', 'Am Freitag habe ich Zeit.', 'ʿIndī waqtun yawma al-jumʿa.'),
+      p('Juma kuni men böşman.', 'I’m free on Friday.', 'В пятницу у меня есть время.', 'عندي وقت يوم الجمعة.', 'Cuma günü müsaitim.', 'Am Freitag habe ich Zeit.', 'ʿIndī waqtun yawma al-jumʿa.'),
       p('Dekabr noyabrdan keyin keladi.', 'December comes after November.', 'Декабрь идёт после ноября.', 'يأتي ديسمبر بعد نوفمبر.', 'Aralık kasımdan sonra gelir.', 'Auf November folgt Dezember.', 'Yaʾtī Dīsambiru baʿda Nūfambir.')
     ], [
       p('Duşanba kuni dars bormi?', 'Is there a class on Monday?', 'В понедельник будет занятие?', 'هل هناك درس يوم الاثنين؟', 'Pazartesi ders var mı?', 'Findet am Montag Unterricht statt?', 'Hal hunāka darsun yawma al-ithnayn?'),
@@ -93,7 +93,7 @@ export const newLessons = [
     t('Döstona murojaat qiling va sodda rejalar haqida gaplaşing.', 'Use familiar address and talk about simple plans.', 'Обращайтесь к друзьям на «ты» и обсуждайте простые планы.', 'خاطب أصدقاءك وتحدّث معهم عن خطط بسيطة.', 'Samimi hitap kullan ve basit planlardan bahset.', 'Sprich Freunde mit du an und rede über einfache Pläne.'), [
       p('Hozir nima qilyapsan, Karim?', 'What are you doing now, Karim?', 'Что ты сейчас делаешь, Карим?', 'ماذا تفعل الآن يا كريم؟', 'Şu an ne yapıyorsun, Kerim?', 'Was machst du gerade, Karim?', 'Mādhā tafʿalu al-āna yā Karīm?'),
       p('Hozir uyda kitob öqiyapman.', 'I’m reading a book at home right now.', 'Я сейчас дома читаю книгу.', 'أقرأ كتابًا في البيت الآن.', 'Şu an evde kitap okuyorum.', 'Ich lese gerade zu Hause ein Buch.', 'Aqraʾu kitāban fī al-bayti al-ān.'),
-      p('Bugun boşmisan, Lina?', 'Are you free today, Lina?', 'Ты сегодня свободна, Лина?', 'هل أنتِ متفرّغة اليوم يا لينا؟', 'Bugün müsait misin, Lina?', 'Hast du heute Zeit, Lina?', 'Hal anti mutafarrighatun al-yawma yā Līnā?'),
+      p('Bugun böşmisan, Lina?', 'Are you free today, Lina?', 'Ты сегодня свободна, Лина?', 'هل أنتِ متفرّغة اليوم يا لينا؟', 'Bugün müsait misin, Lina?', 'Hast du heute Zeit, Lina?', 'Hal anti mutafarrighatun al-yawma yā Līnā?'),
       p('Bugun vaqtim yöq.', 'I don’t have time today.', 'Сегодня у меня нет времени.', 'ليس لديّ وقت اليوم.', 'Bugün vaktim yok.', 'Heute habe ich keine Zeit.', 'Laysa ladayya waqtun al-yawm.'),
       p('Ertaga men bilan sayr qilasanmi?', 'Do you want to go for a walk with me tomorrow?', 'Хочешь завтра погулять со мной?', 'أتحبّ أن تتمشّى معي غدًا؟', 'Yarın benimle yürüyüşe gelir misin?', 'Willst du morgen mit mir spazieren gehen?', 'Atuḥibbu an tatamashshā maʿī ghadan?'),
       p('Yaxşi, ertaga körişamiz.', 'Great, see you tomorrow.', 'Хорошо, до завтра.', 'حسنًا، أراك غدًا.', 'Olur, yarın görüşürüz.', 'Gern, bis morgen.', 'Ḥasanan, arāka ghadan.')
@@ -103,9 +103,9 @@ export const newLessons = [
     ], [[1, 2], [3, 4], [5, 6]]),
 
   newLesson('helping-at-home', 4, 'casual',
-    t('Uyda yördamlaşiş', 'Helping at home', 'Помощь по дому', 'المساعدة في المنزل', 'Evde yardımlaşmak', 'Zu Hause mithelfen'),
-    t('Uy yumuşlarini bölişing va yördam taklif qiling.', 'Share chores and offer help.', 'Распределяйте домашние дела и предлагайте помощь.', 'تقاسم الأعمال المنزلية واعرض المساعدة.', 'Ev işlerini paylaş ve yardım teklif et.', 'Teile Hausarbeiten auf und biete Hilfe an.'), [
-      p('Idişlarni yuvişga yördam berasanmi?', 'Can you help wash the dishes?', 'Поможешь помыть посуду?', 'هل تساعدني في غسل الأطباق؟', 'Bulaşıkları yıkamama yardım eder misin?', 'Hilfst du mir beim Abwasch?', 'Hal tusāʿidunī fī ghasli al-aṭbāq?'),
+    t('Uyda yordamlaşiş', 'Helping at home', 'Помощь по дому', 'المساعدة في المنزل', 'Evde yardımlaşmak', 'Zu Hause mithelfen'),
+    t('Uy yumuşlarini bölişing va yordam taklif qiling.', 'Share chores and offer help.', 'Распределяйте домашние дела и предлагайте помощь.', 'تقاسم الأعمال المنزلية واعرض المساعدة.', 'Ev işlerini paylaş ve yardım teklif et.', 'Teile Hausarbeiten auf und biete Hilfe an.'), [
+      p('Idişlarni yuvişga yordam berasanmi?', 'Can you help wash the dishes?', 'Поможешь помыть посуду?', 'هل تساعدني في غسل الأطباق؟', 'Bulaşıkları yıkamama yardım eder misin?', 'Hilfst du mir beim Abwasch?', 'Hal tusāʿidunī fī ghasli al-aṭbāq?'),
       p('Albatta, men tarelkalarni yuvaman.', 'Sure, I’ll wash the plates.', 'Конечно, я помою тарелки.', 'طبعًا، سأغسل الصحون.', 'Tabii, tabakları ben yıkarım.', 'Klar, ich spüle die Teller.', 'Ṭabʿan, sa-aghsilu aṣ-ṣuḥūn.'),
       p('Sen piyolalarni quritib qöy.', 'You dry the cups.', 'А ты вытри чашки.', 'جفّف الأكواب أنت.', 'Bardakları da sen kurula.', 'Trockne du die Tassen ab.', 'Jaffifi al-akwāba anta.'),
       p('Dasturxonni men yozaman.', 'I’ll set the table.', 'Я накрою на стол.', 'سأجهّز المائدة.', 'Sofrayı ben kurarım.', 'Ich decke den Tisch.', 'Sa-ujahhizu al-māʾida.'),
@@ -143,7 +143,7 @@ export const newLessons = [
     t('Restoranda muammo', 'Restaurant problems', 'Проблемы в ресторане', 'مشكلات في المطعم', 'Restoranda sorunlar', 'Probleme im Restaurant'),
     t('Buyurtmadagi xatoni muloyim ayting va yeçim sörang.', 'Explain an order mix-up politely and ask for a solution.', 'Вежливо объясните, что не так с заказом, и попросите решить проблему.', 'اشرح الخطأ في الطلب بأدب واطلب حلًّا.', 'Siparişteki hatayı kibarca anlat ve çözüm iste.', 'Erkläre höflich einen Fehler bei der Bestellung und bitte um eine Lösung.'), [
       p('Keçirasiz, men şörva buyurtma qilgan edim.', 'Excuse me, I ordered soup.', 'Извините, я просил суп.', 'عذرًا، لقد طلبت الحساء.', 'Affedersiniz, ben çorba sipariş etmiştim.', 'Entschuldigen Sie, ich hatte Suppe bestellt.', 'ʿUdhran, laqad ṭalabtu al-ḥasāʾ.'),
-      p('Bu taom soğuq ekan.', 'This dish is cold.', 'Блюдо холодное.', 'هذا الطبق بارد.', 'Bu yemek soğuk.', 'Dieses Gericht ist kalt.', 'Hādhā aṭ-ṭabaqu bārid.'),
+      p('Bu taom sovuq ekan.', 'This dish is cold.', 'Блюдо холодное.', 'هذا الطبق بارد.', 'Bu yemek soğuk.', 'Dieses Gericht ist kalt.', 'Hādhā aṭ-ṭabaqu bārid.'),
       p('Taomni isitib bera olasizmi?', 'Could you warm up the dish?', 'Не могли бы вы разогреть блюдо?', 'هل يمكنك تسخين الطبق؟', 'Yemeği ısıtabilir misiniz?', 'Könnten Sie das Gericht aufwärmen?', 'Hal yumkinuka taskhīnu aṭ-ṭabaq?'),
       p('Albatta, hozir isitib beraman.', 'Of course, I’ll warm it up now.', 'Конечно, сейчас разогрею.', 'بالطبع، سأسخّنه الآن.', 'Elbette, hemen ısıtırım.', 'Natürlich, ich wärme es gleich auf.', 'Biṭ-ṭabʿi, sa-usakhkhinuhu al-ān.'),
       p('Men piyozsiz salat söragan edim.', 'I asked for the salad without onions.', 'Я просил салат без лука.', 'لقد طلبت السلطة من دون بصل.', 'Salatayı soğansız istemiştim.', 'Ich hatte den Salat ohne Zwiebeln bestellt.', 'Laqad ṭalabtu as-salaṭata min dūni baṣal.'),
@@ -221,14 +221,14 @@ export const newLessons = [
     ], [[2, 3]]),
 
   newLesson('emergencies-and-help', 10, 'polite',
-    t('Şoşilinç yördam', 'Emergencies and help', 'Экстренная помощь', 'الطوارئ وطلب المساعدة', 'Acil durumlar ve yardım', 'Notfälle und Hilfe'),
-    t('Yördam sörang, manzilni ayting va şoşilinç körsatmani tuşuning.', 'Ask for help, give a location, and understand an urgent instruction.', 'Просите о помощи, называйте адрес и понимайте срочное указание.', 'اطلب المساعدة وحدّد المكان وافهم التعليمات العاجلة.', 'Yardım iste, konumu söyle ve acil yönergeleri anla.', 'Bitte um Hilfe, nenne den Ort und verstehe eine dringende Anweisung.'), [
-      p('Bu yerda şoşilinç yördam kerak.', 'We need help right away.', 'Здесь нужна срочная помощь.', 'نحتاج إلى مساعدة عاجلة هنا.', 'Burada acil yardıma ihtiyacımız var.', 'Wir brauchen hier dringend Hilfe.', 'Naḥtāju ilā musāʿadatin ʿājilatin hunā.'),
-      p('Tez yördam çaqiring, iltimos.', 'Please call an ambulance.', 'Вызовите скорую помощь, пожалуйста.', 'اتّصل بالإسعاف، من فضلك.', 'Lütfen ambulans çağırın.', 'Rufen Sie bitte einen Krankenwagen.', 'Ittaṣil bil-isʿāfi, min faḍlik.'),
+    t('Şoşilinç yordam', 'Emergencies and help', 'Экстренная помощь', 'الطوارئ وطلب المساعدة', 'Acil durumlar ve yardım', 'Notfälle und Hilfe'),
+    t('Yordam sörang, manzilni ayting va şoşilinç körsatmani tuşuning.', 'Ask for help, give a location, and understand an urgent instruction.', 'Просите о помощи, называйте адрес и понимайте срочное указание.', 'اطلب المساعدة وحدّد المكان وافهم التعليمات العاجلة.', 'Yardım iste, konumu söyle ve acil yönergeleri anla.', 'Bitte um Hilfe, nenne den Ort und verstehe eine dringende Anweisung.'), [
+      p('Bu yerda şoşilinç yordam kerak.', 'We need help right away.', 'Здесь нужна срочная помощь.', 'نحتاج إلى مساعدة عاجلة هنا.', 'Burada acil yardıma ihtiyacımız var.', 'Wir brauchen hier dringend Hilfe.', 'Naḥtāju ilā musāʿadatin ʿājilatin hunā.'),
+      p('Tez yordam çaqiring, iltimos.', 'Please call an ambulance.', 'Вызовите скорую помощь, пожалуйста.', 'اتّصل بالإسعاف، من فضلك.', 'Lütfen ambulans çağırın.', 'Rufen Sie bitte einen Krankenwagen.', 'Ittaṣil bil-isʿāfi, min faḍlik.'),
       p('Biz dorixonaning oldidamiz.', 'We’re in front of the pharmacy.', 'Мы перед аптекой.', 'نحن أمام الصيدلية.', 'Eczanenin önündeyiz.', 'Wir sind vor der Apotheke.', 'Naḥnu amāma aṣ-ṣaydaliyya.'),
       p('Manzilni aniq ayting.', 'Give the exact address.', 'Назовите точный адрес.', 'اذكر العنوان بدقّة.', 'Adresi tam olarak söyleyin.', 'Nennen Sie die genaue Adresse.', 'Udhkuri al-ʿunwāna bidiqqa.'),
       p('Aloqani uzmang, iltimos.', 'Please stay on the line.', 'Оставайтесь на линии, пожалуйста.', 'ابقَ على الخطّ، من فضلك.', 'Lütfen hattan ayrılmayın.', 'Bleiben Sie bitte am Apparat.', 'Ibqa ʿalā al-khaṭṭi, min faḍlik.'),
-      p('Yördam yölda.', 'Help is on the way.', 'Помощь уже в пути.', 'المساعدة في الطريق.', 'Yardım yolda.', 'Hilfe ist unterwegs.', 'Al-musāʿadatu fī aṭ-ṭarīq.')
+      p('Yordam yölda.', 'Help is on the way.', 'Помощь уже в пути.', 'المساعدة في الطريق.', 'Yardım yolda.', 'Hilfe ist unterwegs.', 'Al-musāʿadatu fī aṭ-ṭarīq.')
     ], [], [[2, 6]]),
 
   newLesson('healthy-habits', 10, 'mixed',

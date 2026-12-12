@@ -120,9 +120,9 @@ export const newWordGroups = [
     w('dori miqdori', 'dose', 'доза', 'جرعة', 'doz', 'die Dosis', 'jurʿa')
   ]),
   topic('emergencies-and-help', 'urgent-help', t('Şoşilinç holatlar', 'Urgent situations', 'Срочные ситуации', 'الحالات العاجلة', 'Acil durumlar', 'Dringende Situationen'), [
-    w('tez yördam maşinasi', 'ambulance', 'машина скорой помощи', 'سيّارة إسعاف', 'ambulans', 'der Krankenwagen', 'sayyāratu isʿāf'),
+    w('tez yordam maşinasi', 'ambulance', 'машина скорой помощи', 'سيّارة إسعاف', 'ambulans', 'der Krankenwagen', 'sayyāratu isʿāf'),
     w('favqulodda holat', 'emergency', 'чрезвычайная ситуация', 'حالة طارئة', 'acil durum', 'der Notfall', 'ḥāla ṭāriʾa'),
-    w('qönğiroqni qabul qiluvçi', 'call operator', 'оператор службы', 'موظّف تلقّي الاتّصال', 'çağrı operatörü', 'der Mitarbeiter am Notruf', 'muwaẓẓafu talaqqī al-ittiṣāl'),
+    w('şoşilinç xizmat operatori', 'emergency call operator', 'оператор экстренной службы', 'موظّف تلقّي مكالمات الطوارئ', 'acil çağrı operatörü', 'der Mitarbeiter in der Notrufzentrale', 'muwaẓẓafu talaqqī mukālamāti aṭ-ṭawāriʾ'),
     w('aniq joy', 'exact location', 'точное местоположение', 'الموقع الدقيق', 'tam konum', 'der genaue Standort', 'al-mawqiʿu ad-daqīq'),
     w('aloqada qolmoq', 'to stay on the line', 'оставаться на линии', 'بقي على الخطّ', 'hatta kalmak', 'am Apparat bleiben', 'baqiya ʿalā al-khaṭṭ')
   ]),

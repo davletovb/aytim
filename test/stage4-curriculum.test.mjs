@@ -86,6 +86,7 @@ test('legacy IDs and earned-access coordinates survive every catalog move', () =
       const next = units.get(unit.id);
       assert.deepEqual([next.v1Level, next.v1Order], [step.level, index], unit.id);
       assert.deepEqual(next.phrases.map(entry => entry.id), unit.phrases.map(entry => entry.id), unit.id);
+      assert.equal(next.icon, unit.icon, unit.id);
       assert.equal(unit.level, step.level);
     }
     for (const group of step.wordGroups) {
@@ -185,6 +186,22 @@ test('new lessons and readings carry localized text and reading aids', () => {
   assert.deepEqual([...missingStress].sort(), []);
 });
 
+test('ambiguous Russian stress is tied to the meaning of the catalog entry', () => {
+  for (const [id, word, stressed] of [
+    ['countries-and-languages-3', 'дома', 'до́ма'],
+    ['counting-and-prices-1', 'стоит', 'сто́ит'],
+    ['days-and-dates-4', 'среду', 'сре́ду'],
+    ['story-morning-train-time-1', 'поезда', 'по́езда'],
+    ['city-transport-2', 'выходите', 'выходи́те'],
+    ['story-pharmacy-instructions-3', 'спросите', 'спроси́те'],
+    ['doctor-visit-4', 'получите', 'полу́чите']
+  ]) {
+    assert.equal(markRussianStress(word, id), stressed, id);
+    assert.equal(markRussianStress(word), word, 'stress needs context: ' + word);
+  }
+  assert.equal(markRussianStress('стоит', 'where-things-are-4'), 'стои́т');
+});
+
 test('reading answer length is balanced across the staged levels', () => {
   for (const lang of codes) {
     const ranks = [0, 0, 0];
@@ -257,6 +274,42 @@ function randomSource(seed = 21) {
   return () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 }
 
+function selectTiles(bank, words, label) {
+  const remaining = [...bank.expected];
+  assert.equal(words.length, remaining.length, label);
+  return words.map(word => {
+    const index = remaining.findIndex(tile => tile.text === word);
+    assert.ok(index >= 0, label + ' missing tile ' + word);
+    return remaining.splice(index, 1)[0].id;
+  });
+}
+
+test('new writing prompts accept natural alternatives in all six languages', async () => {
+  const app = await rehearseStage4();
+  const units = app.path.flatMap(step => step.units);
+  const entries = new Map(units.flatMap(unit => unit.phrases.map(entry => [entry.id, { unit, entry }])));
+  for (const [id, language, natural, unnatural] of [
+    ['helping-at-home-5', 'uz', 'Oşxonaga stullarni olib kel.', 'Oşxonaga stullarni kel olib.'],
+    ['restaurant-problems-3', 'en', 'Could you warm the dish up?', 'You could warm up the dish.'],
+    ['fruits-and-vegetables-6', 'ru', 'Пожалуйста, положите фрукты в отдельный пакет.',
+      'Пожалуйста, положите фрукты отдельный в пакет.'],
+    ['talking-with-friends-3', 'ar', 'يا لينا، هل أنتِ متفرّغة اليوم؟', 'لينا يا، هل أنتِ متفرّغة اليوم؟'],
+    ['doctor-visit-3', 'tr', 'Lütfen doktora hangi ilaçları kullandığınızı söyleyin.',
+      'Lütfen doktora kullandığınızı hangi ilaçları söyleyin.'],
+    ['days-and-dates-4', 'de', 'Am Mittwoch findet der Unterricht statt.', 'Am Mittwoch der Unterricht findet statt.']
+  ]) {
+    const { unit, entry } = entries.get(id);
+    const label = id + ' ' + language;
+    assert.ok(app.reviewedWritingPhrases(unit.phrases, language).includes(entry), label);
+    const bank = app.makeWordBank(entry, language, randomSource(), unit.phrases);
+    const valid = selectTiles(bank, app.tileWords(natural, language), label);
+    const invalid = selectTiles(bank, app.tileWords(unnatural, language), label);
+    assert.ok(app.wordBankMatches(bank, valid), natural);
+    assert.equal(app.wordBankMatches(bank, valid, { allowAlternatives: false }), false, natural);
+    assert.equal(app.wordBankMatches(bank, invalid), false, unnatural);
+  }
+});
+
 test('the staged catalog runs lessons, five-lesson checkpoints, and writing in every direction', async () => {
   const app = await rehearseStage4();
   const errors = new Set();
@@ -321,8 +374,7 @@ test('the staged catalog runs lessons, five-lesson checkpoints, and writing in e
         const bank = app.makeWordBank(entry, target, randomSource());
         assert.equal(bank.alternatives.length, v2WordOrders[entry.id][target].length, entry.id + ' ' + target);
         for (const order of bank.alternatives) {
-          const tiles = [...bank.expected];
-          const ids = order.map(word => tiles.splice(tiles.findIndex(tile => tile.text === word), 1)[0].id);
+          const ids = selectTiles(bank, order, entry.id + ' ' + target);
           assert.ok(app.wordBankMatches(bank, ids), entry.id);
           assert.equal(app.wordBankMatches(bank, ids, { allowAlternatives: false }), false, entry.id);
         }

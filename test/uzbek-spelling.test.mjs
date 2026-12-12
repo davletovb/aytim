@@ -14,6 +14,9 @@ import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
 import { chatLanguage } from '../src/telegram-navigation.mjs';
+import { stage4Catalog } from '../curriculum/v2/index.mjs';
+import { stepDescriptions } from '../curriculum/v2/levels.mjs';
+import { v2WordOrders } from '../curriculum/v2/writing.mjs';
 
 // Every string written in Uzbek: the innermost language key on its path is uz.
 function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
@@ -88,6 +91,25 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   }
   // Nothing is lost when a voice is given the earlier spelling.
   for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
+});
+
+test('new Uzbek words are checked for single-letter spelling differences from the published catalog', () => {
+  const tokens = text => text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  const published = uzbekTexts({ content, words, stories, dialogueReviewEntries, path, alternativeOrders });
+  const known = new Set(published.flatMap(({ text }) => tokens(text)));
+  const confusable = { o: 'ö', ö: 'o', g: 'ğ', ğ: 'gv', v: 'ğ', s: 'ş', ş: 's', c: 'ç', ç: 'c' };
+  const staged = uzbekTexts({ stage4Catalog, stepDescriptions, v2WordOrders });
+  for (const { path: label, text } of staged) {
+    for (const word of tokens(text)) {
+      if (known.has(word)) continue;
+      for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
+        for (const letter of confusable[match[0]]) {
+          const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
+          assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor);
+        }
+      }
+    }
+  }
 });
 
 test('Luğat search finds Uzbek words typed in either spelling', () => {

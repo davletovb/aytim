@@ -26,7 +26,7 @@ const units = v1Units.map(unit => {
   const movedEntries = entries => entries.map(entry => ({ ...entry, level, v1Level }));
   const moved = lesson(unit.id, level, unit.title, unit.description, movedEntries(unit.phrases));
   return {
-    ...unit, ...moved, v1Level, v1Order, register: legacyRegisters[unit.id],
+    ...unit, ...moved, icon: unit.icon, v1Level, v1Order, register: legacyRegisters[unit.id],
     ...(unit.examples ? { examples: movedEntries(unit.examples) } : {}),
     ...(unit.distractors ? { distractors: movedEntries(unit.distractors) } : {})
   };
