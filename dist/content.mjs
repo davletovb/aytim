@@ -2,6 +2,8 @@ import { moreLessons } from './more-lessons.mjs';
 import { extraLessons } from './extra-lessons.mjs';
 import { arabicUsage } from './arabic-address.mjs';
 import { unitDistractors, phraseGaps } from './unit-distractors.mjs';
+import { levelPlan, lessonLevels, legacyRegisters } from './v2-levels.mjs';
+import { v2Lessons } from './v2-lessons.mjs';
 
 export const languages = {
   uz: { name: 'Özbekça', mark: 'Ö', locale: 'uz-UZ', tone: 'mint' },
@@ -652,17 +654,48 @@ units.push(
 
 units.push(...moreLessons, ...extraLessons);
 
+const lessonTones = ['mint', 'sky', 'peach', 'lilac', 'sand', 'rose', 'sky', 'lilac'];
+const v1Counts = new Map();
+for (const unit of units) {
+  const v1Level = unit.level;
+  const v1Order = v1Counts.get(v1Level) ?? 0;
+  v1Counts.set(v1Level, v1Order + 1);
+  unit.v1Level = v1Level;
+  unit.v1Order = v1Order;
+  unit.level = lessonLevels.get(unit.id);
+  unit.tone = lessonTones[(unit.level - 1) % lessonTones.length];
+  unit.register = legacyRegisters[unit.id];
+}
+units.push(...v2Lessons);
+
+const unitById = new Map(units.map(unit => [unit.id, unit]));
+units.splice(0, units.length, ...levelPlan.flatMap(row => row.lessons.map(id => unitById.get(id))));
+
 for (const unit of units) {
   unit.phrases.forEach((entry, index) => {
     entry.id = unit.id + '-' + (index + 1);
     entry.level = unit.level;
+    if (unit.v1Level) entry.v1Level = unit.v1Level;
     const usage = arabicUsage(entry);
     if (usage && !entry.usage?.ar) entry.usage = { ...entry.usage, ar: usage };
     if (phraseGaps[entry.id]) entry.gaps = phraseGaps[entry.id];
   });
+  if (unit.examples) {
+    for (const entry of unit.examples) {
+      entry.level = unit.level;
+      if (unit.v1Level) entry.v1Level = unit.v1Level;
+    }
+  }
   if (unitDistractors[unit.id]) {
     unit.distractors = unitDistractors[unit.id].map((entry, index) => {
       const item = { ...entry, id: 'distractor-' + unit.id + '-' + (index + 1), level: unit.level };
+      const usage = arabicUsage(item);
+      if (usage && !item.usage?.ar) item.usage = { ...item.usage, ar: usage };
+      return item;
+    });
+  } else if (unit.distractors) {
+    unit.distractors = unit.distractors.map((entry, index) => {
+      const item = { ...entry, id: entry.id ?? 'distractor-' + unit.id + '-' + (index + 1), level: unit.level };
       const usage = arabicUsage(item);
       if (usage && !item.usage?.ar) item.usage = { ...item.usage, ar: usage };
       return item;

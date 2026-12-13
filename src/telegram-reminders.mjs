@@ -1,5 +1,6 @@
 import { buildChatRound } from './telegram-review.mjs';
 import { pairKey, reviewQueue, validPair } from '../dist/engine.mjs';
+import { validateState } from '../dist/progress-data.mjs';
 import { xpPerActivity } from '../dist/home-progress.mjs';
 import { chatLabel, homeButton, languageDirection, miniAppButton, navigationButton, primaryButton, vocabularyCompanion } from './telegram-navigation.mjs';
 import { languages } from '../dist/content.mjs';
@@ -277,7 +278,11 @@ async function deliverBatch(env, call, reminders, now) {
     const localDay = Math.floor(localNow / dayMs) * dayMs;
     const timely = scheduled => scheduled !== null && scheduled <= now &&
       wallTime(formatter, scheduled) >= localDay && localNow < localDay + lastDeliveryHour * hourMs;
-    const state = JSON.parse(reminder.state_json ?? 'null');
+    let state = null;
+    try {
+      const raw = JSON.parse(reminder.state_json ?? 'null');
+      if (raw) state = validateState(raw);
+    } catch { state = null; }
     const recap = reminder.recap_enabled && timely(reminder.next_recap_at) && validPair(state?.base, state?.target);
     const due = reminder.frequency && timely(reminder.next_at) && Boolean(buildChatRound(state, Math.random, now));
     // A recap can also carry the day's review prompt. Claim both slots before

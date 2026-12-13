@@ -1,6 +1,7 @@
 import { words } from '../dist/words.mjs';
 import { reviewQueue, pairKey, searchText, shuffled } from '../dist/engine.mjs';
-import { accessibleLevel, path } from '../dist/journey.mjs';
+import { accessibleLevel, path, reviewEntryPermitted } from '../dist/journey.mjs';
+import { validateState } from '../dist/progress-data.mjs';
 import { practiceWidgetHtml, practiceWidgetData } from './telegram-widgets.mjs';
 import { appKeyboard, chatLabel, chatLanguage, dashboardKeyboard, continuationKeyboard, homeButton, languageDirection,
   progressKeyboard, navigationActions, navigationButton, primaryButton, vocabularyCompanion } from './telegram-navigation.mjs';
@@ -121,16 +122,17 @@ const member=(db,id)=>db.prepare(
   'SELECT l.id,l.state_json FROM telegram_accounts a JOIN learners l ON l.id=a.learner_id WHERE a.telegram_id=?'
 ).bind(id).first();
 function stateOf(row) {
-  try {const s=JSON.parse(row?.state_json||'null');
-    return s?.base&&s?.target&&s.base!==s.target?s:null;
+  try {
+    const raw=JSON.parse(row?.state_json||'null');
+    if(!raw?.base||!raw?.target||raw.base===raw.target)return null;
+    return validateState(raw);
   }catch{return null;}
 }
 const courseOf=s=>s?.courses?.[pairKey(s.base,s.target)];
 export function questionFor(s,random=Math.random,now=Date.now(),{listening=false}={}) {
   const c=courseOf(s);if(!c)return null;
-  const level=accessibleLevel(c);
-  const permitted=words.filter(w=>w.level<=level
-    &&c.vocabProgress?.[w.id]&&c.cards?.[w.id]&&w.text[s.base]&&w.text[s.target]);
+  const permitted=words.filter(w=>reviewEntryPermitted(c,w)
+    &&c.vocabProgress?.[w.id]&&w.text[s.base]&&w.text[s.target]);
   const unique=[],a=new Set(),b=new Set();
   for(const w of shuffled(permitted,random)){
     const x=searchText(w.text[s.base]),y=searchText(w.text[s.target]);

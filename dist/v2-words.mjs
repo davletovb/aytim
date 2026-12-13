@@ -1,10 +1,38 @@
-import { phrase as w, text as t } from '../../dist/catalog.mjs';
+import { phrase as w, text as t } from './catalog.mjs';
 
 function topic(lesson, id, title, words) {
   return { lesson, id, title, words };
 }
 
+export const groupsMovedTo = {
+  days: 'days-and-dates',
+  months: 'days-and-dates',
+  'seasons-and-time': 'seasons-and-weather',
+  weather: 'seasons-and-weather',
+  'plans-and-frequency': 'routine'
+};
+
+export const wordsMovedTo = {
+  'word-comparison-1': 'counting-and-prices',
+  'word-comparison-2': 'counting-and-prices',
+  'word-comparison-7': 'city',
+  'word-comparison-8': 'city',
+  'word-comparison-5': 'scheduling',
+  'word-travel-1': 'urban-transport',
+  'word-travel-2': 'urban-transport',
+  'word-travel-8': 'urban-transport'
+};
+
+export const revisedGlosses = {
+  'word-relatives-11': { tr: 'eş (kadın)' },
+  'word-apartment-5': { en: 'building floor' },
+  'word-public-services-6': { en: 'waiting line' },
+  'word-takeaway-words-1': { tr: 'paket yemek' },
+  'word-library-6': { ru: 'продлевать срок возврата' }
+};
+
 export const newWordGroups = [
+  // Levels 1–10 (Stage 4)
   topic('yes-no-questions', 'yes-no', t('Savollar va qisqa javoblar', 'Questions and short answers', 'Вопросы и короткие ответы', 'أسئلة وإجابات قصيرة', 'Sorular ve kısa yanıtlar', 'Fragen und kurze Antworten'), [
     w('ha', 'yes', 'да', 'نعم', 'evet', 'ja', 'naʿam'),
     w('yöq', 'no', 'нет', 'لا', 'hayır', 'nein', 'lā'),
@@ -188,6 +216,176 @@ export const newWordGroups = [
     w('qisqa tanaffus qilmoq', 'to take a short break', 'делать небольшой перерыв', 'أخذ استراحة قصيرة', 'kısa bir mola vermek', 'eine kurze Pause machen', 'akhadha istirāḥatan qaṣīra'),
     w('harakatda bölmoq', 'to stay active', 'сохранять активность', 'حافظ على نشاطه', 'hareketli kalmak', 'in Bewegung bleiben', 'ḥāfaẓa ʿalā nashāṭih'),
     w('vaqtida uxlagani yotmoq', 'to go to bed on time', 'ложиться спать вовремя', 'ذهب إلى النوم في الوقت المحدّد', 'zamanında yatmak', 'rechtzeitig schlafen gehen', 'dhahaba ilā an-nawmi fī al-waqti al-muḥaddad')
+  ]),
+
+  // Levels 11–20 (Stage 5)
+  topic('returns-and-exchanges', 'returns', t('Qaytariş va kafolat', 'Returns and warranty', 'Возврат и гарантия', 'الإرجاع والضمانة', 'İade ve garanti', 'Rückgabe und Garantie'), [
+    w('qaytariş muddati', 'return window', 'срок возврата товара', 'مهلة الإرجاع', 'iade süresi', 'die Rückgabefrist', 'muhlatu al-irjāʿ'),
+    w('kafolat', 'warranty', 'гарантия', 'ضمانة', 'garanti', 'die Garantie', 'ḍamāna'),
+    w('asl quti', 'original box', 'родная коробка', 'العلبة الأصلية', 'orijinal kutu', 'die Originalverpackung', 'al-ʿulbatu al-aṣliyya'),
+    w('fermuar', 'zipper', 'молния', 'سحّاب', 'fermuar', 'der Reißverschluss', 'saḥḥāb'),
+    w('buzuq', 'defective', 'неисправный', 'معيب', 'kusurlu', 'defekt', 'maʿīb'),
+    w('tovarni qaytarmoq', 'to return an item', 'возвращать товар', 'أرجع السلعة', 'ürünü iade etmek', 'einen Artikel zurückgeben', 'arjaʿa as-silʿa'),
+    w('ölçamni almaştirmoq', 'to exchange a size', 'менять размер', 'استبدل المقاس', 'beden değiştirmek', 'eine Größe umtauschen', 'istabdala al-maqās')
+  ]),
+  topic('internet-and-devices', 'digital-devices', t('Internet va qurilmalar', 'Internet and devices', 'Интернет и устройства', 'الإنترنت والأجهزة', 'İnternet ve cihazlar', 'Internet und Geräte'), [
+    w('internet', 'internet', 'интернет', 'إنترنت', 'internet', 'das Internet', 'intarnit'),
+    w('vay-fay', 'Wi-Fi', 'вай-фай', 'واي فاي', 'kablosuz ağ', 'das WLAN', 'wāy fāy'),
+    w('parol', 'password', 'пароль', 'كلمة المرور', 'şifre', 'das Passwort', 'kalimatu al-murūr'),
+    w('quvvatlagiç', 'charger', 'зарядное устройство', 'شاحن', 'şarj cihazı', 'das Ladegerät', 'shāḥin'),
+    w('batareya', 'battery', 'батарея', 'بطّارية', 'pil', 'der Akku', 'baṭṭāriyya'),
+    w('kompyuter', 'computer', 'компьютер', 'حاسوب', 'bilgisayar', 'der Computer', 'ḥāsūb'),
+    w('noutbuk', 'laptop', 'ноутбук', 'حاسوب محمول', 'dizüstü bilgisayar', 'der Laptop', 'ḥāsūbun maḥmūl'),
+    w('veb-sayt', 'website', 'веб-сайт', 'موقع إلكترونيّ', 'web sitesi', 'die Website', 'mawqiʿun iliktrūniyy'),
+    w('elektron poçta', 'email', 'электронная почта', 'بريد إلكترونيّ', 'e-posta', 'die E-Mail', 'barīdun iliktrūniyy'),
+    w('mobil ilova', 'app', 'приложение', 'تطبيق', 'uygulama', 'die App', 'taṭbīq'),
+    w('onlayn hisob', 'online account', 'онлайн-аккаунт', 'حساب رقميّ', 'çevrimiçi hesap', 'das Online-Konto', 'ḥisābun raqamiyy'),
+    w('tarmoqqa ulanmoq', 'to connect online', 'подключаться к сети', 'اتّصل بالشبكة', 'ağa bağlanmak', 'sich mit dem Netz verbinden', 'ittaṣala bish-shabaka')
+  ]),
+  topic('personal-milestones', 'milestones', t('Hayot bosqiçlari', 'Life milestones', 'Жизненные этапы', 'محطّات الحياة', 'Yaşam dönüm noktaları', 'Lebensabschnitte'), [
+    w('öqişni bitiriş', 'graduation', 'окончание учёбы', 'تخرّج', 'mezuniyet', 'der Abschluss', 'takharruj'),
+    w('marosim', 'ceremony', 'церемония', 'مراسم', 'tören', 'die Feier', 'marāsim'),
+    w('buriliş nuqtasi', 'turning point', 'поворотный момент', 'نقطة تحوّل', 'dönüm noktası', 'der Wendepunkt', 'nuqṭatu taḥawwul'),
+    w('töy yubileyi', 'wedding anniversary', 'годовщина свадьбы', 'ذكرى الزواج', 'evlilik yıl dönümü', 'der Hochzeitstag', 'dhikrā az-zawāj'),
+    w('yutuq', 'achievement', 'достижение', 'إنجاز', 'başarı', 'die Errungenschaft', 'injāz'),
+    w('yarim kunlik iş', 'part-time job', 'подработка', 'عمل بدوام جزئيّ', 'yarı zamanlı iş', 'der Nebenjob', 'ʿamalun bidawāmin juzʾiyy'),
+    w('nişonlamoq', 'to celebrate', 'отмечать', 'احتفل', 'kutlamak', 'feiern', 'iḥtafala'),
+    w('çet elga köçmoq', 'to move abroad', 'переезжать за границу', 'انتقل إلى الخارج', 'yurt dışına taşınmak', 'ins Ausland ziehen', 'intaqala ilā al-khārij')
+  ]),
+  topic('renting-an-apartment', 'renting', t('Ijara va şartnoma', 'Rent and leases', 'Аренда и договор', 'الإيجار والعقد', 'Kira ve sözleşme', 'Miete und Vertrag'), [
+    w('ijara haqi', 'rent', 'арендная плата', 'إيجار', 'kira', 'die Miete', 'ījār'),
+    w('garov puli', 'security deposit', 'залог', 'مبلغ التأمين', 'depozito', 'die Kaution', 'mablaghu at-taʾmīn'),
+    w('ijara şartnomasi', 'rental contract', 'договор аренды', 'عقد الإيجار', 'kira sözleşmesi', 'der Mietvertrag', 'ʿaqdu al-ījār'),
+    w('kommunal xizmatlar', 'utilities', 'коммунальные услуги', 'مرافق السكن', 'apartman giderleri', 'die Nebenkosten', 'marāfiqu as-sakan'),
+    w('uy egasi', 'landlord', 'владелец квартиры', 'مالك الشقّة', 'ev sahibi', 'der Vermieter', 'māliku ash-shaqqa'),
+    w('ijaraçi', 'tenant', 'арендатор', 'مستأجر', 'kiracı', 'der Mieter', 'mustaʾjir'),
+    w('ijaraga olmoq', 'to rent', 'снимать жильё', 'استأجر', 'kiralamak', 'mieten', 'istaʾjara'),
+    w('şartnoma imzolamoq', 'to sign a lease', 'подписывать договор', 'وقّع العقد', 'sözleşme imzalamak', 'einen Vertrag unterschreiben', 'waqqaʿa al-ʿaqd')
+  ]),
+  topic('banking-and-bills', 'banking', t('Bank va hisoblar', 'Banking and bills', 'Банк и платежи', 'المصرف والفواتير', 'Banka ve faturalar', 'Bank und Rechnungen'), [
+    w('tölov hisobi', 'utility bill', 'счёт на оплату', 'فاتورة', 'fatura', 'die Rechnung', 'fātūra'),
+    w('bank hisobi', 'bank account', 'банковский счёт', 'حساب مصرفيّ', 'banka hesabı', 'das Bankkonto', 'ḥisābun maṣrifiyy'),
+    w('pul ötkazmasi', 'bank transfer', 'банковский перевод', 'تحويل مصرفيّ', 'havale', 'die Überweisung', 'taḥwīlun maṣrifiyy'),
+    w('hisob qoldiği', 'account balance', 'остаток на счёте', 'رصيد الحساب', 'hesap bakiyesi', 'der Kontostand', 'raṣīdu al-ḥisāb'),
+    w('keçikiş jarimasi', 'late fee', 'пеня за просрочку', 'رسوم التأخير', 'gecikme ücreti', 'die Mahngebühr', 'rusūmu at-taʾkhīr'),
+    w('avtomatik tölov', 'automatic payment', 'автоматический платёж', 'دفع تلقائيّ', 'otomatik ödeme', 'die automatische Zahlung', 'dafʿun tilqāʾiyy'),
+    w('pul ötkazmoq', 'to transfer money', 'переводить деньги', 'حوّل مالًا', 'para göndermek', 'Geld überweisen', 'ḥawwala mālan')
+  ]),
+  topic('neighborhood-life', 'neighborhood', t('Qöşniçilik va uy qoidalari', 'Building and neighbors', 'Дом и соседи', 'المبنى والجيران', 'Apartman ve komşular', 'Haus und Nachbarschaft'), [
+    w('hovli', 'courtyard', 'двор', 'فناء', 'avlu', 'der Innenhof', 'fināʾ'),
+    w('zina maydonçasi', 'stairwell', 'лестничная клетка', 'بيت الدرج', 'merdiven boşluğu', 'das Treppenhaus', 'baytu ad-daraj'),
+    w('tinçlik soatlari', 'quiet hours', 'тихие часы', 'ساعات الهدوء', 'sessizlik saatleri', 'die Ruhezeiten', 'sāʿātu al-hudūʾ'),
+    w('e’lonlar taxtasi', 'bulletin board', 'доска объявлений', 'لوحة الإعلانات', 'duyuru panosu', 'das schwarze Brett', 'lawḥatu al-iʿlānāt'),
+    w('qayta işlaş qutisi', 'recycling bin', 'контейнер для переработки', 'حاوية إعادة التدوير', 'geri dönüşüm kutusu', 'die Papiertonne', 'ḥāwiyatu iʿādati at-tadwīr'),
+    w('yaşovçi', 'resident', 'жилец', 'ساكن', 'bina sakini', 'der Bewohner', 'sākin'),
+    w('eşikni yopib yurmoq', 'to keep a door closed', 'закрывать за собой дверь', 'أبقى الباب مغلقًا', 'kapıyı kapalı tutmak', 'die Tür geschlossen halten', 'abqā al-bāba mughlaqan')
+  ]),
+  topic('cultural-traditions', 'traditions', t('An’ana va bayramlar', 'Traditions and holidays', 'Традиции и праздники', 'التقاليد والأعياد', 'Gelenekler ve bayramlar', 'Traditionen und Feste'), [
+    w('urf-odat', 'custom', 'обычай', 'عادة تقليدية', 'gelenek', 'der Brauch', 'ʿādatun taqlīdiyya'),
+    w('mehmondöstlik', 'hospitality', 'гостеприимство', 'كرم الضيافة', 'misafirperverlik', 'die Gastfreundschaft', 'karamu aḍ-ḍiyāfa'),
+    w('bayram', 'holiday', 'праздник', 'عيد', 'bayram', 'der Feiertag', 'ʿīd'),
+    w('festival', 'festival', 'фестиваль', 'مهرجان', 'şenlik', 'das Fest', 'mahrajān'),
+    w('avlod', 'generation', 'поколение', 'جيل', 'nesil', 'die Generation', 'jīl'),
+    w('meros', 'heritage', 'наследие', 'تراث', 'miras', 'das Kulturerbe', 'turāth'),
+    w('çoy uzatmoq', 'to offer tea', 'предлагать чай', 'قدّم الشاي', 'çay ikram etmek', 'Tee anbieten', 'qaddama ash-shāy')
+  ]),
+  topic('weighing-pros-and-cons', 'trade-offs', t('Afzallik va kamçiliklar', 'Pros and cons', 'Плюсы и минусы', 'المزايا والعيوب', 'Artılar ve eksiler', 'Vor- und Nachteile'), [
+    w('afzallik', 'advantage', 'преимущество', 'ميزة', 'avantaj', 'der Vorteil', 'mīza'),
+    w('kamçilik', 'drawback', 'недостаток', 'عيب', 'dezavantaj', 'der Nachteil', 'ʿayb'),
+    w('moslaşuvçan', 'flexible', 'гибкий', 'مرن', 'esnek', 'flexibel', 'marin'),
+    w('uzoq muddatli', 'long-term', 'долгосрочный', 'طويل المدى', 'uzun vadeli', 'langfristig', 'ṭawīlu al-madā'),
+    w('qisqa muddatli', 'short-term', 'краткосрочный', 'قصير المدى', 'kısa vadeli', 'kurzfristig', 'qaṣīru al-madā'),
+    w('tejamkorlik', 'savings', 'экономия', 'توفير', 'tasarruf', 'die Ersparnis', 'tawfīr'),
+    w('ustun turmoq', 'to outweigh', 'перевешивать', 'تفوّق على', 'ağır basmak', 'schwerer wiegen', 'tafawwaqa ʿalā')
+  ]),
+  topic('interviews-and-experience', 'interviews', t('Suhbat va tajriba', 'Interviews and careers', 'Собеседование и карьера', 'المقابلات والمسار المهنيّ', 'Görüşme ve kariyer', 'Bewerbung und Beruf'), [
+    w('rezyume', 'resume', 'резюме', 'سيرة ذاتية', 'özgeçmiş', 'der Lebenslauf', 'sīratun dhātiyya'),
+    w('nomzod', 'applicant', 'кандидат', 'مرشّح', 'aday', 'der Bewerber', 'murashshaḥ'),
+    w('malaka', 'qualification', 'квалификация', 'مؤهّل', 'nitelik', 'die Qualifikation', 'muʾahhil'),
+    w('amaliyot', 'internship', 'стажировка', 'تدريب عمليّ', 'staj', 'das Praktikum', 'tadrībun ʿamaliyy'),
+    w('iş suhbati', 'job interview', 'собеседование', 'مقابلة عمل', 'iş görüşmesi', 'das Vorstellungsgespräch', 'muqābalatu ʿamal'),
+    w('lavozim', 'role', 'должность', 'وظيفة', 'pozisyon', 'die Stelle', 'waẓīfa'),
+    w('muvofiqlaştirmoq', 'to coordinate', 'координировать', 'نسّق', 'koordine etmek', 'koordinieren', 'nassaqa')
+  ]),
+  topic('technical-troubleshooting', 'troubleshooting', t('Texnik muammolar', 'Troubleshooting', 'Устранение сбоев', 'معالجة الأعطال', 'Sorun giderme', 'Fehlersuche'), [
+    w('xatolik xabari', 'error message', 'сообщение об ошибке', 'رسالة خطأ', 'hata mesajı', 'die Fehlermeldung', 'risālatu khaṭaʾ'),
+    w('ekran tasviri', 'screenshot', 'снимок экрана', 'لقطة شاشة', 'ekran görüntüsü', 'der Screenshot', 'laqṭatu shāsha'),
+    w('zaxira nusxa', 'backup copy', 'резервная копия', 'نسخة احتياطية', 'yedek kopya', 'die Sicherheitskopie', 'nuskhatun iḥtiyāṭiyya'),
+    w('brauzer keşi', 'browser cache', 'кэш браузера', 'ذاكرة المتصفّح المؤقّتة', 'tarayıcı önbelleği', 'der Browser-Cache', 'dhākiratu al-mutaṣaffiḥi al-muʾaqqata'),
+    w('texnik yordam', 'technical support', 'техническая поддержка', 'الدعم الفنّيّ', 'teknik destek', 'der technische Support', 'ad-daʿmu al-fanniyy'),
+    w('tizim sozlamalari', 'system settings', 'системные настройки', 'إعدادات النظام', 'sistem ayarları', 'die Systemeinstellungen', 'iʿdādātu an-niẓām'),
+    w('qayta yoqmoq', 'to restart', 'перезагружать', 'أعاد التشغيل', 'yeniden başlatmak', 'neu starten', 'aʿāda at-tashghīl')
+  ]),
+  topic('trends-and-data', 'trends-and-data', t('Ma’lumot va moyilliklar', 'Trends and data', 'Данные и динамика', 'البيانات والاتّجاهات', 'Veriler ve eğilimler', 'Daten und Trends'), [
+    w('foiz', 'percent', 'процент', 'في المئة', 'yüzde', 'das Prozent', 'fī al-miʾa'),
+    w('örtaça körsatkiç', 'average', 'средний показатель', 'متوسّط', 'ortalama', 'der Durchschnitt', 'mutawassiṭ'),
+    w('grafik', 'chart', 'график', 'رسم بيانيّ', 'grafik', 'das Diagramm', 'rasmun bayāniyy'),
+    w('barqaror ösiş', 'steady increase', 'устойчивый рост', 'ارتفاع ثابت', 'istikrarlı artış', 'der stetige Anstieg', 'irtifāʿun thābit'),
+    w('pasayiş', 'decline', 'снижение', 'تراجع', 'düşüş', 'der Rückgang', 'tarājuʿ'),
+    w('tanlanma hajmi', 'sample size', 'объём выборки', 'حجم العيّنة', 'örneklem büyüklüğü', 'die Stichprobengröße', 'ḥajmu al-ʿayyina'),
+    w('isbotlamoq', 'to prove', 'доказывать', 'أثبت', 'kanıtlamak', 'beweisen', 'athbata')
+  ]),
+  topic('assessing-risk', 'risk-assessment', t('Xavf va ehtiyot çoralari', 'Risk and precautions', 'Риски и меры', 'المخاطر والاحتياطات', 'Risk ve önlemler', 'Risiken und Vorsorge'), [
+    w('zaxira reja', 'fallback plan', 'запасной план', 'خطّة بديلة', 'yedek plan', 'der Ausweichplan', 'khuṭṭatun badīla'),
+    w('ehtiyot çorasi', 'precaution', 'мера предосторожности', 'إجراء احترازيّ', 'önlem', 'die Vorsichtsmaßnahme', 'ijrāʾun iḥtirāziyy'),
+    w('ehtimollik', 'likelihood', 'вероятность', 'احتمال', 'olasılık', 'die Wahrscheinlichkeit', 'iḥtimāl'),
+    w('yon ta’sir', 'side effect', 'побочный эффект', 'أثر جانبيّ', 'yan etki', 'die Nebenwirkung', 'atharun jānibiyy'),
+    w('qisqa yöl', 'shortcut', 'короткий путь', 'اختصار سريع', 'kestirme yol', 'die Abkürzung', 'ikhtiṣārun sarīʿ'),
+    w('past baholamoq', 'to underestimate', 'недооценивать', 'قلّل من شأن', 'hafife almak', 'unterschätzen', 'qallala min shaʾn'),
+    w('xavfni kamaytirmoq', 'to reduce risk', 'снижать риск', 'قلّل المخاطرة', 'riski azaltmak', 'das Risiko verringern', 'qallala al-mukhāṭara')
+  ]),
+  topic('policy-and-community-debate', 'public-debate', t('Jamoat siyosati', 'Public policy', 'Общественная политика', 'السياسة العامّة', 'Kamu politikası', 'Öffentliche Debatte'), [
+    w('mahalliy kengaş', 'local council', 'местный совет', 'المجلس المحلّي', 'yerel meclis', 'der Gemeinderat', 'al-majlisu al-maḥalliyy'),
+    w('byudjet mablaği', 'public funding', 'бюджетные средства', 'تمويل عامّ', 'kamu bütçesi', 'die öffentlichen Mittel', 'tamwīlun ʿāmm'),
+    w('manfaatdor tomon', 'stakeholder', 'заинтересованная сторона', 'جهة معنية', 'paydaş', 'der Beteiligte', 'jihatun maʿniyya'),
+    w('qoida loyihasi', 'draft policy', 'проект положения', 'مسودّة السياسة', 'taslak düzenleme', 'der Regelentwurf', 'muswaddatu as-siyāsa'),
+    w('jamoat eşituvi', 'public hearing', 'общественные слушания', 'جلسة عامّة', 'halk toplantısı', 'die öffentliche Anhörung', 'jalsatun ʿāmma'),
+    w('velosiped yölakçasi', 'bike lane', 'велодорожка', 'مسار الدرّاجات', 'bisiklet yolu', 'der Radweg', 'masāru ad-darrājāt'),
+    w('qöllab-quvvatlamoq', 'to advocate for', 'поддерживать инициативу', 'دعم المقترح', 'desteklemek', 'befürworten', 'daʿama al-muqtaraḥ')
+  ]),
+  topic('register-switching', 'registers', t('Uslub va ohang', 'Tone and register', 'Стиль и тон', 'الأسلوب والنبرة', 'Üslup ve ton', 'Ton und Sprachregister'), [
+    w('rasmiy ohang', 'formal tone', 'официальный тон', 'أسلوب رسميّ', 'resmî üslup', 'der formelle Ton', 'uslūbun rasmiyy'),
+    w('erkin ohang', 'casual tone', 'непринуждённый тон', 'أسلوب ودّي', 'samimi üslup', 'der lockere Ton', 'uslūbun wuddiyy'),
+    w('ifoda tarzi', 'phrasing', 'формулировка', 'صياغة', 'ifade biçimi', 'die Formulierung', 'ṣiyāgha'),
+    w('tinglovçi', 'audience', 'аудитория', 'جمهور', 'muhatap', 'das Gegenüber', 'jumhūr'),
+    w('keskin', 'abrupt', 'резкий', 'حادّ', 'sert', 'schroff', 'ḥādd'),
+    w('ohangni yumşatmoq', 'to soften a request', 'смягчать просьбу', 'لطّف الطلب', 'isteği yumuşatmak', 'eine Bitte abmildern', 'laṭṭafa aṭ-ṭalab'),
+    w('qayta ifodalamoq', 'to rephrase', 'переформулировать', 'أعاد الصياغة', 'yeniden ifade etmek', 'umformulieren', 'aʿāda aṣ-ṣiyāgha')
+  ]),
+  topic('diplomatic-disagreement', 'diplomacy', t('Vazmin muhokama', 'Tactful discussion', 'Тактичное обсуждение', 'النقاش الدبلوماسيّ', 'Yapıcı tartışma', 'Konstruktiver Widerspruch'), [
+    w('umumiy nuqta', 'common ground', 'точка соприкосновения', 'أرضية مشتركة', 'ortak zemin', 'die Gemeinsamkeit', 'arḍiyyatun mushtaraka'),
+    w('xavotir', 'hesitation', 'сомнение', 'تحفّظ', 'çekince', 'der Vorbehalt', 'taḥaffuẓ'),
+    w('qarşi dalil', 'counterpoint', 'встречный довод', 'نقطة مقابلة', 'karşı görüş', 'der Einwand', 'nuqṭatun muqābila'),
+    w('qayta öqitiş', 'retraining', 'переобучение', 'إعادة التدريب', 'yeniden eğitim', 'die Umschulung', 'iʿādatu at-tadrīb'),
+    w('samarali', 'productive', 'конструктивный', 'مثمر', 'verimli', 'konstruktiv', 'muthmir'),
+    w('rad etmoq', 'to rule out', 'отвергать', 'استبعد', 'elemek', 'ausschließen', 'istabʿada'),
+    w('tan olmoq', 'to acknowledge', 'признавать', 'اعترف بـ', 'kabul etmek', 'anerkennen', 'iʿtarafa bi')
+  ]),
+  topic('idiomatic-expressions', 'idioms', t('Barqaror iboralar', 'Everyday idioms', 'Устойчивые обороты', 'تعبيرات اصطلاحية', 'Günlük deyimler', 'Feste Wendungen'), [
+    w('izga tuşmoq', 'to turn a corner', 'сдвинуться с мёртвой точки', 'تجاوز المرحلة الصعبة', 'düzlüğe çıkmak', 'die Kurve kriegen', 'tajāwaza al-marḥalata aṣ-ṣaʿba'),
+    w('boşlangiç nuqta', 'square one', 'исходная точка', 'نقطة الصفر', 'en baş', 'der Ausgangspunkt', 'nuqṭatu aṣ-ṣifr'),
+    w('umumiy manzara', 'bigger picture', 'картина целиком', 'الصورة الكاملة', 'büyük resim', 'das große Ganze', 'aṣ-ṣūratu al-kāmila'),
+    w('asosiy gap', 'bottom line', 'главный итог', 'خلاصة القول', 'uzun lafın kısası', 'das Fazit', 'khulāṣatu al-qawl'),
+    w('bir xil fikrda bölmoq', 'to be on the same page', 'быть на одной волне', 'كان على توافق تامّ', 'aynı noktada olmak', 'auf demselben Stand sein', 'kāna ʿalā tawāfuqin tāmm'),
+    w('sifatdan tejamoq', 'to cut corners', 'экономить на качестве', 'استسهل على حساب الجودة', 'kaliteden ödün vermek', 'Abkürzungen nehmen', 'istashala ʿalā ḥisābi al-jawda')
+  ]),
+  topic('synthesizing-viewpoints', 'synthesis', t('Manbalarni jamlaş', 'Synthesizing sources', 'Обобщение источников', 'توليف المصادر', 'Kaynakları birleştirme', 'Quellen zusammenführen'), [
+    w('yakdillik', 'consensus', 'общее мнение', 'إجماع', 'ortak görüş', 'der Konsens', 'ijmāʿ'),
+    w('tub sabab', 'underlying cause', 'первопричина', 'السبب الكامن', 'altta yatan neden', 'die eigentliche Ursache', 'as-sababu al-kāmin'),
+    w('asosiy xulosa', 'key takeaway', 'главный вывод', 'الخلاصة الأساسية', 'temel çıkarım', 'die wichtigste Erkenntnis', 'al-khulāṣatu al-asāsiyya'),
+    w('öqitişdagi böşliq', 'training gap', 'пробел в обучении', 'فجوة في التدريب', 'eğitim açığı', 'die Schulungslücke', 'fajwatun fī at-tadrīb'),
+    w('bosqiçma-bosqiç joriy etiş', 'phased rollout', 'поэтапное внедрение', 'تطبيق تدريجيّ', 'aşamalı uygulama', 'die schrittweise Einführung', 'taṭbīqun tadrījiyy'),
+    w('farqlanmoq', 'to diverge', 'расходиться во мнениях', 'اختلف حول', 'ayrışmak', 'voneinander abweichen', 'ikhtalafa ḥawla'),
+    w('uyğunlaştirmoq', 'to reconcile', 'согласовывать взгляды', 'وفّق بين', 'uzlaştırmak', 'in Einklang bringen', 'waffaqa bayna')
+  ]),
+  topic('making-a-case', 'argumentation', t('Dalil va tavsiya', 'Building an argument', 'Аргументы и доводы', 'الحجج والتوصيات', 'Gerekçe ve öneri', 'Argumentation und Empfehlung'), [
+    w('asosli tavsiya', 'formal recommendation', 'обоснованная рекомендация', 'توصية مدعومة بالأدلة', 'gerekçeli öneri', 'die begründete Empfehlung', 'tawṣiyatun madʿūmatun bil-adilla'),
+    w('kuçli dalil', 'strong argument', 'весомый аргумент', 'حجّة قوية', 'güçlü gerekçe', 'das starke Argument', 'ḥujjatun qawiyya'),
+    w('ehtiyotkor taxmin', 'conservative assumption', 'осторожный расчёт', 'افتراض حذر', 'temkinli varsayım', 'die vorsichtige Annahme', 'iftirāḍun ḥadhir'),
+    w('navbatçilik tartibi', 'shift rotation', 'чередование смен', 'تدوير المناوبات', 'vardiya dönüşümü', 'der Schichtwechsel', 'tadwīru al-munāwabāt'),
+    w('sinov muddati', 'trial period', 'пробный период', 'فترة تجريبية', 'deneme süresi', 'die Testphase', 'fatratun tajrībiyya'),
+    w('qatnovçi', 'commuter', 'пассажир пригородного транспорта', 'متنقّل يوميًّا', 'işe gidip gelen', 'der Pendler', 'mutanaqqilun yawmiyyan'),
+    w('asoslamoq', 'to justify', 'обосновывать', 'برّر بالأدلة', 'gerekçelendirmek', 'begründen', 'barrara bil-adilla')
   ])
 ];
 

@@ -6,6 +6,7 @@ import { guest, guestSessionDays, progress, publicUser, session } from './sessio
 import { recognize } from './recognition.mjs';
 import { ensureProgressReset } from './progress-reset.mjs';
 import { progressEpoch, progressEpochHeader } from '../dist/learning-reset.mjs';
+import { curriculumVersion, curriculumVersionHeader } from '../dist/curriculum-version.mjs';
 
 // Audio and the Telegram bot need the whole learning catalog. They load it on first use, so an
 // isolate that only syncs progress or checks a sign-in never builds it.
@@ -25,6 +26,9 @@ async function api(request, env, ctx) {
   if (url.pathname !== '/api/progress') return json({ error: 'Not found' }, 404);
   if (!['GET', 'PUT'].includes(request.method)) return json({ error: 'Method not allowed' }, 405, { Allow: 'GET, PUT' });
   if (!env.DB) return json({ error: 'Cloud saving is not configured' }, 503);
+  if (request.headers.get(curriculumVersionHeader) !== String(curriculumVersion)) {
+    return json({ error: 'Client update required', reloadRequired: true }, 409);
+  }
   const learner = await session(request, env.DB);
   // Every client names the account it syncs (none for guests). A stale or fallen-back guest tab
   // therefore cannot read or overwrite a signed-in account through the shared session cookie.

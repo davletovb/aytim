@@ -1,5 +1,6 @@
 import { newCourse, pairKey, shuffled, validPair } from '../dist/engine.mjs';
-import { accessibleLevel, path } from '../dist/journey.mjs';
+import { accessibleLevel, path, storyUnlocked } from '../dist/journey.mjs';
+import { validateState } from '../dist/progress-data.mjs';
 import { hash } from './http.mjs';
 import { appKeyboard, chatLabel, chatLanguage, homeButton, miniAppButton, navigationButton, primaryButton } from './telegram-navigation.mjs';
 import { chatBase, chatText as t } from './telegram-copy.mjs';
@@ -9,36 +10,47 @@ import { deliverLearningCard, learningCard, messageText } from './telegram-rich.
 // indices point to the sentences that support its answer in all six languages.
 export const storyQuestions = {
   chairs: [2, 1, 2, 3],
+  'new-classmate': [2, 3, 4],
   'blue-cup': [1, 1],
   'red-notebook': [3, 3, 5],
+  'morning-train-time': [2, 1, 2, 3],
+  'ticket-prices': [2, 0, 1, 4],
+  'quiet-evening': [2, 3],
+  'saturday-at-home': [2, 2, 3],
   walk: [1, 3],
   riverside: [2, 2, 3],
-  'quiet-evening': [2, 3],
-  rain: [1, 1, 2],
   gift: [1, 2],
-  soup: [1, 2, 3],
   'last-loaf': [2, 2],
   'shared-dinner': [0, 1],
+  rain: [1, 1, 2],
+  soup: [1, 2, 3],
   'library-card': [2, 3],
   'pharmacy-queue': [2, 4],
   'new-meeting-time': [2, 2, 3, 4],
+  'missed-call-plan': [2, 2, 3],
+  'clinic-checkup': [2, 3, 4],
+  'pharmacy-instructions': [2, 2],
+  'receipt-and-exchange': [1, 3, 4],
+  'wifi-at-the-cafe': [1, 3],
   platform: [1, 2, 4],
   'missed-coach': [2, 3],
   'baggage-report': [1, 1],
   keys: [2, 2, 3, 4],
-  'route-home': [1, 1, 3],
-  'rain-barrel': [2, 0, 2, 3],
   'old-photo': [3, 1, 3, 5],
-  'clinic-route': [2, 5],
-  'leaking-tap': [1, 2],
-  'mistake-notebook': [2, 2, 3],
-  'clear-request': [2, 4],
+  'leaking-tap': [1, 2, 6],
   'missing-delivery': [1, 3],
+  'rain-barrel': [2, 0, 2, 3, 7],
+  'mistake-notebook': [2, 2, 3],
+  'route-home': [1, 1, 3],
+  'clinic-route': [2, 5],
   team: [2, 2, 3, 4],
-  'shelf-pilot': [2, 1, 4, 5],
+  'clear-request': [2, 4],
   'meeting-notes': [2, 1, 2, 3],
+  'shelf-pilot': [2, 1, 4, 5],
   'survey-decision': [2, 2, 3, 4],
-  'library-hours-pilot': [3, 8]
+  'library-hours-pilot': [3, 8],
+  'three-ways-to-ask': [4, 10, 11],
+  'two-reports-one-recommendation': [3, 12, 13, 14]
 };
 
 const catalog = new Map(path.flatMap(level => level.stories)
@@ -62,8 +74,8 @@ export async function storyRevision(story) {
       lines: story.lines.map(line => line.text),
       questionIndex,
       evidence,
-      prompt,
-      choices
+      prompt: prompt.text ?? prompt,
+      choices: choices.map(choice => choice.text ?? choice)
     }));
     revisions.set(story, revision);
   }
@@ -75,21 +87,24 @@ function renderStory(env, story, session, note = false) {
   const [questionIndex, ...evidence] = storyQuestions[story.id];
   const { prompt, choices } = story.questions[questionIndex];
   const answers = JSON.parse(session.option_order);
-  const correct = choices[0][base];
+  // Telegram stays in base through Level 12 and uses paraphrased target for Levels 13-20.
+  const qLang = story.level >= 13 ? target : base;
+  const textOf = entry => (entry.text ?? entry)[qLang];
+  const correct = textOf(choices[0]);
   const paragraphs = [
     chatLabel('stories',base) + ' · ' + chatLanguage(target,base) + ' · ' + t(base,'levelNumber',{n:story.level}),
     story.lines.map(line => line.text[target]).join('\n'),
-    { text: prompt[base], bold: true }
+    { text: textOf(prompt), bold: true }
   ];
   let keyboard;
   if (session.selected_index == null) {
-    paragraphs.push(answers.map((choice, index) => letters[index] + '. ' + choices[choice][base]).join('\n'));
+    paragraphs.push(answers.map((choice, index) => letters[index] + '. ' + textOf(choices[choice])).join('\n'));
     keyboard = [letters.map((letter, index) => button(letter, session.id, index)), [homeButton(base)]];
   } else {
     const selected = answers[session.selected_index];
     paragraphs.push(selected === 0
       ? '✓ ' + t(base,'correct') + ' ' + correct
-      : '✗ ' + t(base,'yourAnswer',{answer:choices[selected][base]}) + '\n' + t(base,'correctAnswer') + ': ' + correct);
+      : '✗ ' + t(base,'yourAnswer',{answer:textOf(choices[selected])}) + '\n' + t(base,'correctAnswer') + ': ' + correct);
     if (note) paragraphs.push(t(base,'fromStory') + '\n' + evidence.map(index => {
       const line = story.lines[index].text;
       return line[target] + '\n' + line[base];
@@ -160,13 +175,17 @@ export async function storyCallback(env, call, telegramId, query) {
     JOIN learners l ON l.id=s.learner_id
     WHERE s.id=? AND s.telegram_id=? AND s.message_id=? AND s.expires_at>?
   `).bind(id, telegramId, query.message.message_id, now).first();
-  const state = JSON.parse(session?.state_json ?? 'null');
+  let state = null;
+  try {
+    const raw = JSON.parse(session?.state_json ?? 'null');
+    if (raw) state = validateState(raw);
+  } catch { state = null; }
   const base = chatBase(state?.base,query.from?.language_code);
   const story = catalog.get(session?.story_id);
   const revision = await storyRevision(story);
   if (!story || !revision || session.story_revision !== revision ||
       session.pair !== pairKey(state?.base, state?.target) ||
-      story.level > accessibleLevel(state.courses?.[session.pair] ?? newCourse())) {
+      !storyUnlocked(state.courses?.[session.pair] ?? newCourse(), story)) {
     await call(env, 'answerCallbackQuery', { callback_query_id: query.id, text: t(base,'storyExpired') });
     return true;
   }

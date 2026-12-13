@@ -1,13 +1,16 @@
-import { localized as names, phrase as word } from './content.mjs';
+import { text as names, phrase as word, vocabulary } from './catalog.mjs';
 import { moreWordGroups } from './more-words.mjs';
-import { lessonWordGroups } from './lesson-words.mjs';
-import { vocabulary } from './catalog.mjs';
+import { lessonWordGroups, lessonTopics } from './lesson-words.mjs';
+import { lessonLevels } from './v2-levels.mjs';
+import {
+  wordsMovedTo, revisedGlosses, newWordGroups, legacyGroupAdditions, comparisonAdditions
+} from './v2-words.mjs';
 
 function group(id, level, tone, title, words) {
   return { ...vocabulary(id, level, title, words), tone };
 }
 
-export const wordGroups = [
+const baseWordGroups = [
   group('people', 1, 'lilac', names('Odamlar', 'People', 'Люди', 'الناس', 'İnsanlar', 'Menschen'), [
     word('oila', 'family', 'семья', 'عائلة', 'aile', 'die Familie', 'ʿāʾila'),
     word('ota', 'father', 'отец', 'أب', 'baba', 'der Vater', 'ab'),
@@ -309,6 +312,33 @@ export const wordGroups = [
   ])
 ];
 
-wordGroups.push(...moreWordGroups, ...lessonWordGroups);
+const legacyWordGroups = [...baseWordGroups, ...moreWordGroups, ...lessonWordGroups];
+const groupOwners = new Map(Object.entries(lessonTopics).flatMap(([lessonId, groups]) =>
+  groups.map(id => [id, lessonId])));
+const vocabularyLists = new Map([...groupOwners.keys()].map(id => [id, []]));
 
-export const words = wordGroups.flatMap(group => group.words);
+for (const legacy of legacyWordGroups) {
+  for (const item of legacy.words) {
+    const destination = wordsMovedTo[item.id] ?? legacy.id;
+    const text = revisedGlosses[item.id] ? { ...item.text, ...revisedGlosses[item.id] } : item.text;
+    vocabularyLists.get(destination).push({ ...item, text, v1Level: legacy.level });
+  }
+}
+vocabularyLists.get('comparison').push(...comparisonAdditions);
+for (const [id, additions] of Object.entries(legacyGroupAdditions)) {
+  vocabularyLists.get(id).push(...additions);
+}
+
+export const wordGroups = legacyWordGroups.map(legacy => {
+  const level = lessonLevels.get(groupOwners.get(legacy.id));
+  return {
+    ...legacy,
+    ...vocabulary(legacy.id, level, legacy.title, vocabularyLists.get(legacy.id)),
+    tone: legacy.tone,
+    v1Level: legacy.level
+  };
+}).concat(newWordGroups.map(item =>
+  vocabulary(item.id, lessonLevels.get(item.lesson), item.title,
+    [...vocabularyLists.get(item.id), ...item.words])));
+
+export const words = wordGroups.flatMap(item => item.words);

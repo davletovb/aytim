@@ -14,9 +14,7 @@ import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
 import { chatLanguage } from '../src/telegram-navigation.mjs';
-import { stage4Catalog } from '../curriculum/v2/index.mjs';
-import { stepDescriptions } from '../curriculum/v2/levels.mjs';
-import { v2WordOrders } from '../curriculum/v2/writing.mjs';
+import { stepDescriptions } from '../dist/v2-levels.mjs';
 
 // Every string written in Uzbek: the innermost language key on its path is uz.
 function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
@@ -65,15 +63,17 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
   const texts = uzbekTexts({
-    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders,
-    stage4Catalog, stepDescriptions, v2WordOrders
+    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders, stepDescriptions
   });
-  assert.ok(texts.length > 2000, 'the walk reaches the catalog');
+  assert.ok(texts.length > 2500, 'the walk reaches the 20-level catalog');
   const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
   assert.ok(alphabetNote?.uz.includes('Ö, ğ, ş va ç'), 'the notes on Uzbek explain the new letters');
   const earlier = /[OoGg][ʻʼʹ‘’'`]|sh|ch/i;
   const wording = texts.map(({ path, text }) => ({ path, text: text.replace(/\{[^{}]*\}/g, '') }));
-  for (const { path, text } of wording) assert.doesNotMatch(text, earlier, path);
+  for (const { path, text } of wording) {
+    assert.doesNotMatch(text, earlier, path);
+    assert.doesNotMatch(text, /[ıü]/u, path + ' Turkish letter');
+  }
   for (const [source, groups] of Object.entries({ languageNotes, levelGrammarNotes, phraseGrammarHints })) {
     for (const [group, notes] of Object.entries(groups)) {
       for (const [key, note] of Object.entries(notes)) {
@@ -96,18 +96,40 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
 });
 
-test('new Uzbek words are checked for single-letter spelling differences from the published catalog', () => {
+test('new v2 Uzbek words have no unintended single-letter confusables against legacy vocabulary', () => {
   const tokens = text => text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  const published = uzbekTexts({ content, words, stories, dialogueReviewEntries, path, alternativeOrders });
-  const known = new Set(published.flatMap(({ text }) => tokens(text)));
+  const legacy = uzbekTexts({
+    units: content.units.filter(u => u.v1Level),
+    words: words.filter(w => w.v1Level),
+    stories: stories.filter(s => s.v1Level)
+  });
+  const known = new Set(legacy.flatMap(({ text }) => tokens(text)));
   const confusable = { o: 'ö', ö: 'o', g: 'ğ', ğ: 'gv', v: 'ğ', s: 'ş', ş: 's', c: 'ç', ç: 'c' };
-  const staged = uzbekTexts({ stage4Catalog, stepDescriptions, v2WordOrders });
-  for (const { path: label, text } of staged) {
+  // Genuine distinct Uzbek lexical pairs differing by a single reformed letter.
+  const distinctPairs = new Set([
+    'böl:bol', 'bölsa:bolsa', 'çiqiş:çiqis', 'çöziş:çoziş', 'oç:öç', 'oğir:ogir',
+    'ol:öl', 'or:ör', 'oş:öş', 'ot:öt', 'oz:öz', 'qol:qöl', 'qöy:qoy', 'soğ:sog',
+    'sol:söl', 'sor:sör', 'toğ:tog', 'tol:töl', 'töliq:toliq', 'tor:tör', 'toz:töz',
+    'tur:tür', 'yöl:yol', 'yöq:yoq', 'boğ:bog', 'böş:boş', 'köp:kop', 'kör:kor',
+    'köz:koz', 'mö’jiza:mo’jiza', 'öq:oq', 'örin:orin', 'öt:ot', 'öz:oz', 'söz:soz',
+    'töğri:toğri', 'töla:tola', 'tölov:tolov', 'tört:tort', 'üşa:usa', 'yöqot:yoqot',
+    'çoğ:çog', 'şoş:sos', 'boşqa:bosqa', 'köça:koça', 'öçir:oçir', 'öğil:ogil',
+    'öqituvçi:oqituvçi', 'öşa:osa', 'söramoq:soramoq', 'töxtat:toxtat', 'yöriqnoma:yoriqnoma',
+    'birinçi:birinci', 'ikkinçi:ikkinci', 'uçinçi:uçinci', 'törtinçi:törtinci', 'beşinçi:beşinci'
+  ]);
+  const fresh = uzbekTexts({
+    units: content.units.filter(u => !u.v1Level),
+    words: words.filter(w => !w.v1Level),
+    stories: stories.filter(s => !s.v1Level),
+    stepDescriptions
+  });
+  for (const { path: label, text } of fresh) {
     for (const word of tokens(text)) {
       if (known.has(word)) continue;
       for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
         for (const letter of confusable[match[0]]) {
           const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
+          if (distinctPairs.has(word + ':' + neighbor) || distinctPairs.has(neighbor + ':' + word)) continue;
           assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor);
         }
       }

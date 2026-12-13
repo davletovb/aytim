@@ -15,24 +15,24 @@ import { copy } from '../dist/copy.mjs';
 
 const day = 86400000;
 
-test('F04 every one of the 541 vocabulary words is introduced exactly once by one of 64 lessons', () => {
+test('F04 every one of the 862 vocabulary words is introduced exactly once by one of 100 lessons', () => {
   const course = newCourse();
   const now = 1_700_000_000_000;
   let scheduled = 0;
   for (const unit of units) scheduled += introduceVocabulary(course, lessonVocabulary(unit), now);
   assert.equal(scheduled, words.length);
-  assert.equal(words.length, 541);
+  assert.equal(words.length, 862);
   assert.equal(Object.keys(course.vocabProgress).length, words.length);
   assert.deepEqual(vocabularyCoverage(course, words, now), {
-    total: 541, introduced: 541, tested: 0, bidirectional: 0, due: 0, retained: 0
+    total: 862, introduced: 862, tested: 0, bidirectional: 0, due: 0, retained: 0
   });
   assert.ok(words.every(word => course.cards[word.id].step === -1 &&
     course.cards[word.id].due === now + day));
   assert.equal(introduceVocabulary(course, lessonVocabulary(units[0]), now + day), 0);
   assert.ok(words.every(word => course.cards[word.id].due === now + day), 're-entering a lesson cannot postpone reviews');
-  course.journey = { level: 8, evidence: {}, recent: {}, lastActivity: null };
+  course.journey = { level: 20, evidence: {}, recent: {}, lastActivity: null };
   assert.equal(reviewQueue(course, false, now).filter(entry => entry.id.startsWith('word-')).length, 0);
-  assert.equal(reviewQueue(course, false, now + day).filter(entry => entry.id.startsWith('word-')).length, 541);
+  assert.equal(reviewQueue(course, false, now + day).filter(entry => entry.id.startsWith('word-')).length, 862);
 });
 
 test('F04 every review score comes from answered questions, never a self-rating', () => {
@@ -61,8 +61,8 @@ test('F04 every review score comes from answered questions, never a self-rating'
   } } }));
 });
 
-test('all 64 lessons across 30 language directions preview all six phrases without a hidden subscore', () => {
-  assert.equal(phrases.length, 384);
+test('all 100 lessons across 30 language directions preview all six phrases without a hidden subscore', () => {
+  assert.equal(phrases.length, 600);
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
     for (const unit of units) {
       const tasks = buildLessonActivities(unit, newCourse(), base, target, () => 0.37);
@@ -85,9 +85,9 @@ test('all 64 lessons across 30 language directions preview all six phrases witho
   }
 });
 
-test('F06 extended Level 6–8 readings progress in depth with inference and evidence checks', () => {
-  const expected = new Map([[6, 140], [7, 160], [8, 200]]);
-  assert.equal(stories.length, 31);
+test('F06 extended readings progress in depth with inference and evidence checks', () => {
+  const expected = new Map([[14, 160], [16, 140], [19, 200]]);
+  assert.equal(stories.length, 42);
   assert.equal(extendedStories.length, 3);
   for (const story of extendedStories) {
     assert.equal(story.kind, 'extended');
@@ -102,12 +102,15 @@ test('F06 extended Level 6–8 readings progress in depth with inference and evi
       for (const code of codes) assert.ok(line.text[code]?.trim(), line.id + ' ' + code);
     }
     for (const base of codes) {
-      const tasks = readingQuestions(story, base, () => 0.37);
+      const target = codes.find(code => code !== base);
+      const tasks = readingQuestions(story, base, target, () => 0.37);
       assert.equal(tasks.length, 5);
       assert.deepEqual(tasks.map(q => q.thinking), story.questions.map(q => q.kind));
       for (const task of tasks) {
         assert.equal(task.options.length, 3);
         assert.ok(task.options.includes(task.entry));
+        assert.equal(task.from, target);
+        assert.equal(task.to, target);
       }
     }
   }

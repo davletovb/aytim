@@ -3,7 +3,7 @@ import { reviewQueue, pairKey, saveReview } from '../dist/engine.mjs';
 import { createReviewRound, scoreReviewRound, ensureObjectiveReview, reviewRoundSize } from '../dist/vocabulary-review.mjs';
 import { recordObjectiveVocabularyReview } from '../dist/vocabulary-progress.mjs';
 import { validateState } from '../dist/progress-data.mjs';
-import { accessibleLevel, recordJourney } from '../dist/journey.mjs';
+import { recordJourney, reviewEntryPermitted } from '../dist/journey.mjs';
 import { recordActivity } from '../dist/home-progress.mjs';
 import { chatLabel, continuationKeyboard, homeButton, languageDirection, primaryButton } from './telegram-navigation.mjs';
 import { chatBase, chatText as t } from './telegram-copy.mjs';
@@ -29,9 +29,8 @@ export function buildChatRound(state, random = Math.random, now = Date.now()) {
   const base = state?.base, target = state?.target;
   const course = state?.courses?.[pairKey(base, target)];
   if (!course || !base || !target || base === target) return null;
-  const level = accessibleLevel(course);
   // Distractors must also have been introduced, never future-level material.
-  const pool = words.filter(entry => entry.level <= level && course.cards?.[entry.id] &&
+  const pool = words.filter(entry => reviewEntryPermitted(course, entry) &&
     course.vocabProgress?.[entry.id] && entry.text[base] && entry.text[target]);
   const allowed = new Set(pool.map(entry => entry.id));
   const queue = reviewQueue(course, false, now).filter(entry => allowed.has(entry.id)).slice(0, reviewRoundSize);
@@ -223,7 +222,10 @@ export async function startGradedReview(env,call,telegramId,learner,onEmpty,fall
     'SELECT * FROM bot_review_sessions WHERE telegram_id=? AND committed_at IS NULL AND expires_at>? ORDER BY created_at DESC LIMIT 1'
   ).bind(telegramId,Date.now()).first();
   let currentState;
-  try { currentState=parse(learner?.state_json??'null'); } catch { currentState=null; }
+  try {
+    const raw=parse(learner?.state_json??'null');
+    currentState=raw?validateState(raw):null;
+  } catch { currentState=null; }
   // Switching the active language pair invalidates an unfinished review.
   // It never writes credit to another course by mistake.
   if(existing && existing.pair!==pairKey(currentState?.base,currentState?.target)){
@@ -292,9 +294,8 @@ async function saveCompletedReview(env,telegramId,row,now=Date.now()){
     if(pairKey(state.base,state.target)!==row.pair)
       return {error:t(base,'pairChanged')};
     const course=state.courses[row.pair];
-    const level=course?accessibleLevel(course):0;
-    if(!course || round.entries.some(key => !catalog.has(key) || !course.cards?.[key] ||
-      !course.vocabProgress?.[key] || catalog.get(key).level>level))
+    if(!course || round.entries.some(key => !catalog.has(key) ||
+      !course.vocabProgress?.[key] || !reviewEntryPermitted(course, catalog.get(key))))
       return {error:t(base,'wordsChanged')};
     ensureObjectiveReview(course,now);
     recordObjectiveVocabularyReview(course,evaluation,now);

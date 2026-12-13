@@ -92,7 +92,7 @@ test('Telegram stories enforce level access and explain the first answer in rich
 
     await post(callback(navigationActions.stories));
     assert.notEqual((await session()).story_id, first.story_id);
-    await currentState({ ...state, courses: { 'uz>ar': { best: {}, journey: { level: 8 } } } });
+    await currentState({ ...state, courses: { 'uz>ar': { best: {}, cards: {}, curriculumVersion: 2, journey: { level: 19, evidence: {}, recent: {}, lastActivity: null } } } });
     delete env.TELEGRAM_RICH_MESSAGES;
     await post(open);
     const extended = stories.find(item => item.id === 'library-hours-pilot');
@@ -106,6 +106,8 @@ test('Telegram stories enforce level access and explain the first answer in rich
     assert.ok(advanced.story_revision);
     assert.equal(screen.rich_message, undefined);
     assert.ok(screen.text.includes(extended.lines.at(-1).text.ar));
+    // L13-20 Telegram stories render the question and choices in the target language.
+    assert.ok(screen.text.includes(extended.questions[3].prompt.text.ar));
     const advancedData = buttons()[0].callback_data;
     const screenBeforeStale = screen;
     for (const staleRevision of [null, 'stale-story-revision']) {

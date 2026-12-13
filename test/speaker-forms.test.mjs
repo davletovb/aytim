@@ -62,7 +62,7 @@ test('Telegram private practice and dialogues apply feminine speaker forms witho
   assert.ok(scene.turns.start.options.some(option => option.text === 'Я студентка.'));
   assert.ok(scene.turns.origin.options.some(option => option.text === 'Я студентка.'));
   const course = newCourse();
-  course.journey = { level: 3, evidence: {}, recent: {}, lastActivity: null };
+  course.journey = { level: 7, evidence: {}, recent: {}, lastActivity: null };
   const recent = [
     { kind: 'build', unit_id: 'cafe', correct: 0 },
     { kind: 'build', unit_id: 'cafe', correct: 0 }

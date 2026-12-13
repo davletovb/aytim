@@ -1,6 +1,7 @@
 import { mergeProgress } from './progress-merge.mjs';
 import { validateState } from './progress-data.mjs';
 import { progressEpoch, progressEpochHeader } from './learning-reset.mjs';
+import { curriculumVersion, curriculumVersionHeader } from './curriculum-version.mjs';
 
 const serialize = state => JSON.stringify(validateState(state));
 
@@ -55,6 +56,7 @@ export class CloudSync {
     const response = await this.fetcher('/api/' + path, {
       ...options, credentials: 'same-origin', cache: 'no-store',
       headers: { 'X-Aytim-Client': '1', [progressEpochHeader]: progressEpoch,
+        [curriculumVersionHeader]: String(curriculumVersion),
         ...(this.accountId ? { 'X-Aytim-Account': this.accountId } : {}),
         ...(options.body ? { 'Content-Type': 'application/json' } : {}) },
       signal: AbortSignal.timeout(12000)

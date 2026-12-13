@@ -1,4 +1,6 @@
 import { text as t, phrase as w, vocabulary as group } from './catalog.mjs';
+import { lessonLevels } from './v2-levels.mjs';
+import { groupsMovedTo, newWordGroups } from './v2-words.mjs';
 
 // Word groups for lessons whose topic no other group of their level covered.
 // Each word keeps a stable ID (group and position), so never reorder a group.
@@ -242,7 +244,7 @@ export const lessonWordGroups = [
 
 // The word groups each lesson teaches, by topic. Every word group of a level
 // belongs to exactly one lesson of that level (test/lesson-words.test.mjs).
-export const lessonTopics = {
+const v1LessonTopics = {
   // Level 1
   greetings: ['greeting-words'], introductions: ['people', 'pronouns'], numbers: ['numbers'], 'classroom-phrases': ['classroom'],
   colors: ['colors', 'basic-adjectives'], 'polite-requests': ['polite-words', 'actions'], belongings: ['everyday-objects', 'personal-items'],
@@ -273,3 +275,10 @@ export const lessonTopics = {
   'meeting-summary': ['meetings'], 'evaluating-evidence': ['evidence-and-reasoning'], 'negotiating-priorities': ['negotiation'],
   'short-update': ['updates']
 };
+
+const groupOwners = new Map(Object.entries(v1LessonTopics).flatMap(([id, groups]) =>
+  groups.map(item => [item, groupsMovedTo[item] ?? id])));
+for (const item of newWordGroups) groupOwners.set(item.id, item.lesson);
+
+export const lessonTopics = Object.fromEntries([...lessonLevels.keys()].map(id => [id,
+  [...groupOwners].filter(([, owner]) => owner === id).map(([item]) => item)]));

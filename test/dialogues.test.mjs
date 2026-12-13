@@ -12,14 +12,14 @@ import { replyQuestions } from '../dist/practice.mjs';
 // structural correctness and known bad pair regressions; native-speaker
 // review is still required for full idiomatic translation certification.
 test('F01 preserves only curated, six-language, speaker-to-speaker responses', () => {
-  assert.equal(units.length, 64);
-  assert.equal(phrases.length, 384); // New dialogue-only replies do not modify lesson scores.
-  assert.equal(Object.values(exchanges).flat().length, 69);
+  assert.equal(units.length, 100);
+  assert.equal(phrases.length, 600); // New dialogue-only replies do not modify lesson scores.
+  assert.equal(units.reduce((n, unit) => n + lessonExchanges(unit).length, 0), 118);
   let custom = 0;
   for (const unit of units) {
     const actual = lessonExchanges(unit);
     assert.ok(actual.length >= 1, unit.id + ' missing curated dialogue');
-    assert.equal(actual.length, (exchanges[unit.id] ?? []).length, unit.id);
+    assert.equal(actual.length, (unit.exchanges ?? exchanges[unit.id] ?? []).length, unit.id);
     for (const { cue, reply } of actual) {
       assert.ok(cue?.id && reply?.id && cue.id !== reply.id, unit.id);
       for (const code of codes) {
@@ -33,7 +33,7 @@ test('F01 preserves only curated, six-language, speaker-to-speaker responses', (
       }
     }
   }
-  assert.equal(custom, 50);
+  assert.equal(custom, 58);
 });
 
 test('F01 rejected non-responsive answers do not reappear', () => {
@@ -80,7 +80,7 @@ test('F01 rejected non-responsive answers do not reappear', () => {
 });
 
 test('F01 reply exercises remain playable at each level and for all 30 language directions', () => {
-  for (let level = 1; level <= 8; level++) {
+  for (let level = 1; level <= 20; level++) {
     const course = newCourse();
     course.journey = { level, evidence: {}, recent: {}, lastActivity: null };
     for (const base of codes) for (const target of codes.filter(code => code !== base)) {
@@ -102,8 +102,10 @@ test('F01 reply exercises remain playable at each level and for all 30 language 
 });
 
 test('the cup color exchange only offers unrelated phrases as distractors', () => {
+  const level2 = newCourse();
+  level2.journey = { level: 2, evidence: {}, recent: {}, lastActivity: null };
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
-    const question = replyQuestions(newCourse(), base, target, seededRandom(2)).find(item => item.cue.id === 'colors-1');
+    const question = replyQuestions(level2, base, target, seededRandom(2)).find(item => item.cue.id === 'colors-1');
     assert.ok(question, base + '>' + target);
     assert.equal(question.entry.id, 'dialogue-colors-1');
     assert.deepEqual(question.options.map(option => option.id).sort(),
@@ -112,15 +114,15 @@ test('the cup color exchange only offers unrelated phrases as distractors', () =
 });
 
 test('compare and feedback reply rounds exclude plausible competing choices', () => {
-  const level6 = newCourse();
-  level6.journey = { level: 6, evidence: {}, recent: {}, lastActivity: null };
-  const compareQ = replyQuestions(level6, 'uz', 'en', seededRandom(0)).find(item => item.cue.id === 'compare-4');
+  const level16 = newCourse();
+  level16.journey = { level: 16, evidence: {}, recent: {}, lastActivity: null };
+  const compareQ = replyQuestions(level16, 'uz', 'en', seededRandom(0)).find(item => item.cue.id === 'compare-4');
   assert.ok(compareQ);
   assert.deepEqual(compareQ.options.map(option => option.id).sort(),
     ['community-garden-1', 'describing-change-1', 'dialogue-compare-1', 'story-4']);
-  const level8 = newCourse();
-  level8.journey = { level: 8, evidence: {}, recent: {}, lastActivity: null };
-  const feedbackQ = replyQuestions(level8, 'uz', 'en', seededRandom(2)).find(item => item.cue.id === 'feedback-3');
+  const level18 = newCourse();
+  level18.journey = { level: 18, evidence: {}, recent: {}, lastActivity: null };
+  const feedbackQ = replyQuestions(level18, 'uz', 'en', seededRandom(2)).find(item => item.cue.id === 'feedback-3');
   assert.ok(feedbackQ);
   assert.deepEqual(feedbackQ.options.map(option => option.id).sort(),
     ['dialogue-feedback-1', 'meeting-summary-2', 'messages-3', 'work-1']);
@@ -162,8 +164,8 @@ test('F03 repairs register and naturalness flags while preserving Arabic word re
 });
 
 test('custom replies have stable review IDs and can be studied after a reply round', () => {
-  assert.equal(dialogueReviewEntries.length, 50);
-  assert.equal(new Set(dialogueReviewEntries.map(entry => entry.id)).size, 50);
+  assert.equal(dialogueReviewEntries.length, 58);
+  assert.equal(new Set(dialogueReviewEntries.map(entry => entry.id)).size, 58);
   const course = newCourse();
   course.journey = { level: 1, evidence: {}, recent: {}, lastActivity: null };
   const reply = dialogueReviewEntries.find(entry => entry.id.startsWith('dialogue-introductions-'));
