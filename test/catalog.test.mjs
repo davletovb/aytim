@@ -71,20 +71,19 @@ test('old memorize/hide/order exercise is absent from practice, mixed and level 
   assert.ok(mixedQuestions(current, 'uz', 'tr', randomSource(19)).every(question => question.task !== 'order'));
 });
 
-test('all eight levels include the expansion exactly once', () => {
-  assert.equal(path.length, 8);
-  assert.equal(units.length, 64);
-  assert.equal(phrases.length, 384);
-  assert.equal(words.length, 541);
-  assert.equal(wordGroups.length, 75);
+test('all twenty levels include the complete catalog exactly once', () => {
+  assert.equal(path.length, 20);
+  assert.equal(units.length, 100);
+  assert.equal(phrases.length, 600);
+  assert.equal(words.length, 862);
+  assert.equal(wordGroups.length, 111);
   assert.ok(wordGroups.every(group => group.words.length >= 5), 'Every word group needs at least five entries for matching');
-  assert.equal(stories.length, 31);
+  assert.equal(stories.length, 42);
   for (const step of path) {
-    assert.equal(step.units.length, 8);
-    assert.equal(step.units.filter(unit => moreLessons.includes(unit)).length, 2);
-    assert.equal(step.wordGroups.filter(group => moreWordGroups.includes(group)).flatMap(group => group.words).length, 16);
-    assert.equal(step.stories.filter(story => moreStories.includes(story)).length, 1);
-    assert.ok(step.support.includes('reading:' + moreStories.find(story => story.level === step.level).id));
+    assert.equal(step.units.length, 5);
+    assert.ok(step.wordGroups.length >= 5 && step.wordGroups.length <= 7, 'Level ' + step.level + ' word groups');
+    assert.ok(step.stories.length >= 2, 'Level ' + step.level + ' stories');
+    for (const story of step.stories) assert.ok(step.support.includes('reading:' + story.id));
   }
   for (const [all, assigned] of [[units, path.flatMap(s => s.units)], [wordGroups, path.flatMap(s => s.wordGroups)], [stories, path.flatMap(s => s.stories)]]) {
     assert.deepEqual(new Set(assigned.map(item => item.id)), new Set(all.map(item => item.id)));
@@ -104,17 +103,21 @@ test('all material has six translations, Arabic reading aids, and distinct vocab
       assert.match(entry.text.ar, /\p{Script=Arabic}/u);
     }
   }
-  const existing = new Set(words.filter(word => !moreWordGroups.some(group => group.words.includes(word))).map(word => word.text.en));
-  const additions = moreWordGroups.flatMap(group => group.words).map(word => word.text.en);
-  assert.equal(new Set(additions).size, 128);
-  assert.ok(additions.every(word => !existing.has(word)), 'Expansion must add new vocabulary');
+  for (const code of codes) {
+    const seen = new Set();
+    for (const word of words) {
+      const key = searchText(word.text[code]);
+      assert.ok(key && !seen.has(key), code + ': duplicate vocabulary ' + word.id);
+      seen.add(key);
+    }
+  }
   for (const story of moreStories) {
     assert.equal(story.questions.length, 4);
     assert.ok(story.lines.length >= 6);
     for (const { prompt, choices } of story.questions) {
-      translated(prompt);
+      translated(prompt.text ?? prompt);
       assert.equal(choices.length, 3);
-      choices.forEach(translated);
+      choices.forEach(choice => translated(choice.text ?? choice));
     }
   }
   for (const code of codes) for (const key of ['levelTest', 'levelTestLead', 'levelTestDone', 'levelTestPassed', 'levelTestRetry']) {
@@ -148,10 +151,10 @@ test('level tests, new lessons, stories and adaptive activities work in all 30 d
       assert.deepEqual(new Set(round.baseCards), new Set(round.targetCards));
     }
     for (const unit of moreLessons) lessonQuestions(unit, base, target, randomSource()).forEach(playable);
-    for (const story of moreStories) readingQuestions(story, base, randomSource()).forEach(playable);
+    for (const story of stories) readingQuestions(story, base, target, randomSource()).forEach(playable);
   }
   assert.notDeepEqual(checkpointQuestions(8, 'uz', 'tr', randomSource(1)), checkpointQuestions(8, 'uz', 'tr', randomSource(2)));
-  for (const level of [0, 9, 1.5, '2', NaN]) assert.throws(() => checkpointQuestions(level, 'uz', 'tr'), RangeError);
+  for (const level of [0, 21, 1.5, '2', NaN]) assert.throws(() => checkpointQuestions(level, 'uz', 'tr'), RangeError);
 });
 
 test('checkpoint choices include another lesson example and use only permitted extra distractors', () => {
@@ -207,33 +210,33 @@ test('four-question stories require three correct answers, without bypassing man
 });
 
 test('new test scores and failed questions survive validation and enter spaced repetition', () => {
-  const course = courseAt(8);
-  const questions = checkpointQuestions(8, 'uz', 'tr', randomSource());
+  const course = courseAt(20);
+  const questions = checkpointQuestions(20, 'uz', 'tr', randomSource());
   const answers = questions.map((question, index) => ({
     id: (question.studyEntry ?? question.entry).id, correct: index >= 3, skill: practiceSkill(question.task)
   }));
   recordJourney(course, answers, 'checkpoint', 1000);
   assert.equal(recordPractice(course, answers, 1000), 9);
-  course.practiceBest['checkpoint-8'] = 9;
+  course.practiceBest['checkpoint-20'] = 9;
   const restored = validateState(JSON.parse(JSON.stringify({ base: 'uz', target: 'tr', courses: { 'uz>tr': course } }))).courses['uz>tr'];
-  assert.equal(restored.practiceBest['checkpoint-8'], 9);
+  assert.equal(restored.practiceBest['checkpoint-20'], 9);
   assert.equal(restored.journey.lastActivity, 'checkpoint');
   assert.deepEqual(new Set(reviewQueue(restored, false, 1001).map(entry => entry.id)), new Set(answers.slice(0, 3).map(answer => answer.id)));
   for (const entry of [...moreLessons.flatMap(unit => unit.phrases), ...moreWordGroups.flatMap(group => group.words)]) {
-    const sample = courseAt(8);
+    const sample = courseAt(20);
     recordPractice(sample, [{ id: entry.id, correct: false }], 1000);
     assert.equal(reviewQueue(sample, false, 1001)[0].id, entry.id);
   }
 });
 
 test('vocabulary is taught no later than the lessons that rely on it, without duplicate answers', () => {
-  // A word that lessons use from Level N must be browsable in Luğat by Level N + 2 at the latest.
+  // A word that lessons use from Level N must be browsable in Luğat by Level N + 4 at the latest (20 levels).
   const tokens = text => new Set([...text.toLowerCase().matchAll(/[a-z’']+/g)].map(match => match[0]));
   for (const word of words) {
     const english = word.text.en.toLowerCase();
     if (english.includes(' ')) continue;
     const used = units.filter(unit => unit.phrases.some(entry => tokens(entry.text.en).has(english))).map(unit => unit.level);
-    if (used.length) assert.ok(word.level <= Math.min(...used) + 2, english + ' is taught too late');
+    if (used.length) assert.ok(word.level <= Math.min(...used) + 4, english + ' is taught too late');
   }
   for (const level of path.map(step => step.level)) {
     const entries = words.filter(word => word.level === level);
@@ -431,7 +434,7 @@ test('XP follows how an activity went, and old saves keep their total', () => {
 test('story answers cannot be guessed from option length', () => {
   // The right answer should not usually be the longest (or always the middle) option.
   const rank = (choices, code) => {
-    const [answer, ...others] = choices.map(choice => choice[code].length);
+    const [answer, ...others] = choices.map(choice => (choice.text ?? choice)[code].length);
     return others.every(length => answer > length) ? 'longest' : others.every(length => answer < length) ? 'shortest' : 'middle';
   };
   const questions = stories.flatMap(story => story.questions.map(question => ({ ...question, level: story.level })));
@@ -444,7 +447,6 @@ test('story answers cannot be guessed from option length', () => {
     }
     for (const step of path) {
       const level = questions.filter(question => question.level === step.level);
-      if (level.length < 10) continue;
       const longest = level.filter(question => rank(question.choices, code) === 'longest').length;
       if (longest / level.length > 0.6) problems.push(code + ' Level ' + step.level + ': longest option right in ' + longest + '/' + level.length);
     }
@@ -454,10 +456,11 @@ test('story answers cannot be guessed from option length', () => {
 
 test('Arabic story text uses the Arabic question mark', () => {
   for (const story of stories) {
-    for (const item of [story.title, story.description, ...story.lines.map(line => line.text), ...story.questions.flatMap(question => [question.prompt, ...question.choices])]) {
+    for (const item of [story.title, story.description, ...story.lines.map(line => line.text),
+      ...story.questions.flatMap(question => [question.prompt, ...question.choices].map(entry => entry.text ?? entry))]) {
       assert.ok(!item.ar.includes('?'), story.id + ': ' + item.ar);
     }
-    for (const question of story.questions) assert.match(question.prompt.ar, /؟$/, story.id + ': ' + question.prompt.ar);
+    for (const question of story.questions) assert.match((question.prompt.text ?? question.prompt).ar, /؟$/, story.id + ': ' + (question.prompt.text ?? question.prompt).ar);
   }
 });
 
@@ -468,7 +471,7 @@ test('vocabShape avoids Turkish -mak/-mek noun false positives and matches POS a
     assert.equal(vocabShape(entry), 'noun', english + ' (' + entry.text.tr + ')');
   }
   const cumulativeVerbs = path.map(step => words.filter(word => word.level <= step.level && vocabShape(word) === 'verb').length);
-  assert.deepEqual(cumulativeVerbs, [8, 14, 16, 24, 25, 33, 40, 41]);
+  assert.deepEqual(cumulativeVerbs, [15, 27, 29, 46, 52, 53, 60, 64, 81, 86, 89, 90, 97, 103, 106, 109, 114, 116, 120, 130]);
   for (const groupId of ['ordering', 'takeaway-words', 'garden', 'repairs', 'messaging']) {
     const group = wordGroups.find(candidate => candidate.id === groupId);
     const verb = group.words.find(word => vocabShape(word) === 'verb');
@@ -509,7 +512,7 @@ test('3-way terminal punctuation matches across all 4 MCQ options', () => {
   }
 });
 
-test('gapQuestion handles all 384x6 translations, uses curated pivots, and falls back to translation when scarce', () => {
+test('gapQuestion handles all 600x6 translations, uses curated pivots, and falls back to translation when scarce', () => {
   for (const target of codes) {
     const base = codes.find(code => code !== target);
     for (const entry of phrases) {
@@ -558,11 +561,11 @@ test('reviewed English gap choices never compete with an equivalent pronoun', ()
   }
 });
 
-test('all 14 upper stories and 7 middle-band stories include higher-order questions and preserve completion credit', () => {
+test('all upper-band stories (L13-20) and middle-band stories include higher-order questions and preserve completion credit', () => {
   const higherOrderKinds = new Set(['inference', 'analysis', 'evidence', 'evaluation', 'synthesis', 'application']);
   const middleIds = ['quiet-evening', 'shared-dinner', 'library-card', 'pharmacy-queue', 'new-meeting-time', 'platform', 'baggage-report'];
-  const upperStories = stories.filter(story => story.level >= 6);
-  assert.equal(upperStories.length, 14);
+  const upperStories = stories.filter(story => story.level >= 13);
+  assert.equal(upperStories.length, 16);
   for (const story of [...upperStories, ...middleIds.map(id => stories.find(item => item.id === id))]) {
     assert.ok(story, 'expected story');
     assert.ok(

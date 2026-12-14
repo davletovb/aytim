@@ -1,10 +1,13 @@
 // Shared by the browser importer and the Worker. Never trust an uploaded save.
 import { themes } from './theme.mjs';
-import { legacyLevelCount, maxCurriculumVersion, maxSavedLevel } from './curriculum-version.mjs';
+import { curriculumVersion, legacyLevelCount, maxCurriculumVersion, maxSavedLevel, v1ToV2Level } from './curriculum-version.mjs';
+import { levelPlan } from './v2-levels.mjs';
 
 const codes = ['uz', 'en', 'ru', 'ar', 'tr', 'de'];
 const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
 export const maxSaveBytes = 1024 * 1024;
+const legacyCheckpointPassMark = 10;
+const lessonPassScore = 80;
 
 function object(value) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid save');
@@ -43,6 +46,64 @@ function skillTests(value, maxLevel) {
     if (best > total || total > completed) throw new Error('Invalid skill results');
     return { attempts, best, total, completed };
   }, maxLevel);
+}
+
+function migrateCourseV1ToV2(result) {
+  if ((result.curriculumVersion ?? 1) >= curriculumVersion) return result;
+  const savedV1Level = Math.min(legacyLevelCount, Math.max(1, result.journey?.level ?? 1));
+  let oldAccessibleLevel = Math.max(savedV1Level, result.legacyUnlockedV1Level ?? 1);
+  while (oldAccessibleLevel <= legacyLevelCount &&
+      (result.practiceBest?.['checkpoint-' + oldAccessibleLevel] ?? 0) >= legacyCheckpointPassMark) {
+    oldAccessibleLevel++;
+  }
+  if (result.practiceBest) {
+    const moved = {};
+    for (const [key, score] of Object.entries(result.practiceBest)) {
+      const match = /^checkpoint-([1-8])$/.exec(key);
+      if (match) {
+        const legacyKey = 'legacy-checkpoint-' + match[1];
+        moved[legacyKey] = Math.max(moved[legacyKey] ?? 0, score);
+      } else {
+        moved[key] = Math.max(moved[key] ?? 0, score);
+      }
+    }
+    result.practiceBest = moved;
+  }
+  if (result.skills) {
+    const movedSkills = {};
+    for (const [skill, entry] of Object.entries(result.skills)) {
+      const legacyTests = { ...(entry.legacyTests ?? {}) };
+      for (const [level, test] of Object.entries(entry.tests ?? {})) {
+        const n = Number(level);
+        if (n >= 1 && n <= legacyLevelCount) {
+          const prev = legacyTests[level];
+          legacyTests[level] = prev ? {
+            attempts: Math.max(prev.attempts, test.attempts),
+            best: Math.max(prev.best, test.best),
+            total: Math.max(prev.total, test.total),
+            completed: Math.max(prev.completed, test.completed)
+          } : { ...test };
+        }
+      }
+      movedSkills[skill] = {
+        practice: entry.practice,
+        tests: {},
+        ...(Object.keys(legacyTests).length ? { legacyTests } : {})
+      };
+    }
+    result.skills = movedSkills;
+  }
+  let nextLevel = v1ToV2Level[oldAccessibleLevel] ?? 1;
+  while (nextLevel < levelPlan.length &&
+      levelPlan[nextLevel - 1].lessons.every(id => (result.best[id] ?? 0) >= lessonPassScore)) {
+    nextLevel++;
+  }
+  result.legacyUnlockedV1Level = oldAccessibleLevel;
+  result.journey = result.journey
+    ? { ...result.journey, level: Math.max(result.journey.level, nextLevel) }
+    : { level: nextLevel, evidence: {}, recent: {}, lastActivity: null };
+  result.curriculumVersion = curriculumVersion;
+  return result;
 }
 
 function course(value) {
@@ -121,7 +182,7 @@ function course(value) {
       lastActivity: journey.lastActivity === null ? null : text(journey.lastActivity)
     };
   }
-  return result;
+  return migrateCourseV1ToV2(result);
 }
 
 // A tab still running an older release saves without settings it never knew, such as the theme.

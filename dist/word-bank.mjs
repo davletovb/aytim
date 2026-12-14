@@ -27,16 +27,20 @@ function sourceWords(sentence) {
   return words;
 }
 
-// German nouns that only ever open a lesson sentence, and a sentence-initial
-// verb that is spelled like a noun used elsewhere ("Treffen wir uns …").
-const germanInitialNouns = new Set(['Entschuldigung', 'Mittwoch']);
-const germanInitialVerbs = new Set(['Treffen']);
+// German nouns that only ever open a lesson sentence, and sentence-initial
+// words spelled like mid-sentence nouns or months ("Treffen wir uns …",
+// "Gehen Sie …", "Bitte …", "May I …").
+const germanInitialNouns = new Set(['Entschuldigung', 'Mittwoch', 'Kritiker']);
+const initialLowercase = {
+  de: new Set(['Treffen', 'Gehen', 'Bitte']),
+  en: new Set(['May'])
+};
 let capitalized;
 // Words written with a capital letter in the middle of a sentence: per language
 // (German nouns, formal "Sie", English weekdays) plus names shared by several languages.
 function keepsCapital(word, language) {
   if (language === 'en' && /^I(?:[’']\p{L}+)?$/u.test(word)) return true;
-  if (language === 'de' && germanInitialVerbs.has(word)) return false;
+  if (initialLowercase[language]?.has(word)) return false;
   if (language === 'de' && germanInitialNouns.has(word)) return true;
   if (!capitalized) {
     capitalized = {};

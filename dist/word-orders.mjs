@@ -17,6 +17,32 @@ export const reviewedWritingPromptIds = new Set([
   'formal-requests-4', 'learning-strategies-2', 'apologising-1',
   'work-6', 'messages-6', 'decisions-1', 'feedback-1', 'meeting-summary-1', 'evaluating-evidence-4',
   'negotiating-priorities-1', 'short-update-5',
+  // Stage 4 (Levels 1–10)
+  'yes-no-questions-5', 'countries-and-languages-4', 'everyday-actions-3',
+  'counting-and-prices-6', 'days-and-dates-4', 'days-and-dates-5', 'seasons-and-weather-2', 'seasons-and-weather-3',
+  'talking-with-friends-2', 'talking-with-friends-4', 'helping-at-home-3', 'helping-at-home-5', 'meals-of-the-day-3',
+  'fruits-and-vegetables-4', 'restaurant-problems-3', 'restaurant-problems-5', 'city-transport-5',
+  'invitations-and-replies-6', 'symptoms-and-pain-2', 'doctor-visit-4', 'doctor-visit-5',
+  'at-the-pharmacy-3', 'at-the-pharmacy-5', 'emergencies-and-help-2', 'healthy-habits-2', 'healthy-habits-3',
+  // Stage 5 (Levels 11–20)
+  'returns-and-exchanges-1', 'returns-and-exchanges-2',
+  'internet-and-devices-1', 'internet-and-devices-2',
+  'personal-milestones-3', 'personal-milestones-4',
+  'renting-an-apartment-1', 'renting-an-apartment-2',
+  'banking-and-bills-4', 'banking-and-bills-6',
+  'neighborhood-life-2', 'neighborhood-life-4',
+  'cultural-traditions-1', 'cultural-traditions-2',
+  'weighing-pros-and-cons-4', 'weighing-pros-and-cons-5',
+  'interviews-and-experience-2', 'interviews-and-experience-6',
+  'technical-troubleshooting-3', 'technical-troubleshooting-6',
+  'trends-and-data-1', 'trends-and-data-4',
+  'assessing-risk-1', 'assessing-risk-6',
+  'policy-and-community-debate-4', 'policy-and-community-debate-6',
+  'register-switching-1', 'register-switching-4',
+  'diplomatic-disagreement-2', 'diplomatic-disagreement-5',
+  'idiomatic-expressions-4', 'idiomatic-expressions-5',
+  'synthesizing-viewpoints-2', 'synthesizing-viewpoints-4',
+  'making-a-case-1', 'making-a-case-4'
 ]);
 
 // Natural alternatives for meaning-based word banks, keyed by phrase ID and
@@ -1794,4 +1820,1261 @@ export const alternativeOrders = {
   'work-5': {
     de: ['Können wir auf nächste Woche das Treffen verschieben?']
   },
+  // Stage 4 (Levels 1–10)
+  'yes-no-questions-1': {
+    de: ['Sind Sie für den Unterricht bereit?']
+  },
+  'yes-no-questions-5': {
+    uz: ['Hozir dars boşlanadimi?'],
+    ru: [
+      'Сейчас начинается занятие?',
+      'Занятие сейчас начинается?'
+    ],
+    ar: ['هل يبدأ الآن الدرس؟'],
+    tr: ['Şimdi ders başlıyor mu?'],
+    de: ['Fängt jetzt der Unterricht an?']
+  },
+  'countries-and-languages-3': {
+    en: ['At home, which language do you speak?'],
+    ru: [
+      'На каком языке вы дома говорите?',
+      'Дома на каком языке вы говорите?'
+    ],
+    ar: ['في البيت، بأيّ لغة تتكلّم؟']
+  },
+  'countries-and-languages-4': {
+    en: ['I speak Uzbek at home.'],
+    ru: [
+      'Я дома говорю по-узбекски.',
+      'Я говорю дома по-узбекски.',
+      'Я говорю по-узбекски дома.'
+    ],
+    ar: [
+      'في البيت أتكلّم الأوزبكية.',
+      'أتكلّم في البيت الأوزبكية.'
+    ],
+    de: ['Ich spreche zu Hause Usbekisch.']
+  },
+  'everyday-actions-1': {
+    ru: ['Книгу откройте на второй странице.'],
+    de: ['Schlagen Sie auf Seite zwei Ihr Buch auf.']
+  },
+  'everyday-actions-3': {
+    uz: ['Daftarga ismingizni yozing.'],
+    en: ['In the notebook, write your name.'],
+    ru: [
+      'Напишите в тетради своё имя.',
+      'В тетради напишите своё имя.'
+    ],
+    ar: [
+      'اكتب في الدفتر اسمك.',
+      'في الدفتر، اكتب اسمك.'
+    ],
+    tr: ['Deftere adınızı yazın.']
+  },
+  'everyday-actions-4': {
+    uz: ['Ovoz çiqarib bu qatorni öqing.']
+  },
+  'everyday-actions-5': {
+    tr: ['Kitabın yanına kurşun kalemi koyun.']
+  },
+  'counting-and-prices-1': {
+    ru: ['Эта тетрадь двадцать пять евро стоит?']
+  },
+  'counting-and-prices-6': {
+    de: [
+      'Zusammen macht das hundertzwanzig Euro.',
+      'Das macht hundertzwanzig Euro zusammen.'
+    ]
+  },
+  'days-and-dates-3': {
+    en: ['On what day is the class?']
+  },
+  'days-and-dates-4': {
+    uz: ['Çorşanba kuni dars böladi.'],
+    ru: ['В среду будет занятие.'],
+    de: ['Am Mittwoch findet der Unterricht statt.']
+  },
+  'days-and-dates-5': {
+    uz: ['Men juma kuni böşman.'],
+    en: ['On Friday I’m free.'],
+    ru: [
+      'У меня в пятницу есть время.',
+      'У меня есть время в пятницу.'
+    ],
+    ar: [
+      'يوم الجمعة عندي وقت.',
+      'عندي يوم الجمعة وقت.'
+    ],
+    de: [
+      'Ich habe am Freitag Zeit.',
+      'Ich habe Zeit am Freitag.'
+    ]
+  },
+  'days-and-dates-6': {
+    tr: ['Kasımdan sonra aralık gelir.']
+  },
+  'seasons-and-weather-1': {
+    en: ['In spring the days get longer.'],
+    ru: [
+      'Дни становятся длиннее весной.',
+      'Дни весной становятся длиннее.'
+    ],
+    de: ['Die Tage werden im Frühling länger.']
+  },
+  'seasons-and-weather-2': {
+    uz: [
+      'Bu yerda yozda havo issiq böladi.',
+      'Bu yerda havo yozda issiq böladi.'
+    ],
+    en: ['In summer it’s hot here.'],
+    ru: [
+      'Здесь летом жарко.',
+      'Здесь жарко летом.'
+    ],
+    ar: [
+      'في الصيف الجوّ حارّ هنا.',
+      'في الصيف الجوّ هنا حارّ.',
+      'هنا الجوّ حارّ في الصيف.',
+      'الجوّ هنا حارّ في الصيف.'
+    ],
+    tr: ['Burası yazın sıcak olur.'],
+    de: [
+      'Hier ist es im Sommer heiß.',
+      'Es ist hier im Sommer heiß.',
+      'Es ist im Sommer hier heiß.'
+    ]
+  },
+  'seasons-and-weather-3': {
+    uz: ['Kuzda yomğir tez-tez yoğadi.'],
+    en: ['In autumn it often rains.'],
+    ru: ['Осенью дождь идёт часто.'],
+    ar: [
+      'في الخريف تمطر كثيرًا.',
+      'تمطر في الخريف كثيرًا.'
+    ],
+    tr: [
+      'Sonbaharda yağmur sık sık yağar.',
+      'Yağmur sonbaharda sık sık yağar.'
+    ],
+    de: [
+      'Es regnet im Herbst oft.',
+      'Es regnet oft im Herbst.'
+    ]
+  },
+  'talking-with-friends-1': {
+    ru: [
+      'Карим, что ты сейчас делаешь?',
+      'Что ты делаешь сейчас, Карим?',
+      'Карим, что ты делаешь сейчас?'
+    ],
+    tr: ['Kerim, şu an ne yapıyorsun?']
+  },
+  'talking-with-friends-2': {
+    uz: ['Uyda hozir kitob öqiyapman.'],
+    en: [
+      'Right now I’m reading a book at home.',
+      'I’m reading a book right now at home.'
+    ],
+    ru: [
+      'Сейчас я читаю книгу дома.',
+      'Сейчас я дома читаю книгу.',
+      'Я сейчас читаю книгу дома.'
+    ],
+    ar: [
+      'الآن أقرأ كتابًا في البيت.',
+      'أقرأ الآن كتابًا في البيت.',
+      'أقرأ كتابًا الآن في البيت.'
+    ],
+    tr: ['Evde şu an kitap okuyorum.'],
+    de: [
+      'Gerade lese ich zu Hause ein Buch.',
+      'Zu Hause lese ich gerade ein Buch.',
+      'Ich lese zu Hause gerade ein Buch.'
+    ]
+  },
+  'talking-with-friends-3': {
+    ar: [
+      'يا لينا، هل أنتِ متفرّغة اليوم؟',
+      'هل أنتِ اليوم متفرّغة يا لينا؟',
+      'يا لينا، هل أنتِ اليوم متفرّغة؟'
+    ]
+  },
+  'talking-with-friends-4': {
+    uz: ['Vaqtim bugun yöq.'],
+    en: ['Today I don’t have time.'],
+    ru: [
+      'У меня сегодня нет времени.',
+      'У меня нет времени сегодня.',
+      'У меня нет сегодня времени.'
+    ],
+    ar: [
+      'اليوم ليس لديّ وقت.',
+      'ليس لديّ اليوم وقت.'
+    ],
+    tr: ['Vaktim bugün yok.'],
+    de: [
+      'Ich habe heute keine Zeit.',
+      'Ich habe keine Zeit heute.'
+    ]
+  },
+  'talking-with-friends-5': {
+    uz: ['Men bilan ertaga sayr qilasanmi?'],
+    en: [
+      'Tomorrow, do you want to go for a walk with me?',
+      'Do you want to go for a walk tomorrow with me?'
+    ]
+  },
+  'helping-at-home-3': {
+    uz: ['Piyolalarni sen quritib qöy.'],
+    ru: ['А ты чашки вытри.'],
+    ar: ['جفّف أنت الأكواب.'],
+    tr: ['Sen bardakları da kurula.']
+  },
+  'helping-at-home-5': {
+    uz: ['Oşxonaga stullarni olib kel.'],
+    ru: [
+      'Принеси на кухню стулья.',
+      'Стулья принеси на кухню.',
+      'На кухню принеси стулья.'
+    ],
+    tr: ['Mutfağa sandalyeleri getir.']
+  },
+  'helping-at-home-6': {
+    ru: [
+      'Я сегодня не буду мыть пол.',
+      'Я не буду сегодня мыть пол.',
+      'Я не буду мыть пол сегодня.'
+    ]
+  },
+  'meals-of-the-day-3': {
+    uz: ['Köpinça keçki ovqatda şörva içaman.'],
+    en: ['For dinner I often have soup.'],
+    ru: [
+      'Я часто ем суп на ужин.',
+      'Я на ужин часто ем суп.',
+      'Я часто на ужин ем суп.'
+    ],
+    ar: [
+      'في العشاء أتناول الحساء كثيرًا.',
+      'أتناول الحساء في العشاء كثيرًا.'
+    ],
+    tr: ['Sık sık akşam yemeğinde çorba içerim.'],
+    de: [
+      'Ich esse zum Abendessen oft Suppe.',
+      'Ich esse oft Suppe zum Abendessen.',
+      'Oft esse ich zum Abendessen Suppe.',
+      'Oft esse ich Suppe zum Abendessen.'
+    ]
+  },
+  'meals-of-the-day-5': {
+    en: ['Because we have some at home, I’m not buying bread.'],
+    ru: [
+      'Я не покупаю хлеб, потому что он есть дома.',
+      'Я хлеб не покупаю, потому что дома он есть.',
+      'Я хлеб не покупаю, потому что он есть дома.'
+    ],
+    ar: ['لا أشتري الخبز لأنّ لدينا في البيت خبزًا.'],
+    de: ['Ich kaufe kein Brot, weil wir noch welches zu Hause haben.']
+  },
+  'fruits-and-vegetables-1': {
+    uz: ['Iltimos, menga yarim kilo nok bering.'],
+    ar: [
+      'من فضلك، أعطني نصف كيلو من الإجّاص.',
+      'أعطني، من فضلك، نصف كيلو من الإجّاص.'
+    ]
+  },
+  'fruits-and-vegetables-4': {
+    de: ['Zwei Gurken brauche ich.']
+  },
+  'fruits-and-vegetables-6': {
+    en: ['Put the fruit in a separate bag, please.'],
+    ru: [
+      'Пожалуйста, положите фрукты в отдельный пакет.',
+      'Положите, пожалуйста, фрукты в отдельный пакет.',
+      'Положите фрукты, пожалуйста, в отдельный пакет.',
+      'Фрукты положите в отдельный пакет, пожалуйста.'
+    ],
+    tr: [
+      'Meyveleri ayrı bir poşete koyun, lütfen.',
+      'Meyveleri lütfen ayrı bir poşete koyun.'
+    ],
+    de: [
+      'Bitte packen Sie das Obst in eine separate Tüte.',
+      'Packen Sie bitte das Obst in eine separate Tüte.',
+      'Packen Sie das Obst in eine separate Tüte, bitte.'
+    ]
+  },
+  'restaurant-problems-3': {
+    en: ['Could you warm the dish up?'],
+    ru: ['Не могли бы вы блюдо разогреть?']
+  },
+  'restaurant-problems-4': {
+    en: ['I’ll warm it up now, of course.']
+  },
+  'restaurant-problems-5': {
+    ru: ['Я салат без лука просил.', 'Я салат без лука просила.'],
+    de: [
+      'Den Salat hatte ich ohne Zwiebeln bestellt.',
+      'Ohne Zwiebeln hatte ich den Salat bestellt.'
+    ]
+  },
+  'city-transport-1': {
+    uz: ['Markazga bu tramvay boradimi?'],
+    ru: [
+      'В центр идёт этот трамвай?',
+      'Этот трамвай в центр идёт?',
+      'В центр этот трамвай идёт?'
+    ],
+    tr: ['Merkeze bu tramvay gider mi?']
+  },
+  'city-transport-5': {
+    uz: ['Keyingi bekatda men tuşaman.'],
+    en: ['At the next stop, I’m getting off.'],
+    ru: [
+      'На следующей остановке я выхожу.',
+      'Я на следующей остановке выхожу.'
+    ],
+    ar: ['في المحطّة التالية سأنزل.'],
+    de: ['An der nächsten Haltestelle steige ich aus.']
+  },
+  'city-transport-6': {
+    en: ['Show me the stop on the map, please.'],
+    de: [
+      'Bitte zeigen Sie mir die Haltestelle auf dem Stadtplan.',
+      'Zeigen Sie mir die Haltestelle bitte auf dem Stadtplan.',
+      'Zeigen Sie mir die Haltestelle auf dem Stadtplan, bitte.',
+      'Zeigen Sie mir bitte auf dem Stadtplan die Haltestelle.',
+      'Bitte zeigen Sie mir auf dem Stadtplan die Haltestelle.',
+      'Zeigen Sie mir auf dem Stadtplan die Haltestelle, bitte.'
+    ]
+  },
+  'invitations-and-replies-3': {
+    ru: [
+      'Хотели бы вы в субботу прийти к нам в гости?',
+      'Вы хотели бы прийти к нам в гости в субботу?',
+      'Вы хотели бы в субботу прийти к нам в гости?',
+      'В субботу вы хотели бы прийти к нам в гости?'
+    ]
+  },
+  'invitations-and-replies-4': {
+    en: ['Thank you for inviting me, but on Saturday I work.'],
+    ar: ['شكرًا على الدعوة، لكنّني يوم السبت أعمل.'],
+    de: ['Danke für die Einladung, aber am Samstag arbeite ich.']
+  },
+  'invitations-and-replies-6': {
+    uz: [
+      'Keyinroq men sizga xabar yozaman.',
+      'Men sizga keyinroq xabar yozaman.'
+    ],
+    en: ['Later I’ll send you a message.'],
+    ru: [
+      'Позже я напишу вам.',
+      'Я вам напишу позже.',
+      'Я вам позже напишу.',
+      'Я позже вам напишу.',
+      'Позже я вам напишу.'
+    ],
+    ar: [
+      'لاحقًا سأرسل إليك رسالة.',
+      'سأرسل رسالة إليك لاحقًا.',
+      'سأرسل إليك لاحقًا رسالة.',
+      'لاحقًا سأرسل رسالة إليك.'
+    ],
+    tr: ['Daha sonra size mesaj yazacağım.'],
+    de: ['Später schreibe ich Ihnen eine Nachricht.']
+  },
+  'symptoms-and-pain-1': {
+    ru: [
+      'Со вчерашнего дня у меня болит горло.',
+      'У меня болит горло со вчерашнего дня.',
+      'Горло у меня болит со вчерашнего дня.',
+      'У меня горло болит со вчерашнего дня.'
+    ],
+    de: [
+      'Mir tut seit gestern der Hals weh.',
+      'Mir tut der Hals seit gestern weh.',
+      'Der Hals tut mir seit gestern weh.'
+    ]
+  },
+  'symptoms-and-pain-2': {
+    en: ['For two days I’ve been coughing.'],
+    ru: [
+      'Уже два дня я кашляю.',
+      'Я уже два дня кашляю.'
+    ],
+    ar: ['منذ يومين أسعل.'],
+    de: ['Seit zwei Tagen huste ich.']
+  },
+  'symptoms-and-pain-3': {
+    uz: ['Tez çarçayapman va isitmam bor.'],
+    en: [
+      'I have a fever and quickly get tired.',
+      'I get tired quickly and have a fever.'
+    ],
+    tr: ['Çabuk yoruluyorum ve ateşim var.']
+  },
+  'symptoms-and-pain-6': {
+    ar: [
+      'الآن أجد صعوبة في التنفّس.',
+      'أجد الآن صعوبة في التنفّس.',
+      'أجد صعوبة الآن في التنفّس.'
+    ]
+  },
+  'doctor-visit-2': {
+    uz: ['Özimni uç kundan beri yomon his qilyapman.'],
+    ru: [
+      'Я уже три дня плохо себя чувствую.',
+      'Уже три дня я плохо себя чувствую.',
+      'Я уже три дня себя плохо чувствую.',
+      'Я себя плохо чувствую уже три дня.'
+    ]
+  },
+  'doctor-visit-3': {
+    ar: [
+      'من فضلك، أخبر الطبيب بالأدوية التي تتناولها.',
+      'أخبر الطبيب، من فضلك، بالأدوية التي تتناولها.'
+    ],
+    tr: [
+      'Lütfen doktora hangi ilaçları kullandığınızı söyleyin.',
+      'Hangi ilaçları kullandığınızı lütfen doktora söyleyin.',
+      'Hangi ilaçları kullandığınızı doktora söyleyin, lütfen.',
+      'Doktora hangi ilaçları kullandığınızı söyleyin, lütfen.',
+      'Doktora lütfen hangi ilaçları kullandığınızı söyleyin.'
+    ],
+    de: [
+      'Bitte sagen Sie dem Arzt, welche Medikamente Sie einnehmen.',
+      'Sagen Sie bitte dem Arzt, welche Medikamente Sie einnehmen.'
+    ]
+  },
+  'doctor-visit-4': {
+    en: ['When you get your test results, make an appointment.'],
+    ru: ['Когда получите результат, запишитесь на приём.'],
+    ar: ['عندما تحصل على النتيجة، احجز موعدًا.'],
+    de: ['Wenn das Ergebnis da ist, vereinbaren Sie einen Termin.']
+  },
+  'doctor-visit-5': {
+    uz: ['Yana qaçon kelişim kerak?'],
+    ru: ['Когда мне снова прийти?'],
+    tr: ['Tekrar ne zaman gelmeliyim?']
+  },
+  'at-the-pharmacy-1': {
+    ru: ['У меня рецепт от врача есть.']
+  },
+  'at-the-pharmacy-5': {
+    uz: [
+      'Buni yana bir marta tuşuntirib bering, iltimos.',
+      'Iltimos, yana bir marta buni tuşuntirib bering.'
+    ],
+    en: ['Explain it one more time, please.'],
+    ru: [
+      'Объясните это, пожалуйста, ещё раз.',
+      'Объясните это ещё раз, пожалуйста.',
+      'Объясните, пожалуйста, это ещё раз.'
+    ],
+    ar: [
+      'من فضلك، اشرح ذلك مرّة أخرى.',
+      'اشرح، من فضلك، ذلك مرّة أخرى.',
+      'اشرح ذلك، من فضلك، مرّة أخرى.'
+    ],
+    tr: [
+      'Bunu bir kez daha açıklayın, lütfen.',
+      'Bunu lütfen bir kez daha açıklayın.',
+      'Lütfen bir kez daha bunu açıklayın.'
+    ],
+    de: [
+      'Bitte erklären Sie mir das noch einmal.',
+      'Erklären Sie mir das noch einmal, bitte.'
+    ]
+  },
+  'emergencies-and-help-1': {
+    uz: ['Bu yerda yordam şoşilinç kerak.'],
+    ru: ['Здесь срочная помощь нужна.'],
+    ar: [
+      'هنا نحتاج إلى مساعدة عاجلة.',
+      'نحتاج هنا إلى مساعدة عاجلة.'
+    ],
+    de: ['Hier brauchen wir dringend Hilfe.']
+  },
+  'emergencies-and-help-2': {
+    uz: ['Iltimos, tez yordam çaqiring.'],
+    en: ['Call an ambulance, please.'],
+    ru: [
+      'Пожалуйста, вызовите скорую помощь.',
+      'Вызовите, пожалуйста, скорую помощь.',
+      'Скорую помощь вызовите, пожалуйста.'
+    ],
+    ar: [
+      'من فضلك، اتّصل بالإسعاف.',
+      'اتّصل، من فضلك، بالإسعاف.'
+    ],
+    tr: ['Ambulans çağırın, lütfen.'],
+    de: [
+      'Bitte rufen Sie einen Krankenwagen.',
+      'Rufen Sie einen Krankenwagen, bitte.'
+    ]
+  },
+  'healthy-habits-1': {
+    ar: [
+      'عادةً أذهب إلى النوم في الوقت المحدّد.',
+      'أذهب عادةً إلى النوم في الوقت المحدّد.',
+      'أذهب إلى النوم في الوقت المحدّد عادةً.'
+    ]
+  },
+  'healthy-habits-2': {
+    en: ['With meals, I drink water.'],
+    ru: [
+      'Я пью воду во время еды.',
+      'Я во время еды пью воду.'
+    ],
+    ar: ['مع الوجبات أشرب الماء.'],
+    de: [
+      'Ich trinke Wasser zu den Mahlzeiten.',
+      'Ich trinke zu den Mahlzeiten Wasser.'
+    ]
+  },
+  'healthy-habits-3': {
+    uz: ['Tuşlikdan keyin piyoda ön daqiqa yuraman.'],
+    en: [
+      'After lunch I walk for ten minutes.',
+      'I walk after lunch for ten minutes.'
+    ],
+    ru: [
+      'Я хожу пешком десять минут после обеда.',
+      'Я после обеда хожу пешком десять минут.',
+      'После обеда я десять минут хожу пешком.',
+      'Я десять минут хожу пешком после обеда.'
+    ],
+    ar: [
+      'بعد الغداء أمشي عشر دقائق.',
+      'أمشي بعد الغداء عشر دقائق.'
+    ],
+    de: ['Ich gehe nach dem Mittagessen zehn Minuten zu Fuß.']
+  },
+  'healthy-habits-4': {
+    en: ['I take a break if I sit for a long time.']
+  },
+  // Stage 5 (Levels 11–20)
+  'returns-and-exchanges-1': {
+    ru: ['Эту рубашку можно обменять на размер поменьше?']
+  },
+  'returns-and-exchanges-2': {
+    uz: ['Albatta, iltimos, avval çekni körsating.'],
+    en: ['Sure, show me the receipt first, please.'],
+    ru: [
+      'Конечно, пожалуйста, покажите сначала чек.',
+      'Конечно, покажите, пожалуйста, сначала чек.',
+      'Конечно, сначала покажите чек, пожалуйста.',
+      'Конечно, покажите чек сначала, пожалуйста.'
+    ],
+    ar: [
+      'بالطبع، من فضلك أرني الإيصال أوّلًا.',
+      'بالطبع، أرني أوّلًا الإيصال من فضلك.'
+    ],
+    tr: [
+      'Elbette, lütfen önce fişi gösterin.',
+      'Elbette, önce lütfen fişi gösterin.'
+    ],
+    de: [
+      'Gern, zeigen Sie mir zuerst bitte den Kassenbon.',
+      'Gern, zeigen Sie mir zuerst den Kassenbon, bitte.'
+    ]
+  },
+  'returns-and-exchanges-3': {
+    en: ['Can I get my money back if this device doesn’t work properly?'],
+    ru: ['Можно вернуть деньги, если это устройство не работает как следует?'],
+    de: ['Wenn dieses Gerät nicht richtig funktioniert, bekomme ich mein Geld zurück?']
+  },
+  'returns-and-exchanges-4': {
+    uz: [
+      'Tovarni ön tört kun içida öz qutisida qaytarişingiz mumkin.',
+      'Ön tört kun içida tovarni öz qutisida qaytarişingiz mumkin.'
+    ],
+    en: [
+      'You may return the item in its original box within fourteen days.',
+      'Within fourteen days, you may return the item in its original box.'
+    ],
+    ru: [
+      'Вы можете вернуть товар в течение четырнадцати дней в родной коробке.',
+      'В течение четырнадцати дней вы можете вернуть товар в родной коробке.',
+      'Вы можете в течение четырнадцати дней вернуть товар в родной коробке.'
+    ],
+    ar: [
+      'يمكنك إرجاع السلعة خلال أربعة عشر يومًا في علبتها الأصلية.',
+      'خلال أربعة عشر يومًا يمكنك إرجاع السلعة في علبتها الأصلية.'
+    ],
+    tr: [
+      'Ürünü on dört gün içinde kendi kutusunda iade edebilirsiniz.',
+      'On dört gün içinde ürünü kendi kutusunda iade edebilirsiniz.'
+    ],
+    de: [
+      'Sie können den Artikel in der Originalverpackung innerhalb von vierzehn Tagen zurückgeben.',
+      'Innerhalb von vierzehn Tagen können Sie den Artikel in der Originalverpackung zurückgeben.',
+      'In der Originalverpackung können Sie den Artikel innerhalb von vierzehn Tagen zurückgeben.'
+    ]
+  },
+  'internet-and-devices-1': {
+    ru: ['Какой пароль от вай-фая здесь?'],
+    de: ['Wie lautet das WLAN-Passwort hier?']
+  },
+  'internet-and-devices-2': {
+    uz: ['Routerning orqasida parol yozilgan.'],
+    ru: ['На обратной стороне роутера написан пароль.'],
+    tr: ['Yönlendiricinin arka yüzünde şifre yazılı.'],
+    de: ['Auf der Rückseite des Routers steht das Passwort.']
+  },
+  'internet-and-devices-4': {
+    uz: ['Veb-saytni oçişim uçun elektron poçtamga manzilni yubora olasizmi?'],
+    ru: [
+      'Можете на электронную почту прислать веб-адрес, чтобы я открыл сайт?',
+      'Можете на электронную почту прислать веб-адрес, чтобы я открыла сайт?',
+      'Чтобы я открыл сайт, можете прислать веб-адрес на электронную почту?',
+      'Чтобы я открыла сайт, можете прислать веб-адрес на электронную почту?'
+    ],
+    tr: ['Web adresini siteyi açabilmem için e-postama gönderebilir misiniz?'],
+    de: ['Können Sie mir per E-Mail die Webadresse schicken, damit ich die Website öffnen kann?']
+  },
+  'personal-milestones-1': {
+    uz: ['Universitetda öqib yurganimda, yarim kun kitob dökonida işlardim.'],
+    en: [
+      'I used to work part-time in a bookstore while I was studying at university.',
+      'While I was studying at university, I used to work in a bookstore part-time.',
+      'I used to work in a bookstore part-time while I was studying at university.'
+    ],
+    ru: [
+      'Я подрабатывал в книжном магазине, пока я учился в университете.',
+      'Я подрабатывала в книжном магазине, пока я училась в университете.'
+    ],
+    ar: [
+      'اعتدت العمل بدوام جزئيّ في مكتبة بينما كنت أدرس في الجامعة.',
+      'بينما كنت أدرس في الجامعة، اعتدت العمل في مكتبة بدوام جزئيّ.',
+      'اعتدت العمل في مكتبة بدوام جزئيّ بينما كنت أدرس في الجامعة.'
+    ],
+    de: ['Ich arbeitete nebenbei in einer Buchhandlung, während ich an der Universität studierte.']
+  },
+  'personal-milestones-2': {
+    uz: [
+      'Öqişni bitirganimdan keyin yangi şaharga birinçi işim uçun köçdim.',
+      'Birinçi işim uçun öqişni bitirganimdan keyin yangi şaharga köçdim.'
+    ],
+    en: [
+      'I moved to a new city for my first job after I graduated.',
+      'For my first job, I moved to a new city after I graduated.'
+    ],
+    ru: [
+      'Я переехал в новый город ради первой работы после окончания учёбы.',
+      'Я переехала в новый город ради первой работы после окончания учёбы.',
+      'После окончания учёбы я ради первой работы переехал в новый город.',
+      'После окончания учёбы я ради первой работы переехала в новый город.',
+      'Ради первой работы я переехал в новый город после окончания учёбы.',
+      'Ради первой работы я переехала в новый город после окончания учёбы.'
+    ],
+    ar: [
+      'انتقلت إلى مدينة جديدة من أجل أوّل عمل لي بعد تخرّجي.',
+      'بعد تخرّجي، انتقلت من أجل أوّل عمل لي إلى مدينة جديدة.'
+    ],
+    tr: [
+      'İlk işim için mezun olduktan sonra yeni bir şehre taşındım.',
+      'Mezun olduktan sonra yeni bir şehre ilk işim için taşındım.'
+    ],
+    de: [
+      'Für meine erste Stelle zog ich nach meinem Abschluss in eine neue Stadt.',
+      'Ich zog nach meinem Abschluss für meine erste Stelle in eine neue Stadt.'
+    ]
+  },
+  'personal-milestones-3': {
+    uz: ['Marosim biz zalga yetib borganimizda allaqaçon boşlangan edi.'],
+    en: ['The ceremony had already begun by the time we arrived at the hall.'],
+    ru: ['Церемония уже началась к тому времени, как мы добрались до зала.'],
+    ar: ['كانت المراسم قد بدأت بالفعل عندما وصلنا إلى القاعة.'],
+    tr: ['Tören salona vardığımızda çoktan başlamıştı.'],
+    de: ['Die Feier hatte bereits begonnen, als wir den Saal erreichten.']
+  },
+  'personal-milestones-4': {
+    ru: ['В моей жизни переезд за границу стал важным поворотным моментом.'],
+    tr: ['Hayatımda yurt dışına taşınmak büyük bir dönüm noktası oldu.'],
+    de: ['In meinem Leben war der Umzug ins Ausland ein großer Wendepunkt.']
+  },
+  'personal-milestones-6': {
+    ru: ['Оглядываясь назад, я горжусь тем, сколь многому за тот год удалось научиться.'],
+    de: ['Ich bin im Rückblick stolz darauf, wie viel ich in jenem Jahr gelernt habe.']
+  },
+  'renting-an-apartment-1': {
+    uz: [
+      'Isitiş va suv har oylik ijara haqiga kiritilganmi?',
+      'Har oylik ijara haqiga suv va isitiş kiritilganmi?'
+    ],
+    en: ['Are heating and water included in the monthly rent?'],
+    ru: [
+      'В ежемесячную арендную плату включены вода и отопление?',
+      'Отопление и вода включены в ежемесячную арендную плату?',
+      'В ежемесячную арендную плату включены отопление и вода?'
+    ],
+    tr: [
+      'Isıtma ve su aylık kiraya dâhil mi?',
+      'Aylık kiraya su ve ısıtma dâhil mi?'
+    ],
+    de: [
+      'Sind in der monatlichen Miete Wasser und Heizung enthalten?',
+      'Sind Heizung und Wasser in der monatlichen Miete enthalten?',
+      'Sind in der monatlichen Miete Heizung und Wasser enthalten?'
+    ]
+  },
+  'renting-an-apartment-5': {
+    en: ['Does the rent stay the same if the lease is extended for another year?'],
+    ru: ['Плата остаётся прежней, если договор аренды продлевается ещё на год?'],
+    de: ['Wenn der Mietvertrag um ein weiteres Jahr verlängert wird, bleibt die Miete gleich?']
+  },
+  'renting-an-apartment-6': {
+    uz: ['Iltimos, şartlarni körib çiqişim uçun ijara şartnomasining nusxasini yuboring.'],
+    en: ['Send a copy of the rental contract so I can review the terms, please.'],
+    ru: [
+      'Пришлите, пожалуйста, копию договора аренды, чтобы можно было изучить условия.',
+      'Пришлите копию договора аренды, пожалуйста, чтобы можно было изучить условия.'
+    ],
+    ar: [
+      'من فضلك أرسل نسخة من عقد الإيجار كي أراجع الشروط.',
+      'أرسل من فضلك نسخة من عقد الإيجار كي أراجع الشروط.'
+    ],
+    tr: ['Lütfen koşulları inceleyebilmem için kira sözleşmesinin bir kopyasını gönderin.'],
+    de: ['Schicken Sie mir bitte eine Kopie des Mietvertrags, damit ich die Bedingungen prüfen kann.']
+  },
+  'banking-and-bills-2': {
+    ru: [
+      'Вы не могли бы сказать, когда был оплачен счёт за коммунальные услуги?',
+      'Не могли бы вы сказать, когда счёт за коммунальные услуги был оплачен?',
+      'Вы не могли бы сказать, когда счёт за коммунальные услуги был оплачен?'
+    ]
+  },
+  'banking-and-bills-3': {
+    uz: ['Keça ötkazma amalga oşirildi, şuning uçun qoldiq allaqaçon yangilangan.'],
+    en: ['Yesterday, the transfer was processed, so the account total has already been updated.'],
+    tr: ['Dün havale işlendi, bu yüzden bakiye çoktan güncellendi.'],
+    de: ['Gestern wurde die Überweisung verbucht, sodass der Kontostand bereits aktualisiert ist.']
+  },
+  'banking-and-bills-4': {
+    en: ['Could you waive the late fee if the payment is delayed?'],
+    ru: ['Можно ли отменить пеню за просрочку, если платёж задержится?'],
+    de: ['Falls sich die Zahlung verzögert, könnten Sie die Mahngebühr erlassen?']
+  },
+  'banking-and-bills-5': {
+    uz: ['Hisob raqamini ötkazmani tasdiqlaşdan oldin yana bir bor tekşiring.'],
+    en: [
+      'Before confirming the transfer, please double-check the account number.',
+      'Double-check the account number before confirming the transfer, please.'
+    ],
+    ru: [
+      'Пожалуйста, проверьте ещё раз номер счёта перед подтверждением перевода.',
+      'Проверьте, пожалуйста, ещё раз номер счёта перед подтверждением перевода.',
+      'Перед подтверждением перевода проверьте, пожалуйста, номер счёта ещё раз.',
+      'Пожалуйста, перед подтверждением перевода ещё раз проверьте номер счёта.'
+    ],
+    ar: [
+      'من فضلك، تحقّق من رقم الحساب مرّة أخرى قبل تأكيد التحويل.',
+      'تحقّق من فضلك من رقم الحساب مرّة أخرى قبل تأكيد التحويل.',
+      'قبل تأكيد التحويل، تحقّق من رقم الحساب مرّة أخرى، من فضلك.',
+      'من فضلك، قبل تأكيد التحويل تحقّق من رقم الحساب مرّة أخرى.'
+    ],
+    tr: [
+      'Lütfen havaleyi onaylamadan önce hesap numarasını bir kez daha kontrol edin.',
+      'Havaleyi onaylamadan önce lütfen hesap numarasını bir kez daha kontrol edin.',
+      'Hesap numarasını havaleyi onaylamadan önce bir kez daha kontrol edin lütfen.',
+      'Lütfen hesap numarasını havaleyi onaylamadan önce bir kez daha kontrol edin.'
+    ],
+    de: [
+      'Prüfen Sie bitte die Kontonummer noch einmal, bevor Sie die Überweisung bestätigen.',
+      'Prüfen Sie die Kontonummer bitte noch einmal, bevor Sie die Überweisung bestätigen.',
+      'Bevor Sie die Überweisung bestätigen, prüfen Sie bitte die Kontonummer noch einmal.',
+      'Bevor Sie die Überweisung bestätigen, prüfen Sie die Kontonummer bitte noch einmal.'
+    ]
+  },
+  'banking-and-bills-6': {
+    uz: ['Har oyda ijara uçun avtomatik tölov örnatsam böladimi?'],
+    ru: [
+      'Можно на каждый месяц настроить автоматический платёж за аренду?',
+      'Можно настроить на каждый месяц автоматический платёж за аренду?'
+    ],
+    tr: ['Her ay kira için otomatik ödeme talimatı verebilir miyim?'],
+    de: ['Kann ich jeden Monat für die Miete eine automatische Zahlung einrichten?']
+  },
+  'neighborhood-life-2': {
+    uz: [
+      'Bugun ertalab börondan keyin hovli tozalandi.',
+      'Hovli börondan keyin bugun ertalab tozalandi.',
+      'Hovli bugun ertalab börondan keyin tozalandi.'
+    ],
+    en: [
+      'After the storm, the courtyard was cleaned this morning.',
+      'This morning after the storm, the courtyard was cleaned.',
+      'After the storm this morning, the courtyard was cleaned.'
+    ],
+    ru: [
+      'После бури сегодня утром двор убрали.',
+      'Двор убрали сегодня утром после бури.',
+      'Двор убрали после бури сегодня утром.',
+      'Сегодня утром двор убрали после бури.'
+    ],
+    ar: [
+      'بعد العاصفة نُظّف الفناء هذا الصباح.',
+      'نُظّف الفناء بعد العاصفة هذا الصباح.',
+      'هذا الصباح بعد العاصفة نُظّف الفناء.'
+    ],
+    tr: [
+      'Bu sabah fırtınadan sonra avlu temizlendi.',
+      'Avlu fırtınadan sonra bu sabah temizlendi.',
+      'Avlu bu sabah fırtınadan sonra temizlendi.'
+    ],
+    de: [
+      'Heute Morgen wurde nach dem Sturm der Innenhof gereinigt.',
+      'Der Innenhof wurde heute Morgen nach dem Sturm gereinigt.',
+      'Der Innenhof wurde nach dem Sturm heute Morgen gereinigt.'
+    ]
+  },
+  'neighborhood-life-3': {
+    uz: ['Zina eşigini yölak issiq qolişi uçun yopib yura olasizmi?'],
+    ru: [
+      'Вы не могли бы закрывать дверь на лестничную клетку, чтобы в коридоре было тепло?',
+      'Чтобы в коридоре было тепло, не могли бы вы закрывать дверь на лестничную клетку?'
+    ],
+    tr: ['Merdiven kapısını koridorun sıcak kalması için kapalı tutabilir misiniz?']
+  },
+  'cultural-traditions-1': {
+    uz: ['Mehmonlar kelişi bilanoq mahalliy odatga köra ularga çoy uzatiladi.'],
+    en: [
+      'Guests are offered tea as soon as they arrive, according to local custom.',
+      'As soon as they arrive, guests are offered tea, according to local custom.'
+    ],
+    ru: [
+      'Гостям по местному обычаю предлагают чай, как только они приходят.',
+      'Гостям предлагают чай по местному обычаю, как только они приходят.',
+      'Как только они приходят, гостям по местному обычаю предлагают чай.'
+    ],
+    ar: [
+      'يُقدّم الشاي للضيوف فور وصولهم بحسب العادة المحلّية.',
+      'بحسب العادة المحلّية، يُقدّم للضيوف الشاي فور وصولهم.'
+    ],
+    tr: [
+      'Misafirlere yerel geleneğe göre gelir gelmez çay ikram edilir.',
+      'Misafirlere gelir gelmez yerel geleneğe göre çay ikram edilir.'
+    ],
+    de: [
+      'Gästen wird nach örtlichem Brauch sofort bei ihrer Ankunft Tee angeboten.',
+      'Gästen wird sofort bei ihrer Ankunft nach örtlichem Brauch Tee angeboten.',
+      'Sofort bei ihrer Ankunft wird Gästen nach örtlichem Brauch Tee angeboten.'
+    ]
+  },
+  'cultural-traditions-2': {
+    uz: ['Oilalar, bayram atigi ikki kun davom etsa ham, haftalab tayyorlanadi.'],
+    en: ['Families prepare for weeks, although the festival lasts only two days.'],
+    ru: ['Семьи готовятся неделями, хотя праздник длится всего два дня.'],
+    ar: ['تستعدّ العائلات لأسابيع رغم أنّ المهرجان يستمرّ يومين فقط.'],
+    tr: ['Aileler bayram yalnızca iki gün sürse de haftalarca hazırlanır.'],
+    de: ['Die Familien bereiten sich wochenlang vor, obwohl das Fest nur zwei Tage dauert.']
+  },
+  'cultural-traditions-3': {
+    ar: ['كلّما تعرّفت على التقاليد المحلّية أكثر، صار من الأسهل أن تشعر بالترحيب.']
+  },
+  'cultural-traditions-5': {
+    uz: ['Bayram taomi, retsept biroz özgargan bölsa-da, hamon hammani birlaştiradi.'],
+    en: ['The holiday meal still brings everyone together, even though the recipe has changed slightly.'],
+    ru: ['Праздничное блюдо всё ещё собирает всех вместе, несмотря на то что рецепт немного изменился.'],
+    ar: ['ما زالت وجبة العيد تجمع الجميع معًا مع أنّ الوصفة تغيّرت قليلًا.'],
+    tr: ['Bayram yemeği, tarif biraz değişmiş olsa da hâlâ herkesi bir araya getiriyor.'],
+    de: ['Das Festessen bringt noch immer alle zusammen, auch wenn sich das Rezept leicht verändert hat.']
+  },
+  'weighing-pros-and-cons-1': {
+    uz: ['Kiçikroq modelni olib yuriş amaliy jihatdan qaraganda osonroq.'],
+    en: ['The smaller model is easier to carry from a practical point of view.'],
+    ru: ['Меньшую модель удобнее носить с собой с практической точки зрения.'],
+    ar: ['يسهل حمل الطراز الأصغر من الناحية العملية.'],
+    tr: ['Daha küçük modeli taşımak pratik açıdan bakıldığında daha kolay.'],
+    de: ['Das kleinere Modell lässt sich aus praktischer Sicht leichter mitnehmen.']
+  },
+  'weighing-pros-and-cons-2': {
+    en: ['If the monthly cost were slightly lower, I’d choose the flexible plan.'],
+    ru: [
+      'Если бы ежемесячная плата была чуть ниже, я бы предпочёл гибкий тариф.',
+      'Если бы ежемесячная плата была чуть ниже, я бы предпочла гибкий тариф.'
+    ],
+    ar: ['لو كانت التكلفة الشهرية أقلّ قليلًا، كنت سأختار الخطّة المرنة.'],
+    de: ['Wenn die monatlichen Kosten etwas niedriger wären, würde ich den flexiblen Tarif wählen.']
+  },
+  'weighing-pros-and-cons-4': {
+    uz: ['Arzonroq yönaliş yöl vaqtini hisobga olgaç avvalgi jozibasini yöqotadi.'],
+    en: ['The cheaper route loses its appeal once you factor in travel time.'],
+    ru: ['Более дешёвый маршрут теряет привлекательность, как только учитываешь время в пути.'],
+    tr: ['Daha ucuz güzergâh yol süresini hesaba katınca cazibesini yitiriyor.'],
+    de: ['Die günstigere Strecke verliert ihren Reiz, sobald man die Fahrzeit einrechnet.']
+  },
+  'weighing-pros-and-cons-5': {
+    uz: ['Işonçlilik uzoq muddatda kiçik tejamkorlikdan ustun turadi.'],
+    en: ['Reliability outweighs a small upfront savings in the long run.'],
+    ru: ['Надёжность в долгосрочной перспективе перевешивает небольшую экономию вначале.'],
+    ar: ['تتفوّق الموثوقية على توفير بسيط في البداية على المدى الطويل.'],
+    tr: ['Güvenilirlik uzun vadede baştaki küçük bir tasarruftan ağır basar.'],
+    de: ['Zuverlässigkeit wiegt langfristig schwerer als eine kleine Ersparnis am Anfang.']
+  },
+  'weighing-pros-and-cons-6': {
+    uz: ['Agar ikkala variant ham bir xil narxda bölsa, nimasi siz uçun muhimroq bölardi?'],
+    en: ['If both options cost the same, what would matter most to you?'],
+    ru: [
+      'Если бы оба варианта стоили одинаково, что было бы для вас важнее всего?',
+      'Что для вас было бы важнее всего, если бы оба варианта стоили одинаково?',
+      'Если бы оба варианта стоили одинаково, что для вас было бы важнее всего?'
+    ],
+    ar: ['لو كان الخياران بالسعر نفسه، ما الذي سيكون الأهمّ بالنسبة إليك؟'],
+    de: ['Wenn beide Optionen gleich viel kosten würden, was wäre Ihnen am wichtigsten?']
+  },
+  'interviews-and-experience-2': {
+    uz: ['Uçta kiçik jamoaning jadvalini oldingi lavozimimda muvofiqlaştirardim.'],
+    en: ['I coordinated schedules across three small teams in my previous role.'],
+    ru: [
+      'Я координировал графики трёх небольших команд на прежней должности.',
+      'Я координировала графики трёх небольших команд на прежней должности.',
+      'Я на прежней должности координировал графики трёх небольших команд.',
+      'Я на прежней должности координировала графики трёх небольших команд.'
+    ],
+    ar: ['كنت أنسّق الجداول بين ثلاث فرق صغيرة في وظيفتي السابقة.'],
+    tr: ['Üç küçük ekibin programlarını önceki görevimde koordine ediyordum.'],
+    de: [
+      'Ich koordinierte in meiner früheren Stelle die Zeitpläne dreier kleiner Teams.',
+      'Ich koordinierte die Zeitpläne dreier kleiner Teams in meiner früheren Stelle.'
+    ]
+  },
+  'interviews-and-experience-4': {
+    uz: ['Birgalikda bu lavozim uçun asosiy talablarni körib çiqsak qanday böladi?'],
+    ru: ['Что если мы пройдёмся вместе по основным требованиям к этой должности?'],
+    ar: ['ما رأيك أن نراجع المؤهّلات الأساسية لهذه الوظيفة معًا؟'],
+    de: ['Wie wäre es, wenn wir gemeinsam die wichtigsten Anforderungen der Stelle durchgehen?']
+  },
+  'interviews-and-experience-5': {
+    uz: ['Muddat özgarganda, hammani jamoa moslaşişi uçun oldindan ogohlantirardim.'],
+    ru: [
+      'Я заранее предупреждал команду всякий раз, когда срок сдвигался, чтобы все успели перестроиться.',
+      'Я заранее предупреждала команду всякий раз, когда срок сдвигался, чтобы все успели перестроиться.',
+      'Всякий раз, когда срок сдвигался, я предупреждал команду заранее, чтобы все успели перестроиться.',
+      'Всякий раз, когда срок сдвигался, я предупреждала команду заранее, чтобы все успели перестроиться.'
+    ],
+    tr: ['Herkesin uyum sağlaması için bir teslim tarihi her değiştiğinde ekibe erkenden haber verirdim.'],
+    de: ['Immer wenn sich eine Frist verschob, informierte ich frühzeitig das Team, damit sich alle umstellen konnten.']
+  },
+  'technical-troubleshooting-1': {
+    uz: ['Har safar umumiy faylni oçganimda, ekranda xatolik xabari çiqadi.'],
+    en: ['An error message appears on the screen whenever I open the shared file.'],
+    ru: [
+      'На экране появляется сообщение об ошибке всякий раз, когда я открываю общий файл.',
+      'Сообщение об ошибке появляется на экране всякий раз, когда я открываю общий файл.',
+      'Всякий раз, когда я открываю общий файл, сообщение об ошибке появляется на экране.'
+    ],
+    ar: [
+      'تظهر رسالة خطأ على الشاشة كلّما فتحت الملفّ المشترك.',
+      'كلّما فتحت الملفّ المشترك، تظهر على الشاشة رسالة خطأ.'
+    ],
+    de: [
+      'Eine Fehlermeldung erscheint auf dem Bildschirm, immer wenn ich die gemeinsame Datei öffne.',
+      'Auf dem Bildschirm erscheint eine Fehlermeldung, immer wenn ich die gemeinsame Datei öffne.',
+      'Immer wenn ich die gemeinsame Datei öffne, erscheint auf dem Bildschirm eine Fehlermeldung.'
+    ]
+  },
+  'technical-troubleshooting-3': {
+    uz: ['Faqat sönggi dastur yangilanişi örnatilgandan keyin muammo yuzaga kelyapti.'],
+    ru: ['Только после установки последнего обновления программы возникает проблема.'],
+    tr: ['Yalnızca son yazılım güncellemesi yüklendikten sonra sorun ortaya çıkıyor.'],
+    de: ['Erst nachdem das neueste Software-Update installiert wurde, tritt das Problem auf.']
+  },
+  'technical-troubleshooting-4': {
+    en: ['If you sent a screenshot of the error, it would be easier to find the cause.'],
+    ru: [
+      'Если бы вы прислали снимок экрана с ошибкой, было бы проще найти причину.',
+      'Найти причину было бы проще, если бы вы прислали снимок экрана с ошибкой.'
+    ],
+    ar: ['لو أرسلت لقطة شاشة للخطأ، سيكون العثور على السبب أسهل.'],
+    de: ['Wenn Sie einen Screenshot der Meldung schicken würden, ließe sich die Ursache leichter finden.']
+  },
+  'technical-troubleshooting-5': {
+    uz: ['Har doim tizim sozlamalarini özgartirişdan oldin zaxira nusxa saqlang.'],
+    en: ['Before changing the system settings, always save a backup copy.'],
+    ru: ['Перед изменением системных настроек всегда сохраняйте резервную копию.'],
+    ar: [
+      'احفظ نسخة احتياطية دائمًا قبل تغيير إعدادات النظام.',
+      'قبل تغيير إعدادات النظام، احفظ دائمًا نسخة احتياطية.'
+    ],
+    tr: ['Her zaman sistem ayarlarını değiştirmeden önce bir yedek kopya kaydedin.'],
+    de: ['Bevor Sie die Systemeinstellungen ändern, speichern Sie immer eine Sicherheitskopie.']
+  },
+  'technical-troubleshooting-6': {
+    uz: ['Nosozlik brauzer keşini tozalaganingizdan keyin yöqoldimi?'],
+    en: ['Once you cleared the browser cache, did the issue disappear?'],
+    ru: ['После того как вы очистили кэш браузера, сбой исчез?'],
+    ar: ['بعد أن مسحت ذاكرة المتصفّح المؤقّتة، هل اختفت المشكلة؟'],
+    tr: ['Sorun tarayıcı önbelleğini temizledikten sonra ortadan kalktı mı?'],
+    de: ['Nachdem Sie den Browser-Cache geleert haben, ist der Fehler verschwunden?']
+  },
+  'trends-and-data-1': {
+    uz: ['Qatnaşuv ötgan çorakda ön beş foizga oşdi.'],
+    en: ['Over the past quarter, attendance rose by fifteen percent.'],
+    ru: [
+      'За прошлый квартал посещаемость выросла на пятнадцать процентов.',
+      'Посещаемость за прошлый квартал выросла на пятнадцать процентов.'
+    ],
+    ar: [
+      'خلال الربع الماضي ارتفع الحضور بنسبة خمسة عشر في المئة.',
+      'ارتفع الحضور خلال الربع الماضي بنسبة خمسة عشر في المئة.'
+    ],
+    tr: ['Geçen çeyrekte katılım yüzde on beş arttı.'],
+    de: ['Im vergangenen Quartal ist die Teilnahme um fünfzehn Prozent gestiegen.']
+  },
+  'trends-and-data-3': {
+    uz: ['Iş kunlarida jadval barqaror ösişni, dam oliş kunlarida esa turğunlikni körsatadi.'],
+    en: ['While weekend numbers stayed flat, the chart shows a steady increase on weekdays.'],
+    ru: ['По будням график показывает устойчивый рост, тогда как показатели в выходные не изменились.'],
+    ar: ['بينما بقيت أرقام عطلة نهاية الأسبوع ثابتة، يُظهر الرسم البيانيّ ارتفاعًا ثابتًا في أيّام العمل.'],
+    tr: ['Hafta içi grafik istikrarlı bir artış gösterirken hafta sonu rakamları sabit kaldı.'],
+    de: [
+      'Werktags zeigt das Diagramm einen stetigen Anstieg, während die Zahlen am Wochenende gleich blieben.',
+      'Während die Zahlen am Wochenende gleich blieben, zeigt das Diagramm werktags einen stetigen Anstieg.'
+    ]
+  },
+  'assessing-risk-2': {
+    uz: ['Şu haftada zaxira reja tayyor bölgan taqdirda oldinga yura olamiz.'],
+    en: [
+      'Provided that a fallback plan is ready, we can move ahead this week.',
+      'This week we can move ahead provided that a fallback plan is ready.'
+    ],
+    ru: [
+      'На этой неделе мы можем двигаться дальше при условии, что готов запасной план.',
+      'При условии, что готов запасной план, мы можем двигаться дальше на этой неделе.',
+      'Мы можем на этой неделе двигаться дальше при условии, что готов запасной план.',
+      'Мы можем двигаться дальше на этой неделе при условии, что запасной план готов.',
+      'На этой неделе мы можем двигаться дальше при условии, что запасной план готов.'
+    ],
+    ar: [
+      'هذا الأسبوع يمكننا المضيّ قدمًا بشرط أن تكون هناك خطّة بديلة جاهزة.',
+      'بشرط أن تكون هناك خطّة بديلة جاهزة، يمكننا المضيّ قدمًا هذا الأسبوع.'
+    ],
+    tr: ['Bu hafta yedek bir plan hazır olduğu sürece ilerleyebiliriz.'],
+    de: [
+      'Diese Woche können wir weitermachen, sofern ein Ausweichplan bereitliegt.',
+      'Sofern ein Ausweichplan bereitliegt, können wir diese Woche weitermachen.'
+    ]
+  },
+  'assessing-risk-3': {
+    uz: ['Hozir bu qisqa yöl vaqt tejasa ham, keyinroq qimmatga tuşadigan xatolarga olib kelişi mumkin.'],
+    ru: [
+      'Этот короткий путь может сейчас сэкономить время, но позже привести к дорогостоящим ошибкам.',
+      'Сейчас этот короткий путь может сэкономить время, но позже привести к дорогостоящим ошибкам.'
+    ],
+    tr: ['Şimdi bu kestirme zaman kazandırabilir ama sonradan maliyetli hatalara yol açabilir.'],
+    de: [
+      'Diese Abkürzung spart jetzt vielleicht Zeit, könnte aber später kostspielige Fehler verursachen.',
+      'Diese Abkürzung spart vielleicht jetzt Zeit, könnte aber später kostspielige Fehler verursachen.',
+      'Diese Abkürzung spart jetzt vielleicht Zeit, könnte später aber kostspielige Fehler verursachen.',
+      'Jetzt spart diese Abkürzung vielleicht Zeit, könnte später aber kostspielige Fehler verursachen.',
+      'Jetzt spart diese Abkürzung vielleicht Zeit, könnte aber später kostspielige Fehler verursachen.'
+    ]
+  },
+  'assessing-risk-6': {
+    en: ['If the supplier falls behind, which precaution would limit the damage?'],
+    ru: ['Если поставщик не уложится в срок, какая мера предосторожности ограничила бы ущерб?'],
+    de: ['Falls der Lieferant in Verzug gerät, welche Vorsichtsmaßnahme würde den Schaden begrenzen?']
+  },
+  'policy-and-community-debate-2': {
+    uz: [
+      'Bu yil çeklangan byudjet ham köça ta’mirini, ham boğ yangilanişini qoplamasligi mumkin.',
+      'Çeklangan byudjet bu yil ham boğ yangilanişini, ham köça ta’mirini qoplamasligi mumkin.'
+    ],
+    en: [
+      'This year, limited public funding may not cover both street repairs and park renovations.',
+      'Limited public funding may not cover both park renovations and street repairs this year.',
+      'This year, limited public funding may not cover both park renovations and street repairs.'
+    ],
+    ru: [
+      'В этом году ограниченного бюджета может не хватить сразу на ремонт улиц и обновление парка.',
+      'Ограниченного бюджета может не хватить в этом году сразу на ремонт улиц и обновление парка.',
+      'Ограниченного бюджета в этом году может не хватить сразу на обновление парка и ремонт улиц.',
+      'В этом году ограниченного бюджета может не хватить сразу на обновление парка и ремонт улиц.'
+    ],
+    ar: [
+      'هذا العام قد لا يغطّي التمويل العامّ المحدود إصلاح الشوارع وتجديد الحديقة معًا.',
+      'قد لا يغطّي التمويل العامّ المحدود هذا العام إصلاح الشوارع وتجديد الحديقة معًا.'
+    ],
+    tr: [
+      'Bu yıl sınırlı kamu bütçesi hem sokak onarımlarını hem park yenilemesini karşılamayabilir.',
+      'Sınırlı kamu bütçesi bu yıl hem park yenilemesini hem sokak onarımlarını karşılamayabilir.',
+      'Bu yıl sınırlı kamu bütçesi hem park yenilemesini hem sokak onarımlarını karşılamayabilir.'
+    ],
+    de: [
+      'Dieses Jahr reichen die begrenzten öffentlichen Mittel möglicherweise nicht für Straßenreparaturen und Parksanierung zugleich.',
+      'Die begrenzten öffentlichen Mittel reichen möglicherweise dieses Jahr nicht für Straßenreparaturen und Parksanierung zugleich.',
+      'Die begrenzten öffentlichen Mittel reichen dieses Jahr möglicherweise nicht für Parksanierung und Straßenreparaturen zugleich.',
+      'Dieses Jahr reichen die begrenzten öffentlichen Mittel möglicherweise nicht für Parksanierung und Straßenreparaturen zugleich.'
+    ]
+  },
+  'policy-and-community-debate-6': {
+    uz: ['Saqlaş xarajatlari qanday taqsimlanişi taklifda tuşuntirilganmi?'],
+    ru: ['Объясняется ли в предложении, как расходы на содержание будут распределяться?']
+  },
+  'register-switching-2': {
+    uz: ['Salom Maya, juma örniga duşanba qisqa uçraşuvimiz uçun qulay bölarmidi?'],
+    en: ['Hi Maya, would Monday work for our check-in instead of Friday?'],
+    ru: [
+      'Привет, Майя, подойдёт ли для нашей короткой встречи понедельник вместо пятницы?',
+      'Привет, Майя, для нашей короткой встречи подойдёт ли понедельник вместо пятницы?'
+    ],
+    ar: ['مرحبًا مايا، هل يناسبكِ للقائنا السريع يوم الاثنين بدل الجمعة؟'],
+    tr: ['Merhaba Maya, cuma yerine pazartesi kısa görüşmemiz için uygun olur mu?'],
+    de: ['Hallo Maya, würde Montag statt Freitag für unseren kurzen Austausch passen?']
+  },
+  'register-switching-4': {
+    uz: ['Taşqi hamkor uçun bu ifoda biroz keskin eşitiladi.'],
+    en: ['For an external partner, that wording sounds a bit abrupt.'],
+    ru: [
+      'Для внешнего партнёра эта формулировка звучит немного резко.',
+      'Эта формулировка для внешнего партнёра звучит немного резко.'
+    ],
+    ar: ['لشريك خارجيّ، تبدو هذه الصياغة حادّة قليلًا.'],
+    tr: ['Dış bir iş ortağı için bu ifade biraz sert geliyor.'],
+    de: ['Für einen externen Partner klingt diese Formulierung etwas schroff.']
+  },
+  'diplomatic-disagreement-1': {
+    uz: ['Nega bu yondaşuv jozibali ekanini tuşunaman, biroq muddat borasida bitta xavotirim bor.'],
+    tr: ['Neden bu yaklaşımın cazip olduğunu anlıyorum ancak zamanlama konusunda bir çekincem var.'],
+    de: [
+      'Ich verstehe, warum dieser Ansatz reizvoll ist, habe beim Zeitplan aber einen Vorbehalt.',
+      'Ich verstehe, warum dieser Ansatz reizvoll ist, habe aber einen Vorbehalt beim Zeitplan.'
+    ]
+  },
+  'diplomatic-disagreement-2': {
+    uz: ['Maqsadimiz raqamlarni biroz boşqaça talqin qilsak ham bir xil.'],
+    en: ['Even if we read the numbers slightly differently, we share the same goal.'],
+    ru: [
+      'Даже если мы немного по-разному трактуем цифры, у нас общая цель.',
+      'У нас общая цель, даже если мы трактуем цифры немного по-разному.',
+      'Даже если мы трактуем цифры немного по-разному, у нас общая цель.'
+    ],
+    ar: ['حتّى لو قرأنا الأرقام بصورة مختلفة قليلًا، نحن نتشارك الهدف نفسه.'],
+    de: ['Auch wenn wir die Zahlen etwas anders lesen, verfolgen wir dasselbe Ziel.']
+  },
+  'diplomatic-disagreement-3': {
+    de: [
+      'Das ist ein berechtigter Punkt; jedoch werden dabei die Kosten für die Umschulung übersehen.',
+      'Das ist ein berechtigter Punkt; die Kosten für die Umschulung werden dabei jedoch übersehen.'
+    ]
+  },
+  'diplomatic-disagreement-4': {
+    ru: [
+      'Вместо того чтобы полностью отвергать идею, не могли бы мы проверить её сначала в малом масштабе?',
+      'Вместо того чтобы полностью отвергать идею, мы не могли бы сначала проверить её в малом масштабе?'
+    ],
+    ar: ['بدل استبعاد الفكرة تمامًا، هل يمكننا أوّلًا تجربتها على نطاق أصغر؟'],
+    de: ['Könnten wir zunächst die Idee im kleineren Rahmen testen, statt sie ganz auszuschließen?']
+  },
+  'diplomatic-disagreement-5': {
+    uz: ['Bu muddatni texnik tekşiruv yakunlanmaguniça zimmamga olişga şoşilmas edim.'],
+    en: ['Before the technical review is complete, I’d hesitate to commit to that deadline.'],
+    ru: [
+      'До завершения технической проверки я бы не спешил брать обязательства по этому сроку.',
+      'До завершения технической проверки я бы не спешила брать обязательства по этому сроку.'
+    ],
+    ar: ['قبل اكتمال المراجعة التقنية، أتردّد في الالتزام بهذا الموعد النهائيّ.'],
+    tr: ['O son tarihe teknik inceleme tamamlanmadan söz vermekte tereddüt ederim.'],
+    de: ['Bevor die technische Prüfung abgeschlossen ist, würde ich zögern, diese Frist zuzusagen.']
+  },
+  'idiomatic-expressions-2': {
+    uz: ['Sinovni hozir ötkazib yuborsak, kelasi hafta yana boşlanğiç nuqtaga qaytib qolişimiz mumkin.'],
+    en: ['We may end up back at square one next week if we skip testing now.'],
+    ru: [
+      'На следующей неделе можно снова оказаться у разбитого корыта, если сейчас пропустить проверку.',
+      'Если пропустить проверку сейчас, на следующей неделе можно снова оказаться у разбитого корыта.',
+      'Если сейчас пропустить проверку, можно на следующей неделе снова оказаться у разбитого корыта.'
+    ],
+    ar: ['إذا تخطّينا الاختبار الآن، فقد نعود الأسبوع المقبل إلى نقطة الصفر.'],
+    tr: [
+      'Testi şimdi atlarsak gelecek hafta kendimizi yine en başa dönmüş bulabiliriz.',
+      'Şimdi testi atlarsak kendimizi gelecek hafta yine en başa dönmüş bulabiliriz.',
+      'Testi şimdi atlarsak kendimizi gelecek hafta yine en başa dönmüş bulabiliriz.'
+    ],
+    de: [
+      'Wir stehen nächste Woche womöglich wieder bei null, wenn wir die Tests jetzt überspringen.',
+      'Wenn wir jetzt die Tests überspringen, stehen wir nächste Woche womöglich wieder bei null.',
+      'Wenn wir die Tests jetzt überspringen, stehen wir womöglich nächste Woche wieder bei null.'
+    ]
+  },
+  'idiomatic-expressions-4': {
+    de: ['Der Zeitplan muss unterm Strich realistisch bleiben.']
+  },
+  'idiomatic-expressions-5': {
+    uz: [
+      'Uzoq muddatda sifatdan tejab qoliş odatda qimmatroqqa tuşadi.',
+      'Sifatdan tejab qoliş odatda uzoq muddatda qimmatroqqa tuşadi.',
+      'Uzoq muddatda odatda sifatdan tejab qoliş qimmatroqqa tuşadi.'
+    ],
+    en: ['In the long run, cutting corners on quality usually costs more.'],
+    ru: [
+      'В долгосрочной перспективе экономия на качестве обычно обходится дороже.',
+      'Экономия на качестве обычно обходится дороже в долгосрочной перспективе.'
+    ],
+    ar: [
+      'على المدى البعيد، الاستسهال على حساب الجودة يكلّف عادةً أكثر.',
+      'الاستسهال على حساب الجودة يكلّف أكثر عادةً على المدى البعيد.'
+    ],
+    tr: [
+      'Uzun vadede kaliteden ödün vermek genellikle daha pahalıya mal olur.',
+      'Kaliteden ödün vermek genellikle uzun vadede daha pahalıya mal olur.'
+    ],
+    de: ['Auf lange Sicht kommt bei der Qualität Abkürzungen zu nehmen meistens teurer zu stehen.']
+  },
+  'idiomatic-expressions-6': {
+    en: ['Before we announce the plan, let’s make sure everyone is on the same page.'],
+    ru: ['Прежде чем объявлять план, давайте убедимся, что все мы на одной волне.'],
+    ar: ['قبل أن نعلن الخطّة، لنتأكّد من أنّ الجميع على توافق تامّ.'],
+    de: ['Bevor wir den Plan bekannt geben, stellen wir sicher, dass alle auf demselben Stand sind.']
+  },
+  'synthesizing-viewpoints-2': {
+    uz: ['Birgalikda suhbatlar va sörovnoma natijalari öqitişdagi böşliqqa işora qiladi.'],
+    en: [
+      'The interviews and survey data point to a training gap, taken together.',
+      'The interviews and survey data, taken together, point to a training gap.'
+    ],
+    ru: ['Интервью и данные опроса в совокупности указывают на пробел в обучении.'],
+    ar: ['المقابلات وبيانات الاستطلاع مجتمعةً تشير إلى فجوة في التدريب.'],
+    tr: ['Birlikte ele alındığında görüşmeler ve anket verileri bir eğitim açığına işaret ediyor.'],
+    de: [
+      'Interviews und Umfragedaten deuten zusammengenommen auf eine Schulungslücke hin.',
+      'Umfragedaten und Interviews deuten zusammengenommen auf eine Schulungslücke hin.',
+      'Zusammengenommen deuten Umfragedaten und Interviews auf eine Schulungslücke hin.'
+    ]
+  },
+  'synthesizing-viewpoints-3': {
+    en: ['The operations team warns about burnout, while the finance memo stresses short-term savings.'],
+    ru: ['Операционная команда предупреждает о выгорании, в то время как финансовая записка делает упор на краткосрочную экономию.'],
+    ar: ['يحذّر فريق التشغيل من الإرهاق، بينما تشدّد المذكّرة المالية على التوفير قصير المدى.'],
+    de: ['Das Betriebsteam warnt vor Überlastung, während das Finanzmemo kurzfristige Einsparungen betont.']
+  },
+  'synthesizing-viewpoints-6': {
+    de: ['Der Konsens spricht sich kurz gesagt für eine schrittweise Einführung statt eines abrupten Wechsels aus.']
+  },
+  'making-a-case-1': {
+    uz: ['Sinov natijalariga tayangan holda haftada ikki marta keçki soatlarni uzaytirişni tavsiya qilaman.'],
+    en: ['I recommend expanding evening hours twice a week, based on the pilot results.'],
+    ru: ['Я рекомендую продлить вечерние часы дважды в неделю, опираясь на результаты пилотного проекта.'],
+    ar: ['أوصي بتمديد الساعات المسائية مرّتين في الأسبوع استنادًا إلى نتائج التجربة.'],
+    tr: ['Akşam saatlerinin haftada iki kez uzatılmasını pilot sonuçlarına dayanarak öneriyorum.'],
+    de: ['Ich empfehle auf Grundlage der Pilotergebnisse, die Abendöffnungszeiten zweimal pro Woche zu verlängern.']
+  },
+  'making-a-case-2': {
+    uz: ['Bu variantning eng kuçli dalili şuki, u qatnovçilarga xodim xarajatini oşirmasdan xizmat qiladi.'],
+    tr: ['Bu seçeneğin en güçlü gerekçesi, işe gidip gelenlere personel maliyetini artırmadan hizmet vermesidir.']
+  },
+  'making-a-case-4': {
+    uz: ['Foyda hatto ehtiyotkor hisob-kitobda ham qöşimça xarajatdan ustun çiqadi.'],
+    en: ['The benefit outweighs the added cost, even under conservative assumptions.'],
+    ru: [
+      'Выгода перевешивает дополнительные затраты даже при осторожных расчётах.',
+      'Выгода даже при осторожных расчётах перевешивает дополнительные затраты.'
+    ],
+    ar: ['تفوق الفائدة التكلفة الإضافية حتّى في ظلّ افتراضات حذرة.'],
+    tr: ['Fayda temkinli varsayımlarda bile ek maliyetten ağır basıyor.'],
+    de: ['Der Nutzen überwiegt selbst bei vorsichtigen Annahmen die zusätzlichen Kosten.']
+  }
 };

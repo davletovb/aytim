@@ -1,7 +1,6 @@
-import { text } from '../../dist/catalog.mjs';
+import { text } from './catalog.mjs';
 
-// The complete approved order also determines the destinations of legacy IDs.
-// Stage 4 supplies the first ten rows; the remaining new entries arrive in Stage 5.
+// Approved 20-level curriculum order, descriptions, morphological targets, and legacy registers.
 export const levelPlan = [
   [['greetings', 'polite-requests', 'yes-no-questions', 'introductions', 'countries-and-languages'], ['chairs', 'new-classmate']],
   [['classroom-phrases', 'belongings', 'colors', 'where-things-are', 'everyday-actions'], ['blue-cup', 'red-notebook']],
@@ -24,6 +23,9 @@ export const levelPlan = [
   [['evaluating-evidence', 'trends-and-data', 'negotiating-priorities', 'assessing-risk', 'policy-and-community-debate'], ['survey-decision', 'library-hours-pilot']],
   [['register-switching', 'diplomatic-disagreement', 'idiomatic-expressions', 'synthesizing-viewpoints', 'making-a-case'], ['three-ways-to-ask', 'two-reports-one-recommendation']]
 ].map(([lessons, stories], index) => ({ level: index + 1, lessons, stories }));
+
+export const lessonLevels = new Map(levelPlan.flatMap(row => row.lessons.map(id => [id, row.level])));
+export const storyLevels = new Map(levelPlan.flatMap(row => row.stories.map(id => [id, row.level])));
 
 export const stepDescriptions = [
   text('Salomlaşiş, tanişiş va oddiy savollar beriş.', 'Greet people, introduce yourself, and ask simple questions.', 'Здоровайтесь, знакомьтесь и задавайте простые вопросы.', 'تبادل التحية وعرّف بنفسك واطرح أسئلة بسيطة.', 'Selamlaş, kendini tanıt ve basit sorular sor.', 'Begrüße andere, stelle dich vor und stelle einfache Fragen.'),
@@ -70,3 +72,72 @@ export const morphology = [
   'Epistemic hedging, conditional concessions, trend quantification',
   'Register switching, indirect disagreement, collocations, synthesis'
 ];
+
+// The existing lessons include everyday scenes with familiar address, public
+// situations with polite address, and lessons that deliberately teach both.
+export const legacyRegisters = {
+  greetings: 'mixed',
+  'polite-requests': 'polite',
+  introductions: 'polite',
+  'classroom-phrases': 'polite',
+  belongings: 'polite',
+  colors: 'mixed',
+  'where-things-are': 'mixed',
+  numbers: 'polite',
+  'telling-time': 'polite',
+  family: 'mixed',
+  apartment: 'mixed',
+  'home-chores': 'mixed',
+  routine: 'mixed',
+  'free-time': 'polite',
+  outdoors: 'mixed',
+  wellbeing: 'mixed',
+  market: 'polite',
+  bakery: 'polite',
+  cooking: 'polite',
+  'hosting-meal': 'mixed',
+  cafe: 'polite',
+  meal: 'polite',
+  'dietary-needs': 'polite',
+  takeaway: 'polite',
+  directions: 'polite',
+  'inside-a-building': 'polite',
+  'city-services': 'polite',
+  'library-visit': 'polite',
+  plans: 'polite',
+  'phone-call': 'polite',
+  appointment: 'polite',
+  'changing-plans': 'polite',
+  shopping: 'polite',
+  'paying-for-things': 'polite',
+  'post-office': 'polite',
+  'travel-options': 'polite',
+  'coach-trip': 'polite',
+  hotel: 'polite',
+  'airport-help': 'polite',
+  travel: 'polite',
+  story: 'mixed',
+  memories: 'mixed',
+  'describing-change': 'mixed',
+  'describing-people': 'mixed',
+  maintenance: 'polite',
+  'delivery-problem': 'polite',
+  'community-garden': 'mixed',
+  'news-reports': 'mixed',
+  reflection: 'mixed',
+  'learning-strategies': 'mixed',
+  opinions: 'mixed',
+  compare: 'polite',
+  instructions: 'polite',
+  problems: 'polite',
+  work: 'polite',
+  messages: 'polite',
+  'short-update': 'polite',
+  apologising: 'polite',
+  'formal-requests': 'polite',
+  'meeting-summary': 'polite',
+  feedback: 'polite',
+  decisions: 'polite',
+  'evaluating-evidence': 'mixed',
+  'negotiating-priorities': 'polite'
+};

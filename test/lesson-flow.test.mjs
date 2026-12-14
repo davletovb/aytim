@@ -20,9 +20,9 @@ const asAnswers = (tasks, correctCount) => {
   }));
 };
 
-test('every one of 64 lessons across all thirty language directions gets a mixed four-skill sequence', () => {
-  assert.equal(units.length, 64);
-  assert.equal(path.length, 8);
+test('every one of 100 lessons across all thirty language directions gets a mixed four-skill sequence', () => {
+  assert.equal(units.length, 100);
+  assert.equal(path.length, 20);
   for (const base of codes) for (const target of codes.filter(code => code !== base)) {
     for (const unit of units) {
       const tasks = buildLessonActivities(unit, newCourse(), base, target, () => 0.37);
@@ -180,10 +180,11 @@ test('recovery cards do not change the graded question count even after several 
 });
 
 test('adaptive extra questions increase both the score denominator and its 80% threshold', () => {
+  const unit = units.find(candidate => candidate.id === 'market');
   for (const skill of ['listening', 'recall', 'reading']) {
     const current = newCourse();
-    current.journey = { level: 3, evidence: {}, recent: { [skill]: [false, false, true, false] }, lastActivity: null };
-    const tasks = buildLessonActivities(units.find(unit => unit.level === 3), current, 'uz', 'tr', () => 0.43);
+    current.journey = { level: unit.level, evidence: {}, recent: { [skill]: [false, false, true, false] }, lastActivity: null };
+    const tasks = buildLessonActivities(unit, current, 'uz', 'tr', () => 0.43);
     assert.equal(tasks.length, 12);
     assert.equal(tasks.filter(task => task.core).length, 9);
     assert.equal(lessonQuestionTotal(tasks), 9);
@@ -329,20 +330,20 @@ test('a phrase missed anywhere in a lesson stays due for review, whatever the an
 
 test('multi-group and oversized lessons split word-intro along group boundaries without changing pass counts', () => {
   const expectedSplits = {
-    introductions: [8, 5],
-    numbers: [7, 7],
-    colors: [6, 6],
-    'polite-requests': [6, 8],
+    introductions: [4, 5, 5],
+    numbers: [7, 7, 7, 7],
+    colors: [6, 4, 5],
+    'polite-requests': [6, 7, 8],
     belongings: [8, 5],
     family: [5, 6],
-    routine: [8, 6, 6],
+    routine: [6, 6],
     apartment: [8, 8],
     'free-time': [6, 5],
-    outdoors: [6, 8],
-    wellbeing: [6, 8],
-    'telling-time': [8, 6],
-    directions: [4, 5],
-    'inside-a-building': [6, 6]
+    wellbeing: [6, 4, 5],
+    directions: [6, 7],
+    'inside-a-building': [6, 6],
+    'days-and-dates': [8, 6, 6],
+    'seasons-and-weather': [8, 6]
   };
   for (const [id, sizes] of Object.entries(expectedSplits)) {
     const unit = units.find(candidate => candidate.id === id);
@@ -504,9 +505,9 @@ test('an interrupted lesson resumes only for the learner who left it', () => {
 });
 
 test('German plural pronoun "they" carries sentence context in scored questions', () => {
-  const questions = checkpointQuestions(1, 'en', 'de', seededRandom(7));
+  const questions = checkpointQuestions(1, 'en', 'de', seededRandom(9));
   const theyQuestion = questions.find(question => (question.studyEntry ?? question.entry)?.id === 'word-pronouns-5');
-  assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 7 checkpoint');
+  assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 9 checkpoint');
   assert.equal(theyQuestion.entry.text.de, 'sie (sie sind)');
   assert.notEqual(theyQuestion.entry.text.de, 'sie');
 });
@@ -554,7 +555,7 @@ test('lesson gaps have context and all phrase choices are previewed without reve
 
 test('the greetings question and polite exclamation are graded against authored choices in lessons and checkpoints', () => {
   for (const [unitId, punctuation, checkpointSeed] of [
-    ['greetings', 'question', 15],
+    ['greetings', 'question', 3],
     ['polite-requests', 'exclamation', 2]
   ]) {
     const unit = units.find(item => item.id === unitId);

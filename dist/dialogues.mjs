@@ -364,7 +364,8 @@ export function lessonExchanges(unit) {
     const answer = Number.isInteger(reply) ? unit.phrases[reply - 1] : {
       ...reply,
       id: 'dialogue-' + unit.id + '-' + (index + 1),
-      level: unit.level
+      level: unit.level,
+      ...(unit.v1Level ? { v1Level: unit.v1Level } : {})
     };
     if (!Number.isInteger(reply)) {
       const usage = arabicUsage(answer);

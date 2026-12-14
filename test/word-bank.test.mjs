@@ -111,7 +111,7 @@ test('Arabic and punctuation remain legible while the original source stays inta
   assert.throws(() => makeWordBank({ text: { de: '' } }, 'de'));
 });
 
-test('all 64 lessons and all 30 directions offer complete ordered writing tiles', () => {
+test('all 100 lessons and all 30 directions offer complete ordered writing tiles', () => {
   for (const base of codes) for (const target of codes.filter(lang => lang !== base)) {
     for (const unit of units) {
       const round = buildLessonActivities(unit, newCourse(), base, target, () => 0.37);
@@ -147,7 +147,7 @@ test('all mixed-lesson listening dictations are word-bank tasks across languages
 });
 
 test('standalone listening practice and checks use word banks at all unlocked levels', () => {
-  for (const level of [1,2,3,4,5,6,7,8]) {
+  for (let level = 1; level <= 20; level++) {
     const current = newCourse();
     current.journey = { level, evidence: {}, recent: {}, lastActivity: null };
     for (const base of codes) for (const target of codes.filter(lang => lang !== base)) {
@@ -165,7 +165,7 @@ test('standalone listening practice and checks use word banks at all unlocked le
 });
 
 test('standalone writing practice and tests use word banks at every unlocked level', () => {
-  for (const level of [1,2,3,4,5,6,7,8]) {
+  for (let level = 1; level <= 20; level++) {
     const current = newCourse();
     current.journey = { level, evidence: {}, recent: {}, lastActivity: null };
     for (const base of codes) for (const target of codes.filter(lang => lang !== base)) {
@@ -195,7 +195,7 @@ test('extra tiles must be left out, and the answer length is not given away', ()
 });
 
 test('tiles carry no punctuation or sentence-initial capital that reveals the order', () => {
-  const allowed = { en: /^(I|I[’']\p{L}+|Wednesday)$/u, de: /^(Sie|Entschuldigung|Mittwoch)$/u, uz: /^Mira$/u, tr: /^Mira$/u };
+  const allowed = { en: /^(I|I[’']\p{L}+|Wednesday)$/u, de: /^(Sie|Entschuldigung|Mittwoch|Hilfe|Wasser|Kritiker)$/u, uz: /^Mira$/u, tr: /^Mira$/u };
   for (const entry of phrases) for (const code of codes) {
     const words = tileWords(entry.text[code], code);
     assert.ok(words.every(word => !/[.,!?;:،؟…—]$/u.test(word) && /[\p{L}\p{N}]/u.test(word)), entry.id + ' ' + code + ': ' + words);
@@ -369,9 +369,11 @@ test('unnatural word orders are marked wrong', () => {
 
 test('Turkish and Uzbek answers do not continue after the verb', () => {
   // Words after the verb are a spoken style, so those orders are marked wrong. Moving only
-  // "please", "thanks" or a tag such as "I think", "I hope" or "not on their own" is fine.
+  // "please", "thanks", a vocative name, or a tag such as "I think" is fine, as is swapping
+  // two symmetric verb-final clauses joined by "ve" / "va".
   const tails = [['lütfen'], ['teşekkürler'], ['teşekkür', 'ederim'], ['iltimos'], ['rahmat'],
-    ['sanırım'], ['bence'], ['umarım'], ['neyse', 'ki'], ['menimça'], ['tek', 'başına', 'değil'], ['alohida', 'emas']];
+    ['sanırım'], ['bence'], ['umarım'], ['neyse', 'ki'], ['menimça'], ['tek', 'başına', 'değil'], ['alohida', 'emas'],
+    ['Kerim']];
   const lastWord = words => {
     let end = words.length;
     const tail = () => tails.find(tail => tail.length < end &&
@@ -379,8 +381,18 @@ test('Turkish and Uzbek answers do not continue after the verb', () => {
     for (let found = tail(); found; found = tail()) end -= found.length;
     return words[end - 1];
   };
+  const symmetricClauseSwap = (order, reference, code) => {
+    const conj = code === 'tr' ? 've' : 'va';
+    const refIdx = reference.indexOf(conj);
+    const ordIdx = order.indexOf(conj);
+    if (refIdx <= 0 || ordIdx <= 0) return false;
+    const refLeft = reference.slice(0, refIdx), refRight = reference.slice(refIdx + 1);
+    const ordLeft = order.slice(0, ordIdx), ordRight = order.slice(ordIdx + 1);
+    return JSON.stringify(ordLeft) === JSON.stringify(refRight) && JSON.stringify(ordRight) === JSON.stringify(refLeft);
+  };
   // "Teşekkür ederim" can also be the verb itself, so the plain last words are compared first.
-  const sameEnd = (order, reference) => order.at(-1) === reference.at(-1) || lastWord(order) === lastWord(reference);
+  const sameEnd = (order, reference, code) =>
+    order.at(-1) === reference.at(-1) || lastWord(order) === lastWord(reference) || symmetricClauseSwap(order, reference, code);
   const byId = new Map(phrases.map(entry => [entry.id, entry]));
   let checked = 0;
   for (const code of ['tr', 'uz']) {
@@ -390,7 +402,7 @@ test('Turkish and Uzbek answers do not continue after the verb', () => {
       for (const order of languages[code] ?? []) {
         checked++;
         const words = tileWords(order, code);
-        assert.ok(references.some(reference => sameEnd(words, reference)), id + ' ' + code + ': ' + order);
+        assert.ok(references.some(reference => sameEnd(words, reference, code)), id + ' ' + code + ': ' + order);
       }
     }
   }

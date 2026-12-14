@@ -8,7 +8,10 @@ import { existingLearner, needsOnboarding, targetFor } from './onboarding.mjs';
 import { TelegramAuth, insideTelegram, launchLanguage, launchUserId, miniAppData } from './auth.mjs';
 import { resolveMiniAppRoute, takeMiniAppRoute } from './mini-app-links.mjs';
 import { connectSwipeBack } from './swipe-back.mjs';
-import { accountKeys, guestKeys, loadAccountProgress, rememberAccount, rememberedAccount } from './account-data.mjs';
+import {
+  clearAccountProgress, deleteAccountProgress, discardGuestProgress,
+  guestKeys, loadAccountProgress, rememberAccount, rememberedAccount
+} from './account-data.mjs';
 import { maxSaveBytes, validateState } from './progress-data.mjs';
 import { activitySummary, goals, recordActivity, xpPerActivity, xpPerCorrectAnswer } from './home-progress.mjs';
 import { wordGroups, words } from './words.mjs';
@@ -29,12 +32,12 @@ import { applyTheme, markFiles, rememberFonts, themeColors, themeOf, themes } fr
 import { audioRequestUrl, nativeTelegramApp, recognitionLocale, speechText, startSpeechCheck } from './browser-speech.mjs';
 import { microphoneOutcome, recognizeClip, releaseMicrophone, speechCaptureSupported, startSpeechCapture } from './speech-capture.mjs';
 import {
-  modes, practiceCardOrder, practiceQuestions, mixedQuestions, placementQuestions, checkpointQuestions, readingQuestions, matchRound, practiceSkill, replyQuestions
+  modes, practiceCardOrder, practiceQuestions, mixedQuestions, nextPlacementQuestion, checkpointQuestions, readingQuestions, matchRound, practiceSkill, replyQuestions
 } from './practice.mjs';
 import {
   path, orderedUnits, journeyFor, journeyStatus, recordJourney, applyPlacement, nextActivity, workingLevel,
   lessonUnlocked, checkpointUnlocked, accessibleLevel, levelComplete, checkpointPassMark, checkpointQuestionCount, entryRevealed,
-  placementSettled
+  placementSettled, placementState, storyUnlocked
 } from './journey.mjs';
 import {
   defaultPair, preferredPair, pairWithBase, pairKey, newCourse, completed, lessonQuestions, seededRandom,
@@ -1182,9 +1185,8 @@ function renderSkillSession() {
 
 function renderStories() {
   const current = course();
-  const level = accessibleLevel(current);
   main.innerHTML = `${heading(t('storiesEyebrow'), t('stories'), t('storiesLead'))}
-    <div class="activity-grid story-grid">${stories.filter(story => story.level <= level).map(story => {
+    <div class="activity-grid story-grid">${stories.filter(story => storyUnlocked(current, story)).map(story => {
       const best = current.storyBest[story.id];
       return activityCard({
         action: 'open-story', id: story.id, symbol: 'stories', tone: story.tone,
@@ -1426,7 +1428,8 @@ function quizPrompt(question) {
   };
   if (task === 'reading') return {
     instruction: t('storyQuestion'),
-    prompt: promptPanel({ label: h(run.story.title[base]), body: `<div class="q-text" lang="${base}">${h(question.prompt)}</div>`,
+    prompt: promptPanel({ label: h(run.story.title[base]),
+      body: promptText(question.promptEntry ?? { text: { [from]: question.prompt } }, from, { roman: from === target }),
       extra: `<div id="story-reference" class="q-story" hidden>${run.story.lines.map(line => '<p>' + phraseMarkup(line, target, false) + '</p>').join('')}</div>` }),
     secondary: secondaryAction(t('readAgain'), 'toggle-story', 'aria-expanded="false" aria-controls="story-reference"')
   };
@@ -1590,7 +1593,9 @@ function quizChoices(question) {
 function renderQuiz() {
   const { questions, index } = run;
   const question = questions[index];
-  const last = index === questions.length - 1;
+  const placement = run.kind === 'check' ? placementState(run.answers) : null;
+  const total = placement ? placement.maxQuestions : questions.length;
+  const last = placement ? placement.settled : index === questions.length - 1;
   const { title, kicker, back, action } = quizLabels();
   if (question.task === 'write' || question.task === 'dictation') run.bankPlaced = [];
   const bank = quizBankTask(question);
@@ -1598,7 +1603,7 @@ function renderQuiz() {
   const ready = informational || question.task === 'speak';
   const { instruction, prompt, secondary = '' } = quizPrompt(question);
   const header = run.kind === 'lesson' ? lessonHeader(question, index)
-    : questionHeader(questionSkill(question), { step: index + 1, total: questions.length, iconOnly: compactQuiz(), task: question.task ?? 'translation' });
+    : questionHeader(questionSkill(question), { step: index + 1, total, iconOnly: compactQuiz(), task: question.task ?? 'translation' });
   const label = ['intro', 'word-intro', 'speak'].includes(question.task) ? 'lessonFlowNext' : bank ? 'checkAnswer' : last ? 'results' : 'next';
   const primary = `<button type="button" id="quiz-next" class="button primary" data-action="advance-quiz" ${ready ? '' : 'disabled'}>
     ${h(t(label))}${bank ? icon('check') : icon('arrow', 'directional')}</button>`;
@@ -1739,12 +1744,18 @@ function showNextQuestionButton() {
   const button = main.querySelector('#quiz-next');
   if (!button) return;
   button.disabled = false;
-  if (run.kind !== 'lesson' && !quizBankTask(run.questions[run.index])) return;
+  if (run.kind !== 'lesson' && run.kind !== 'check' && !quizBankTask(run.questions[run.index])) return;
   button.innerHTML = h(t(run.index + 1 === run.questions.length ? 'results' : 'next')) +
     icon('arrow', 'directional');
-  if (run.kind !== 'lesson') return;
   const progress = main.querySelector('.q-progress');
   const count = main.querySelector('.q-counter bdi');
+  if (run.kind === 'check') {
+    const total = placementState(run.answers).maxQuestions;
+    if (progress) progress.max = total;
+    if (count) count.textContent = fmt(run.index + 1) + ' / ' + fmt(total);
+    return;
+  }
+  if (run.kind !== 'lesson') return;
   const steps = lessonQuestionProgress(run.questions, run.index);
   if (progress && steps) progress.max = steps.total;
   if (count && steps) count.textContent = fmt(steps.step) + ' / ' + fmt(steps.total);
@@ -1756,12 +1767,19 @@ function finishAnswer(correct, selectedId) {
   const answer = question.studyEntry ?? question.entry;
   run.answers.push({
     id: answer.id, task: question.task, correct, skill: skillForQuestion(question),
+    ...(question.level ? { level: question.level } : {}),
     scored: run.kind !== 'lesson' || Boolean(question.core),
     signal: run.kind === 'lesson' && question.task === 'listen' &&
       run.heardIndex === run.index && run.revealedIndex !== run.index
   });
-  // The placement test ends as soon as later answers could no longer change the level.
-  if (run.kind === 'check' && placementSettled(run.answers)) run.questions.length = run.answers.length;
+  // The placement test adapts question by question and ends as soon as the level is decided.
+  if (run.kind === 'check') {
+    if (placementSettled(run.answers)) run.questions.length = run.answers.length;
+    else if (run.index + 1 >= run.questions.length && run.usedUnits) {
+      const next = nextPlacementQuestion(run.answers, state.base, state.target, Math.random, run.usedUnits);
+      if (next) run.questions.push(next);
+    }
+  }
   if (run.kind === 'lesson' && question.core && !correct && (run.recoveries ?? 0) < 2) {
     run.questions.splice(run.index + 1, 0, recoveryActivity(question));
     run.recoveries = (run.recoveries ?? 0) + 1;
@@ -2211,12 +2229,12 @@ function chooseMatch(control) {
   }
 }
 
-// What Luğat lists: unlocked levels, revealed lesson by lesson (entryRevealed).
+// What Luğat lists: unlocked levels and grandfathered earned entries, revealed lesson by lesson (entryRevealed).
 function lexiconGroups(current = course()) {
   const level = accessibleLevel(current);
   const groups = vocabTab === 'words' ? wordGroups.map(group => ({ ...group, entries: group.words }))
     : orderedUnits.map(unit => ({ ...unit, entries: unit.phrases }));
-  return groups.filter(group => group.level <= level)
+  return groups
     .map(group => ({ ...group, entries: group.entries.filter(entry => entryRevealed(current, entry, level)) }))
     .filter(group => group.entries.length);
 }
@@ -2776,7 +2794,9 @@ function startStudy(id) {
 
 function startPlacement() {
   forgetLesson();
-  go('quiz', { kind: 'check', questions: placementQuestions(state.base, state.target), index: 0, answers: [] });
+  const usedUnits = new Set();
+  const first = nextPlacementQuestion([], state.base, state.target, Math.random, usedUnits);
+  go('quiz', { kind: 'check', questions: first ? [first] : [], usedUnits, index: 0, answers: [] });
 }
 
 
@@ -2804,13 +2824,13 @@ function startCheckpoint(level) {
 
 function openStory(id) {
   const story = stories.find(item => item.id === id);
-  if (story && story.level <= accessibleLevel(course())) go('reading', { story });
+  if (story && storyUnlocked(course(), story)) go('reading', { story });
 }
 
 function startReadingQuiz() {
   const { story, guided, clock } = run;
-  if (story.level > accessibleLevel(course())) return;
-  go('quiz', { kind: 'reading', story, guided, clock, questions: readingQuestions(story, state.base), index: 0, answers: [] });
+  if (!storyUnlocked(course(), story)) return;
+  go('quiz', { kind: 'reading', story, guided, clock, questions: readingQuestions(story, state.base, state.target), index: 0, answers: [] });
 }
 
 
@@ -2831,7 +2851,9 @@ function continueLearning() {
 
 function openReviewRound(queue, quick = false) {
   if (!queue.length) return;
-  const pool = reviewable.filter(entry => entry.level <= accessibleLevel(course()));
+  const current = course();
+  const level = accessibleLevel(current);
+  const pool = reviewable.filter(entry => entry.level <= level || entryRevealed(current, entry, level));
   const { entries, stages, total } = createReviewRound(queue, pool, state.base, state.target);
   go('vocab-review', { kind: 'vocab-review', entries, stages, total, quick, index: 0, evaluations: [], matchMatched: new Set(), matchMissed: new Set() });
 }
@@ -2992,10 +3014,10 @@ const actions = {
   'delete-account': () => { deleteWarning = true; go('settings'); },
   'cancel-delete': () => { deleteWarning = false; go('settings'); },
   'delete-account-confirm': () => accountAction(async () => {
-    const keys = accountKeys(authClient.user);
+    const user = authClient.user;
     await authClient.remove();
-    // The account is gone from the server; its cache on this device goes too.
-    try { for (const key of Object.values(keys)) browserStorage.removeItem(key); }
+    // The account is gone from the server; its v3 and legacy v2 caches on this device go too.
+    try { deleteAccountProgress(browserStorage, user); }
     catch { storageAvailable = false; }
     deleteWarning = false;
     await bootstrapAccount({ user: null });
@@ -3197,9 +3219,9 @@ async function accountAction(work) {
 }
 
 async function signOut() {
-  const keys = accountKeys(authClient.user);
+  const user = authClient.user;
   await authClient.logout();
-  try { for (const key of Object.values(keys)) browserStorage.removeItem(key); }
+  try { clearAccountProgress(browserStorage, user); }
   catch { storageAvailable = false; }
   await bootstrapAccount({ user: null });
   broadcastAccountChange();
@@ -3214,11 +3236,8 @@ function broadcastAccountChange() {
 
 function clearGuestCandidate() {
   pendingGuestState = null;
-  try {
-    browserStorage.removeItem(guestKeys.progress);
-    browserStorage.removeItem(guestKeys.metadata);
-    if (authClient.user) browserStorage.removeItem(accountKeys(authClient.user).importFrom);
-  } catch { /* Local storage is optional. */ }
+  try { discardGuestProgress(browserStorage, authClient.user); }
+  catch { /* Local storage is optional. */ }
 }
 
 // Shows an account's local copy without waiting for the network.

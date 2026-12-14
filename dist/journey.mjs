@@ -1,35 +1,45 @@
-import { localized, units } from './content.mjs';
+import { units } from './content.mjs';
 import { wordGroups } from './words.mjs';
 import { lessonTopics } from './lesson-words.mjs';
 import { stories, storyPassed } from './stories.mjs';
 import { completed, reviewQueue } from './engine.mjs';
 import { reviewRoundSize } from './vocabulary-review.mjs';
 import { checkpointKey, usesLegacyAssessments } from './curriculum-version.mjs';
-
-const stepDescriptions = [
-  localized('Salomlaşiş va özingizni taniştirişni maşq qilyapsiz.', 'You’re practicing greetings and introducing yourself.', 'Вы учитесь здороваться и представляться.', 'تتدرّب على إلقاء التحية والتعريف بنفسك.', 'Selamlaşmayı ve kendini tanıtmayı çalışıyorsun.', 'Du übst, jemanden zu begrüßen und dich vorzustellen.'),
-  localized('Oilangiz va kundalik hayotingiz haqida gapirişni maşq qilyapsiz.', 'You’re practicing how to talk about your family and daily routines.', 'Вы учитесь рассказывать о семье и своём распорядке дня.', 'تتدرّب على الحديث عن عائلتك وروتينك اليومي.', 'Ailenden ve günlük hayatından bahsetmeyi çalışıyorsun.', 'Du übst, über deine Familie und deinen Alltag zu sprechen.'),
-  localized('Buyurtma beriş, narx va miqdorni söraşni maşq qilyapsiz.', 'You’re practicing ordering food and asking about prices and quantities.', 'Вы учитесь заказывать еду, спрашивать о цене и количестве.', 'تتدرّب على طلب الطعام والسؤال عن الأسعار والكميات.', 'Yemek siparişi vermeyi, fiyat ve miktar sormayı çalışıyorsun.', 'Du übst, Essen zu bestellen und nach Preisen und Mengen zu fragen.'),
-  localized('Yöl söraş va uçraşuv vaqtini kelişişni maşq qilyapsiz.', 'You’re practicing asking for directions and arranging a time to meet.', 'Вы учитесь спрашивать дорогу и договариваться о встрече.', 'تتدرّب على السؤال عن الطريق وترتيب موعد للقاء.', 'Yol sormayı ve bir buluşma ayarlamayı çalışıyorsun.', 'Du übst, nach dem Weg zu fragen und ein Treffen zu vereinbaren.'),
-  localized('Dökonda savol beriş va safar rejasi özgarganda gaplaşişni maşq qilyapsiz.', 'You’re practicing asking questions in shops and dealing with changes to travel plans.', 'Вы учитесь задавать вопросы в магазине и обсуждать изменения в поездке.', 'تتدرّب على طرح الأسئلة في المتاجر والتعامل مع تغيّرات خطط السفر.', 'Alışverişte soru sormayı ve yolculuk planındaki değişiklikleri konuşmayı çalışıyorsun.', 'Du übst, im Geschäft Fragen zu stellen und mit Änderungen auf Reisen umzugehen.'),
-  localized('Voqeani ketma-ket aytib beriş va fikr bildirişni maşq qilyapsiz.', 'You’re practicing telling a story in order and giving your opinion.', 'Вы учитесь последовательно рассказывать о событиях и высказывать своё мнение.', 'تتدرّب على سرد الأحداث بالترتيب والتعبير عن رأيك.', 'Olayları sırasıyla anlatmayı ve görüşünü belirtmeyi çalışıyorsun.', 'Du übst, Ereignisse der Reihe nach zu erzählen und deine Meinung zu äußern.'),
-  localized('Muammoni tuşuntiriş, yeçim söraş va maqsadlaringiz haqida gapirişni maşq qilyapsiz.', 'You’re practicing explaining a problem, asking for alternatives, and talking about your goals.', 'Вы учитесь объяснять проблему, спрашивать о других вариантах и говорить о своих целях.', 'تتدرّب على شرح المشكلات وطلب بدائل والحديث عن أهدافك.', 'Bir sorunu açıklamayı, başka seçenekler sormayı ve hedeflerinden bahsetmeyi çalışıyorsun.', 'Du übst, ein Problem zu erklären, nach Alternativen zu fragen und über deine Ziele zu sprechen.'),
-  localized('Işdagi vazifalarni aniqlaştiriş va xabar yozişni maşq qilyapsiz.', 'You’re practicing clarifying tasks at work and writing messages.', 'Вы учитесь уточнять рабочие задачи и писать сообщения.', 'تتدرّب على توضيح مهام العمل وكتابة الرسائل.', 'İş yerinde görevleri netleştirmeyi ve mesaj yazmayı çalışıyorsun.', 'Du übst, Aufgaben bei der Arbeit zu klären und Nachrichten zu schreiben.')
-];
+import { levelPlan, morphology, stepDescriptions } from './v2-levels.mjs';
 
 // A level test unlocks the next level at 80% (rounded up), the same standard as a lesson.
 export const checkpointQuestionCount = 12;
 export const checkpointPassMark = Math.ceil(checkpointQuestionCount * 0.8);
+export const placementAnchors = [1, 5, 9, 13, 17];
 
-export const path = stepDescriptions.map((description, index) => {
-  const level = index + 1;
-  const lessons = units.filter(unit => unit.level === level);
-  const vocabulary = wordGroups.filter(group => group.level === level);
-  const reading = stories.filter(story => story.level === level);
+const unitById = new Map(units.map(unit => [unit.id, unit]));
+const groupById = new Map(wordGroups.map(group => [group.id, group]));
+const storyById = new Map(stories.map(story => [story.id, story]));
+
+const v1UnitsByLevel = new Map();
+for (const unit of units) {
+  if (!unit.v1Level) continue;
+  const list = v1UnitsByLevel.get(unit.v1Level) ?? [];
+  list.push(unit);
+  v1UnitsByLevel.set(unit.v1Level, list);
+}
+for (const list of v1UnitsByLevel.values()) list.sort((first, second) => first.v1Order - second.v1Order);
+
+export const path = levelPlan.map(({ level, lessons, stories: storyIds }) => {
+  const stepUnits = lessons.map(id => unitById.get(id));
+  const stepGroups = lessons.flatMap(id =>
+    (lessonTopics[id] ?? []).map(groupId => groupById.get(groupId)).filter(Boolean));
+  const stepStories = storyIds.map(id => storyById.get(id));
   return {
-    level, description, units: lessons, wordGroups: vocabulary, stories: reading,
-    phrases: lessons.flatMap(unit => unit.phrases),
-    support: vocabulary.flatMap(group => group.words.map(word => word.id)).concat(reading.map(story => 'reading:' + story.id))
+    level,
+    description: stepDescriptions[level - 1],
+    morphology: morphology[level - 1],
+    units: stepUnits,
+    wordGroups: stepGroups,
+    stories: stepStories,
+    phrases: stepUnits.flatMap(unit => unit.phrases),
+    support: stepGroups.flatMap(group => group.words.map(word => word.id))
+      .concat(stepStories.map(story => 'reading:' + story.id))
   };
 });
 
@@ -57,12 +67,23 @@ export function journeyFor(course) {
 }
 
 export function lessonUnlocked(course, unit) {
-  const level = journeyFor(course).level;
-  if (!Number.isInteger(unit?.level) || unit.level > level) return false;
-  if (unit.level < level) return path[unit.level - 1].units.some(item => item.id === unit.id);
+  if (!Number.isInteger(unit?.level)) return false;
   const step = path[unit.level - 1];
   const index = step?.units.findIndex(item => item.id === unit.id) ?? -1;
-  return index >= 0 && (index === 0 || step.units.slice(0, index).every(previous => completed(previous, course)));
+  if (index < 0) return false;
+  const level = journeyFor(course).level;
+  if (completed(unit, course)) return true;
+  const legacyLevel = course?.legacyUnlockedV1Level ?? 0;
+  if (unit.v1Level && legacyLevel) {
+    if (unit.v1Level < legacyLevel) return true;
+    if (unit.v1Level === legacyLevel) {
+      const prior = v1UnitsByLevel.get(unit.v1Level)?.slice(0, unit.v1Order) ?? [];
+      if (prior.every(previous => completed(previous, course))) return true;
+    }
+  }
+  if (unit.level > level) return false;
+  if (unit.level < level) return true;
+  return index === 0 || step.units.slice(0, index).every(previous => completed(previous, course));
 }
 
 export function levelComplete(course, level) {
@@ -114,17 +135,42 @@ let teachingLesson;
 function lessonTeaching(id) {
   teachingLesson ??= new Map(path.flatMap(step => step.units.flatMap(unit =>
     [...lessonVocabulary(unit), ...unit.phrases].map(entry => [entry.id, unit]))));
-  return teachingLesson.get(id);
+  const direct = teachingLesson.get(id);
+  if (direct) return direct;
+  if (typeof id === 'string' && id.startsWith('dialogue-')) {
+    return unitById.get(id.slice('dialogue-'.length).replace(/-\d+$/, ''));
+  }
+  return undefined;
 }
 
 // Luğat reveals a level lesson by lesson. Earlier levels show everything; on the
 // learner's level, a lesson's words and phrases appear once the lesson is finished,
-// and anything already met (on a word card, in practice or a test) stays visible.
+// and anything already met stays visible. Returning v1 learners also keep access
+// to words/phrases they earned or completed before reindexing moved them upward.
 export function entryRevealed(course, entry, level = accessibleLevel(course)) {
-  if (!entry?.level || entry.level > level) return false;
-  if (entry.level < level || course.cards?.[entry.id] || course.vocabProgress?.[entry.id]?.introducedAt) return true;
+  if (!entry?.level) return false;
+  if (entry.level < level) return true;
   const unit = lessonTeaching(entry.id);
-  return Boolean(unit && completed(unit, course));
+  if (unit && completed(unit, course)) return true;
+  if (entry.level === level) {
+    return Boolean(course.cards?.[entry.id] || course.vocabProgress?.[entry.id]?.introducedAt);
+  }
+  const legacyLevel = course?.legacyUnlockedV1Level ?? 0;
+  if (!legacyLevel) return false;
+  return Boolean((entry.v1Level && entry.v1Level < legacyLevel) || course.vocabProgress?.[entry.id]?.introducedAt);
+}
+
+export function reviewEntryPermitted(course, entry) {
+  if (!entry?.id || !entry?.level || !course?.cards?.[entry.id]) return false;
+  const level = accessibleLevel(course);
+  return entry.level <= level || entryRevealed(course, entry, level);
+}
+
+export function storyUnlocked(course, story) {
+  if (!story?.level) return false;
+  if (story.level <= accessibleLevel(course)) return true;
+  if (storyPassed(story, course?.storyBest?.[story.id], course)) return true;
+  return Boolean(story.v1Level && story.v1Level <= (course?.legacyUnlockedV1Level ?? 0));
 }
 
 export function needsSupport(course, skill) {
@@ -151,23 +197,93 @@ export function recordJourney(course, answers, activity, now = Date.now()) {
   return level;
 }
 
+// Two-stage bracketed placement across 20 levels:
+// 1) Coarse anchors [1, 5, 9, 13, 17] (2 questions per anchor, stopping at first fail).
+// 2) Binary search on [low + 1, Math.min(19, high - 1)] (at most 2 probes).
+// The first 1/2 slip anywhere asks 1 immediate confirmation question at the same level
+// (2/3 passes, 1/3 fails); afterward a wrong first answer fails immediately in 1 question.
+export function placementState(answers = []) {
+  let cursor = 0;
+  let slipForgiven = false;
+
+  const probe = level => {
+    const first = answers[cursor];
+    if (!first) return { pending: true, level };
+    cursor++;
+    if (!first.correct && slipForgiven) return { pending: false, passed: false };
+    const second = answers[cursor];
+    if (!second) return { pending: true, level };
+    cursor++;
+    const right = Number(first.correct) + Number(second.correct);
+    if (right === 2) return { pending: false, passed: true };
+    if (right === 0) return { pending: false, passed: false };
+    if (slipForgiven) return { pending: false, passed: false };
+    const third = answers[cursor];
+    if (!third) return { pending: true, level, tieBreak: true };
+    cursor++;
+    slipForgiven = true;
+    return { pending: false, passed: Boolean(third.correct) };
+  };
+
+  let low = 0;
+  let high = maxLevel;
+  for (const anchor of placementAnchors) {
+    const result = probe(anchor);
+    if (result.pending) {
+      return {
+        settled: false,
+        placed: Math.min(maxLevel, low + 1),
+        nextLevel: result.level,
+        low, high, slipForgiven,
+        maxQuestions: slipForgiven || result.tieBreak ? 15 : 14
+      };
+    }
+    if (result.passed) {
+      low = anchor;
+    } else {
+      high = anchor;
+      break;
+    }
+  }
+
+  if (high === 1) {
+    return { settled: true, placed: 1, nextLevel: null, low, high, slipForgiven, maxQuestions: answers.length };
+  }
+
+  let lo = low + 1;
+  let hi = Math.min(maxLevel - 1, high - 1);
+  while (lo <= hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const result = probe(mid);
+    if (result.pending) {
+      return {
+        settled: false,
+        placed: Math.min(maxLevel, low + 1),
+        nextLevel: result.level,
+        low, high, slipForgiven,
+        maxQuestions: slipForgiven || result.tieBreak ? 15 : 14
+      };
+    }
+    if (result.passed) {
+      low = mid;
+      lo = mid + 1;
+    } else {
+      hi = mid - 1;
+    }
+  }
+
+  return {
+    settled: true,
+    placed: Math.min(maxLevel, low + 1),
+    nextLevel: null,
+    low, high, slipForgiven,
+    maxQuestions: answers.length
+  };
+}
+
 export function applyPlacement(course, answers) {
   const { level: current } = journeyFor(course);
-  // Two questions per level, in level order. A level with both answers right is
-  // passed. One slip in the whole test is forgiven when the next level is then
-  // answered perfectly; otherwise the learner starts at the level they missed.
-  let placed = 1;
-  let slipForgiven = false;
-  for (let level = 1; level <= maxLevel; level++) {
-    const pair = [answers[level * 2 - 2], answers[level * 2 - 1]];
-    if (pair.some(answer => !answer)) break;
-    const right = pair.filter(answer => answer.correct).length;
-    if (right === 2) {
-      placed = Math.min(maxLevel, level + 1);
-    } else if (right === 1 && !slipForgiven && level < maxLevel) {
-      slipForgiven = true;
-    } else break;
-  }
+  const { placed } = placementState(answers);
   if (usesLegacyAssessments(course)) {
     course.legacyUnlockedV1Level = Math.max(course.legacyUnlockedV1Level ?? 1, placed);
   } else {
@@ -177,27 +293,13 @@ export function applyPlacement(course, answers) {
   return Math.max(current, placed);
 }
 
-// Whether more placement answers could still change the result of applyPlacement:
-// once a level is missed (beyond the one forgiven slip), the level is decided.
+// Whether more placement answers could still change the result of applyPlacement.
 export function placementSettled(answers) {
-  let slipForgiven = false;
-  for (let level = 1; level <= maxLevel; level++) {
-    const first = answers[level * 2 - 2];
-    const second = answers[level * 2 - 1];
-    const canSlip = !slipForgiven && level < maxLevel;
-    if (!first) return false;
-    if (!second) return !first.correct && !canSlip;
-    const right = Number(first.correct) + Number(second.correct);
-    if (right === 2) continue;
-    if (right === 1 && canSlip) { slipForgiven = true; continue; }
-    return true;
-  }
-  return true;
+  return placementState(answers).settled;
 }
 
 export function dueForLevel(course, now = Date.now()) {
-  const level = accessibleLevel(course);
-  return reviewQueue(course, false, now).filter(entry => (entryLevels.get(entry.id) ?? Infinity) <= level);
+  return reviewQueue(course, false, now);
 }
 
 export function nextActivity(course, now = Date.now()) {

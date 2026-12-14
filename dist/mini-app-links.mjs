@@ -1,5 +1,5 @@
 import { newCourse, pairKey, completed, validPair } from './engine.mjs';
-import { accessibleLevel, path } from './journey.mjs';
+import { accessibleLevel, path, storyUnlocked } from './journey.mjs';
 import { stories } from './stories.mjs';
 
 export const miniAppRouteParam = 'open';
@@ -32,7 +32,7 @@ export function resolveMiniAppRoute(route, state) {
     return unit ? { page: 'study', id: unit.id } : { page: 'home' };
   }
   if (route.page === 'story') {
-    const story = stories.find(story => story.id === route.id && story.level <= level);
+    const story = stories.find(story => story.id === route.id && storyUnlocked(course, story));
     return story ? route : { page: 'stories' };
   }
   return route;

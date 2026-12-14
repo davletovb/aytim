@@ -61,11 +61,10 @@ test('the English apology gap avoids scoring interchangeable pronouns in chat', 
 
 test('private gap practice uses learner progress when looking for extra options', () => {
   const course = newCourse();
-  course.journey = { level: 4 };
-  course.best.directions = 100;
+  course.journey = { level: 9 };
   assert.equal(lessonUnlocked(course, orderedUnits.find(unit => unit.id === 'changing-plans')), false);
 
-  const { unit, exercise } = createPrivateExercise('gap', course, 'en', 'de', [], seededRandom(10));
+  const { unit, exercise } = createPrivateExercise('gap', course, 'en', 'de', [], seededRandom(15));
   assert.equal(unit.id, 'plans');
   assert.equal(exercise.prompt, 'Haben Sie morgen ____?');
   assert.equal(exercise.meaning, 'Do you have time tomorrow?');

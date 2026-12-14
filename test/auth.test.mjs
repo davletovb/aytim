@@ -10,6 +10,7 @@ import { TelegramAuth, insideTelegram, launchUserId, miniAppData } from '../dist
 import { CloudSync } from '../dist/cloud-sync.mjs';
 import { accountKeys, guestKeys, loadAccountProgress, rememberAccount, rememberedAccount } from '../dist/account-data.mjs';
 import { progressEpoch, progressEpochHeader } from '../dist/learning-reset.mjs';
+import { curriculumVersion, curriculumVersionHeader } from '../dist/curriculum-version.mjs';
 
 const botId = '123456789';
 const botToken = botId + ':test-only-bot-token';
@@ -61,7 +62,8 @@ function browser(persistCookies = true) {
     account: null,
     identity() { return this.account ? { 'X-Aytim-Account': this.account } : {}; },
     async fetch(path, options = {}) {
-      const headers = new Headers({ 'X-Aytim-Client': '1', Origin: 'https://aytim.test', [progressEpochHeader]: progressEpoch });
+      const headers = new Headers({ 'X-Aytim-Client': '1', Origin: 'https://aytim.test', [progressEpochHeader]: progressEpoch,
+        [curriculumVersionHeader]: String(curriculumVersion) });
       if (cookies.size) headers.set('Cookie', [...cookies].map(([key, value]) => key + '=' + value).join('; '));
       new Headers(options.headers).forEach((value, key) => headers.set(key, value));
       const response = await mf.dispatchFetch('https://aytim.test' + path, { ...options, redirect: 'manual', headers });
@@ -93,7 +95,7 @@ function signedLaunch(id, { age = 0, secret = botToken, fields = {}, user = {} }
 }
 
 function state(score = 4) {
-  return { base: 'uz', target: 'en', transliterate: true, courses: { 'uz>en': { best: { greetings: score }, cards: {} } } };
+  return { base: 'uz', target: 'en', transliterate: true, courses: { 'uz>en': { best: { greetings: score }, cards: {}, curriculumVersion: 2 } } };
 }
 
 async function desktopStart(actor, id, overrides = {}) {
@@ -498,7 +500,7 @@ test('upgrading an existing progress database keeps the guest profile and settin
     await db.prepare('INSERT INTO learner_sessions (token_hash, learner_id, expires_at) VALUES (?, ?, ?)')
       .bind(createHash('sha256').update(secret).digest('hex'), 'legacy-profile', now + 600000).run();
     await apply('0002_telegram_accounts.sql');
-    const headers = { 'X-Aytim-Client': '1', Cookie: '__Host-aytim_session=' + secret };
+    const headers = { 'X-Aytim-Client': '1', [curriculumVersionHeader]: String(curriculumVersion), Cookie: '__Host-aytim_session=' + secret };
     const current = await existing.dispatchFetch('https://aytim.test/api/progress', { headers }).then(response => response.json());
     // The one-time learning reset (src/progress-reset.mjs) keeps the profile and its language
     // settings but clears the old courses, which counts as one more revision.
@@ -512,7 +514,7 @@ test('upgrading an existing progress database keeps the guest profile and settin
     assert.equal(claimed.profileId, 'legacy-profile');
     assert.equal(claimed.user.telegramId, '600014');
     const synced = await existing.dispatchFetch('https://aytim.test/api/progress', {
-      headers: { 'X-Aytim-Client': '1', 'X-Aytim-Account': '600014', Authorization: 'Bearer ' + claimed.sessionToken }
+      headers: { 'X-Aytim-Client': '1', 'X-Aytim-Account': '600014', [curriculumVersionHeader]: String(curriculumVersion), Authorization: 'Bearer ' + claimed.sessionToken }
     }).then(response => response.json());
     assert.deepEqual(synced.state, reset);
     assert.equal((await db.prepare('SELECT recovery_hash FROM learners WHERE id = ?').bind('legacy-profile').first()).recovery_hash, null);

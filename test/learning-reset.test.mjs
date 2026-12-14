@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { workerOptions, migrate } from './worker-helper.mjs';
-import { accountKeys } from '../dist/account-data.mjs';
+import { accountKeys, loadAccountProgress } from '../dist/account-data.mjs';
+import { curriculumVersion, curriculumVersionHeader } from '../dist/curriculum-version.mjs';
 import { progressEpoch, progressEpochHeader, resetLearningCaches } from '../dist/learning-reset.mjs';
 
 function storage(entries = []) {
@@ -41,13 +42,18 @@ test('old learning caches are cleared without signing Telegram out', () => {
   assert.equal(tab.getItem('aytim.lesson.v2'), null);
   assert.equal(store.getItem('unrelated.setting'), 'preserved');
   assert.equal(resetLearningCaches(store, tab), false);
-  assert.equal(accountKeys(user).progress, 'aytim.progress.v2.telegram.700001');
-  assert.deepEqual(JSON.parse(store.getItem(accountKeys(user).progress)), {
+  assert.equal(accountKeys(user).progress, 'aytim.progress.v3.telegram.700001');
+  assert.deepEqual(JSON.parse(store.getItem('aytim.progress.v2.telegram.700001')), {
     base: 'uz', target: 'ar', transliterate: false, speaker: 'f', courses: {}
   });
   assert.deepEqual(JSON.parse(store.getItem('aytim.progress.v2.guest')), {
     base: 'uz', target: 'tr', transliterate: true, courses: {}
   });
+  // Loading under v3 seeds v3 from the v2 cache without deleting v2.
+  const loaded = loadAccountProgress(store, { user });
+  assert.deepEqual(loaded.state, { base: 'uz', target: 'ar', transliterate: false, speaker: 'f', courses: {} });
+  assert.deepEqual(JSON.parse(store.getItem(accountKeys(user).progress)), loaded.state);
+  assert.ok(store.getItem('aytim.progress.v2.telegram.700001'));
 });
 
 test('D1 resets every learning state once, preserving identity and active sessions', async () => {
@@ -67,7 +73,8 @@ test('D1 resets every learning state once, preserving identity and active sessio
     ]);
 
     const headers = { 'X-Aytim-Client': '1', Origin: 'https://aytim.test',
-      Cookie: '__Host-aytim_session=' + token, 'X-Aytim-Account': '700001' };
+      Cookie: '__Host-aytim_session=' + token, 'X-Aytim-Account': '700001',
+      [curriculumVersionHeader]: String(curriculumVersion) };
     const signIn = await mf.dispatchFetch('https://aytim.test/api/auth/session', { headers });
     assert.equal(signIn.status, 200);
     assert.equal((await signIn.json()).user.telegramId, '700001');

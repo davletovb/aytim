@@ -24,12 +24,14 @@ test('every lesson teaches the word groups of its own topic, and every group bel
 });
 
 test('new topic words are new: no other word has the same text in any language', () => {
-  const added = new Set(lessonWordGroups.flatMap(group => group.words));
-  const others = words.filter(word => !added.has(word));
+  const added = lessonWordGroups.flatMap(group => group.words);
+  const addedIds = new Set(added.map(word => word.id));
+  const others = words.filter(word => !addedIds.has(word.id));
+  const byId = new Map(words.map(word => [word.id, word]));
   for (const code of codes) {
     const existing = new Set(others.map(word => searchText(word.text[code])));
     const seen = new Set();
-    for (const word of added) {
+    for (const word of added.map(item => byId.get(item.id) ?? item)) {
       const key = searchText(word.text[code]);
       assert.ok(!existing.has(key), code + ': "' + word.text[code] + '" (' + word.text.en + ') already exists');
       assert.ok(!seen.has(key), code + ': "' + word.text[code] + '" is added twice');

@@ -90,21 +90,22 @@ test('unintroduced, future-level and empty courses produce no chat quiz',()=>{
   assert.equal(questionFor(t),null);
 });
 
-test('Telegram quick and graded review respect rollback access',()=>{
-  const state=learner('uz','tr',2);
+test('Telegram quick and graded review preserve earned returning-learner access while blocking unreached future words',()=>{
+  const state=learner('uz','tr',13);
   const course=state.courses['uz>tr'];
   course.curriculumVersion=2;
-  course.legacyUnlockedV1Level=2;
   const introduced=Object.values(course.vocabProgress)[0];
-  const entries=words.filter(word=>word.level===3).slice(0,8);
-  course.cards=Object.fromEntries(entries.map(word=>[word.id,{step:-1,due:0}]));
-  course.vocabProgress=Object.fromEntries(entries.map(word=>[word.id,introduced]));
+  const moved=words.filter(word=>word.level===16 && word.v1Level===6).slice(0,8);
+  course.cards=Object.fromEntries(moved.map(word=>[word.id,{step:-1,due:0}]));
+  course.vocabProgress=Object.fromEntries(moved.map(word=>[word.id,introduced]));
+  // Without legacyUnlockedV1Level or completed teaching lesson, L16 words stay blocked at L13.
   assert.equal(questionFor(state),null);
   assert.equal(buildChatRound(state),null);
-  course.practiceBest={'legacy-checkpoint-2':10};
+  // With returning v1 L6 grandfathered status, introduced L16 words remain reviewable.
+  course.legacyUnlockedV1Level=6;
   assert.ok(questionFor(state,()=>0.4));
   assert.ok(buildChatRound(state,()=>0.4));
-  assert.equal(course.journey.level,2);
+  assert.equal(course.journey.level,13);
 });
 
 test('Telegram webhook requires a configured secret and matching header',async()=>{
@@ -503,7 +504,7 @@ test('Telegram story sessions record a content revision and expire when the revi
     ?{...line,text:{...line.text,en:'Different opening sentence.'}}:line)};
   assert.notEqual(await storyRevision(modified),currentRevision);
 
-  const state=learner('uz','en',8);
+  const state=learner('uz','en',19);
   let stored=null;
   let updates=0;
   const db={
@@ -512,7 +513,7 @@ test('Telegram story sessions record a content revision and expire when the revi
         bind(...args){
           return {
             async first(){
-              if(sql.includes('SELECT story_id'))return {story_id:'meeting-notes'};
+              if(sql.includes('SELECT story_id'))return {story_id:'library-hours-pilot'};
               if(sql.includes('SELECT s.*, l.state_json')){
                 const [id,telegramId,messageId,now]=args;
                 if(!stored||stored.id!==id||stored.telegram_id!==telegramId||

@@ -16,7 +16,7 @@ const makeCourse = level => {
 };
 
 test('each skill creates five distinct, current-level contexts across all 30 language directions', () => {
-  for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) {
+  for (let level = 1; level <= 20; level++) {
     const current = makeCourse(level);
     for (const base of codes) for (const target of codes.filter(code => code !== base)) {
       for (const skill of Object.keys(skillModes)) for (const assessment of [false, true]) {
@@ -58,7 +58,7 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
   for (const skill of Object.keys(skillModes)) {
     const beginner = createSkillRound(skill, makeCourse(1), 'uz', 'tr', true);
     assert.ok(beginner.tasks.every(task => !task.openEnded));
-    const advanced = createSkillRound(skill, makeCourse(6), 'uz', 'tr', true);
+    const advanced = createSkillRound(skill, makeCourse(8), 'uz', 'tr', true);
     assert.ok(advanced.tasks.every(task => task.context?.uz?.length > 0));
     if (skill === 'speaking') {
       assert.equal(advanced.tasks.filter(task => task.openEnded).length, 2);
@@ -87,7 +87,7 @@ test('writing practice and skill checks sample every reviewed multiword prompt',
     for (const assessment of [false, true]) {
       const seen = new Set();
       for (let seed = 1; seed <= 48; seed++) {
-        for (const level of [1, 2, 3, 4, 5, 6, 7, 8]) {
+        for (let level = 1; level <= 20; level++) {
           const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
           assert.equal(round.tasks.length, skillRoundSize);
           for (const task of round.tasks) {
@@ -104,13 +104,13 @@ test('writing practice and skill checks sample every reviewed multiword prompt',
 
 test('writing practice and skill checks accept equivalent orders of the same tiles', () => {
   const examples = [
-    ['de', 3, 'cooking-4', 'Geben Sie dazu etwas Salz.'],
-    ['de', 6, 'story-1', 'Ich habe den Bus gestern verpasst.'],
-    ['en', 8, 'feedback-1', 'The main point clearly comes through.', 'The main clearly point comes through.'],
-    ['ru', 6, 'describing-people-2', 'Он человек очень спокойный.'],
-    ['ar', 8, 'short-update-5', 'لا يعيقنا شيء.', 'شيء لا يعيقنا.'],
-    ['tr', 7, 'maintenance-1', 'Kapalıyken bile musluk damlatıyor.'],
-    ['uz', 7, 'learning-strategies-4', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.',
+    ['de', 6, 'cooking-4', 'Geben Sie dazu etwas Salz.'],
+    ['de', 13, 'story-1', 'Ich habe den Bus gestern verpasst.'],
+    ['en', 18, 'feedback-1', 'The main point clearly comes through.', 'The main clearly point comes through.'],
+    ['ru', 13, 'describing-people-2', 'Он человек очень спокойный.'],
+    ['ar', 17, 'short-update-5', 'لا يعيقنا شيء.', 'شيء لا يعيقنا.'],
+    ['tr', 14, 'maintenance-1', 'Kapalıyken bile musluk damlatıyor.'],
+    ['uz', 15, 'learning-strategies-4', 'Ön daqiqa har kuni ajratsam, rejaga rioya qilişim osonroq böladi.',
       'Rejaga rioya qilişim osonroq böladi, har kuni ön daqiqa ajratsam.']
   ];
   for (const [target, level, id, correctOrder, incorrectOrder] of examples) {

@@ -1,5 +1,5 @@
 import { completed, makeQuestion, newCourse, searchText, shuffled } from './engine.mjs';
-import { checkpointQuestionCount, dueForLevel, journeyFor, path, workingLevel } from './journey.mjs';
+import { checkpointQuestionCount, dueForLevel, journeyFor, path, placementState, workingLevel } from './journey.mjs';
 import { makeWordBank, tileWords, writingPhrases } from './word-bank.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
 import { lessonExchanges } from './dialogues.mjs';
@@ -272,11 +272,26 @@ export function mixedQuestions(course, base, target, random = Math.random, now =
   return questions;
 }
 
+// Next adaptive question for two-stage bracketed placement, picking an unused
+// lesson at the currently probed level so a tie-breaker uses a third lesson.
+export function nextPlacementQuestion(answers, base, target, random = Math.random, usedUnitIds = new Set()) {
+  const state = placementState(answers);
+  if (state.settled || !state.nextLevel) return null;
+  const step = path[state.nextLevel - 1];
+  const unused = step.units.filter(unit => !usedUnitIds.has(unit.id));
+  const unit = randomItem(unused.length ? unused : step.units, random);
+  usedUnitIds.add(unit.id);
+  const question = practiceQuestion('translation', randomItem(unit.phrases, random), answers.length, base, target, random);
+  return { ...question, level: state.nextLevel, unitId: unit.id };
+}
+
 // Two questions per level, in level order, from two different lessons of that level.
 export function placementQuestions(base, target, random = Math.random) {
-  return path.flatMap(step => shuffled(step.units, random).slice(0, 2)).map((unit, index) =>
-    practiceQuestion('translation', randomItem(unit.phrases, random), index, base, target, random)
-  );
+  return path.flatMap(step => shuffled(step.units, random).slice(0, 2)).map((unit, index) => ({
+    ...practiceQuestion('translation', randomItem(unit.phrases, random), index, base, target, random),
+    level: unit.level,
+    unitId: unit.id
+  }));
 }
 
 // Sentence building from the base-language meaning, as in a lesson's writing task.
@@ -346,10 +361,28 @@ export function replyQuestions(course, base, target, random = Math.random) {
   });
 }
 
-export function readingQuestions(story, base, random = Math.random) {
+// Fixed v2 quiz-language bands: Levels 1-7 use base; Levels 8-12 ask Q0 in base
+// and Q1+ in paraphrased target; Levels 13-20 ask 100% in paraphrased target.
+export function readingQuestions(story, base, target = base, random = Math.random) {
+  if (typeof target === 'function') { random = target; target = base; }
   return story.questions.map(({ prompt, choices, kind = 'detail' }, index) => {
-    const answers = choices.map((text, choice) => ({ id: story.id + '-' + index + '-' + choice, text }));
-    return { task: 'reading', prompt: prompt[base], entry: answers[0], options: shuffled(answers, random), from: base, to: base, thinking: kind };
+    const lang = story.level >= 13 || (story.level >= 8 && index >= 1) ? target : base;
+    const promptEntry = prompt.text
+      ? { ...prompt, id: story.id + '-' + index + '-prompt' }
+      : { id: story.id + '-' + index + '-prompt', text: prompt };
+    const answers = choices.map((entry, choice) => entry.text
+      ? { ...entry, id: story.id + '-' + index + '-' + choice }
+      : { id: story.id + '-' + index + '-' + choice, text: entry });
+    return {
+      task: 'reading',
+      prompt: promptEntry.text[lang],
+      promptEntry,
+      entry: answers[0],
+      options: shuffled(answers, random),
+      from: lang,
+      to: lang,
+      thinking: kind
+    };
   });
 }
 

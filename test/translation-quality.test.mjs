@@ -92,19 +92,19 @@ test('grammar reference content stays hidden and inline usage stays Arabic-only'
   }
 });
 
-test('F03 all 9,534 catalog text fields retain translations, correct scripts and punctuation', () => {
+test('F03 all 14,220 catalog text fields retain translations, correct scripts and punctuation', () => {
   const entries = [
     ...phrases, ...lessonExamples, ...words, ...stories.flatMap(story => story.lines),
     ...[...replyIndex.values()]
   ];
   const answerTexts = stories.flatMap(story => story.questions.flatMap(question =>
     [question.prompt, ...question.choices]));
-  assert.equal(phrases.length, 384);
-  assert.equal(words.length, 541);
-  assert.equal(stories.length, 31);
-  assert.equal(entries.length, 1153); // 384 phrases + 1 example + 541 words + 177 story lines + 50 replies
-  assert.equal(answerTexts.length, 436); // 109 questions × (prompt + 3 choices)
-  assert.equal((entries.length + answerTexts.length) * codes.length, 9534);
+  assert.equal(phrases.length, 600);
+  assert.equal(words.length, 862);
+  assert.equal(stories.length, 42);
+  assert.equal(entries.length, 1786); // 600 phrases + 1 example + 862 words + 265 story lines + 58 replies
+  assert.equal(answerTexts.length, 584); // 146 questions × (prompt + 3 choices)
+  assert.equal((entries.length + answerTexts.length) * codes.length, 14220);
   for (const item of [...entries, ...answerTexts]) {
     const text = item.text ?? item;
     for (const code of codes) {
@@ -135,13 +135,13 @@ test('F03 every story answer is distinct in each of the six languages', () => {
     for (const question of story.questions) {
       assert.equal(question.choices.length, 3, story.id);
       for (const code of codes) {
-        const displayed = question.choices.map(choice => normalize(choice[code]));
+        const displayed = question.choices.map(choice => normalize((choice.text ?? choice)[code]));
         assert.equal(new Set(displayed).size, 3, story.id + ' ambiguous in ' + code);
       }
       count++;
     }
   }
-  assert.equal(count, 109);
+  assert.equal(count, 146);
 });
 
 test('F03 lesson and vocabulary translations preserve high-confidence corrected meanings', () => {
@@ -253,9 +253,9 @@ test('content audit regressions preserve grammar, en-US wording, addressee notes
   assert.equal(word('word-building-words-2').ar, 'ممرّ داخليّ');
   assert.equal(word('word-character-1').de, 'groß gewachsen');
   assert.equal(word('word-seasons-and-time-3').en, 'fall');
-  assert.match(storyIndex.get('leaking-tap').questions[0].choices[0].en, /faucet/u);
+  assert.match((storyIndex.get('leaking-tap').questions[0].choices[0].text ?? storyIndex.get('leaking-tap').questions[0].choices[0]).en, /faucet/u);
   assert.match(storyIndex.get('pharmacy-queue').description.en, /line/u);
-  assert.match(storyIndex.get('pharmacy-queue').questions[0].choices[2].en, /apartment/u);
+  assert.match((storyIndex.get('pharmacy-queue').questions[0].choices[2].text ?? storyIndex.get('pharmacy-queue').questions[0].choices[2]).en, /apartment/u);
   // Story narrative continuity and higher-order question metadata
   const clinic = storyIndex.get('clinic-route');
   assert.match(clinic.lines[7].text.en, /crosswalk/u);

@@ -14,9 +14,7 @@ import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
 import { chatLanguage } from '../src/telegram-navigation.mjs';
-import { stage4Catalog } from '../curriculum/v2/index.mjs';
-import { stepDescriptions } from '../curriculum/v2/levels.mjs';
-import { v2WordOrders } from '../curriculum/v2/writing.mjs';
+import { stepDescriptions } from '../dist/v2-levels.mjs';
 
 // Every string written in Uzbek: the innermost language key on its path is uz.
 function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
@@ -65,15 +63,17 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
   const texts = uzbekTexts({
-    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders,
-    stage4Catalog, stepDescriptions, v2WordOrders
+    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders, stepDescriptions
   });
-  assert.ok(texts.length > 2000, 'the walk reaches the catalog');
+  assert.ok(texts.length > 2500, 'the walk reaches the 20-level catalog');
   const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
   assert.ok(alphabetNote?.uz.includes('Ö, ğ, ş va ç'), 'the notes on Uzbek explain the new letters');
   const earlier = /[OoGg][ʻʼʹ‘’'`]|sh|ch/i;
   const wording = texts.map(({ path, text }) => ({ path, text: text.replace(/\{[^{}]*\}/g, '') }));
-  for (const { path, text } of wording) assert.doesNotMatch(text, earlier, path);
+  for (const { path, text } of wording) {
+    assert.doesNotMatch(text, earlier, path);
+    assert.doesNotMatch(text, /[ıü]/u, path + ' Turkish letter');
+  }
   for (const [source, groups] of Object.entries({ languageNotes, levelGrammarNotes, phraseGrammarHints })) {
     for (const [group, notes] of Object.entries(groups)) {
       for (const [key, note] of Object.entries(notes)) {
@@ -96,20 +96,30 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
 });
 
-test('new Uzbek words are checked for single-letter spelling differences from the published catalog', () => {
+test('catalog Uzbek words have no unintended single-letter confusables across the full catalog', () => {
   const tokens = text => text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  const published = uzbekTexts({ content, words, stories, dialogueReviewEntries, path, alternativeOrders });
-  const known = new Set(published.flatMap(({ text }) => tokens(text)));
+  const all = uzbekTexts({
+    units: content.units,
+    words,
+    stories,
+    dialogueReviewEntries,
+    copy,
+    path,
+    stepDescriptions
+  });
+  const known = new Map();
+  for (const { path: label, text } of all) {
+    for (const word of tokens(text)) if (!known.has(word)) known.set(word, label);
+  }
   const confusable = { o: 'ö', ö: 'o', g: 'ğ', ğ: 'gv', v: 'ğ', s: 'ş', ş: 's', c: 'ç', ç: 'c' };
-  const staged = uzbekTexts({ stage4Catalog, stepDescriptions, v2WordOrders });
-  for (const { path: label, text } of staged) {
-    for (const word of tokens(text)) {
-      if (known.has(word)) continue;
-      for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
-        for (const letter of confusable[match[0]]) {
-          const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
-          assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor);
-        }
+  // Only genuine pairs whose two spellings are both real Uzbek words present in the catalog.
+  const distinctPairs = new Set(['boş:böş', 'oçadi:öçadi', 'oz:öz']);
+  for (const [word, label] of known) {
+    for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
+      for (const letter of confusable[match[0]]) {
+        const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
+        if (distinctPairs.has(word + ':' + neighbor) || distinctPairs.has(neighbor + ':' + word)) continue;
+        assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor + ' (' + known.get(neighbor) + ')');
       }
     }
   }
