@@ -2405,8 +2405,7 @@ export const alternativeOrders = {
     ],
     tr: [
       'Ürünü on dört gün içinde kendi kutusunda iade edebilirsiniz.',
-      'On dört gün içinde ürünü kendi kutusunda iade edebilirsiniz.',
-      'Kendi kutusunda ürünü on dört gün içinde iade edebilirsiniz.'
+      'On dört gün içinde ürünü kendi kutusunda iade edebilirsiniz.'
     ],
     de: [
       'Sie können den Artikel in der Originalverpackung innerhalb von vierzehn Tagen zurückgeben.',
@@ -2451,10 +2450,7 @@ export const alternativeOrders = {
       'بينما كنت أدرس في الجامعة، اعتدت العمل في مكتبة بدوام جزئيّ.',
       'اعتدت العمل في مكتبة بدوام جزئيّ بينما كنت أدرس في الجامعة.'
     ],
-    de: [
-      'Ich arbeitete nebenbei in einer Buchhandlung, während ich an der Universität studierte.',
-      'Ich arbeitete in einer Buchhandlung nebenbei, während ich an der Universität studierte.'
-    ]
+    de: ['Ich arbeitete nebenbei in einer Buchhandlung, während ich an der Universität studierte.']
   },
   'personal-milestones-2': {
     uz: [
@@ -2483,8 +2479,7 @@ export const alternativeOrders = {
     ],
     de: [
       'Für meine erste Stelle zog ich nach meinem Abschluss in eine neue Stadt.',
-      'Ich zog nach meinem Abschluss für meine erste Stelle in eine neue Stadt.',
-      'Ich zog für meine erste Stelle nach meinem Abschluss in eine neue Stadt.'
+      'Ich zog nach meinem Abschluss für meine erste Stelle in eine neue Stadt.'
     ]
   },
   'personal-milestones-3': {
@@ -2496,10 +2491,7 @@ export const alternativeOrders = {
     de: ['Die Feier hatte bereits begonnen, als wir den Saal erreichten.']
   },
   'personal-milestones-4': {
-    ru: [
-      'В моей жизни переезд за границу стал важным поворотным моментом.',
-      'Переезд за границу в моей жизни стал важным поворотным моментом.'
-    ],
+    ru: ['В моей жизни переезд за границу стал важным поворотным моментом.'],
     tr: ['Hayatımda yurt dışına taşınmak büyük bir dönüm noktası oldu.'],
     de: ['In meinem Leben war der Umzug ins Ausland ein großer Wendepunkt.']
   },
@@ -2555,7 +2547,10 @@ export const alternativeOrders = {
     ]
   },
   'banking-and-bills-3': {
-    uz: ['Keça ötkazma amalga oşirildi, şuning uçun qoldiq allaqaçon yangilangan.']
+    uz: ['Keça ötkazma amalga oşirildi, şuning uçun qoldiq allaqaçon yangilangan.'],
+    en: ['Yesterday, the transfer was processed, so the account total has already been updated.'],
+    tr: ['Dün havale işlendi, bu yüzden bakiye çoktan güncellendi.'],
+    de: ['Gestern wurde die Überweisung verbucht, sodass der Kontostand bereits aktualisiert ist.']
   },
   'banking-and-bills-4': {
     en: ['Could you waive the late fee if the payment is delayed?'],
@@ -2676,6 +2671,9 @@ export const alternativeOrders = {
     tr: ['Aileler bayram yalnızca iki gün sürse de haftalarca hazırlanır.'],
     de: ['Die Familien bereiten sich wochenlang vor, obwohl das Fest nur zwei Tage dauert.']
   },
+  'cultural-traditions-3': {
+    ar: ['كلّما تعرّفت على التقاليد المحلّية أكثر، صار من الأسهل أن تشعر بالترحيب.']
+  },
   'cultural-traditions-5': {
     uz: ['Bayram taomi, retsept biroz özgargan bölsa-da, hamon hammani birlaştiradi.'],
     en: ['The holiday meal still brings everyone together, even though the recipe has changed slightly.'],
@@ -2711,15 +2709,13 @@ export const alternativeOrders = {
   'weighing-pros-and-cons-5': {
     uz: ['Işonçlilik uzoq muddatda kiçik tejamkorlikdan ustun turadi.'],
     en: ['Reliability outweighs a small upfront savings in the long run.'],
-    ru: [
-      'Надёжность в долгосрочной перспективе перевешивает небольшую экономию вначале.',
-      'Надёжность перевешивает небольшую экономию вначале в долгосрочной перспективе.'
-    ],
+    ru: ['Надёжность в долгосрочной перспективе перевешивает небольшую экономию вначале.'],
     ar: ['تتفوّق الموثوقية على توفير بسيط في البداية على المدى الطويل.'],
     tr: ['Güvenilirlik uzun vadede baştaki küçük bir tasarruftan ağır basar.'],
     de: ['Zuverlässigkeit wiegt langfristig schwerer als eine kleine Ersparnis am Anfang.']
   },
   'weighing-pros-and-cons-6': {
+    uz: ['Agar ikkala variant ham bir xil narxda bölsa, nimasi siz uçun muhimroq bölardi?'],
     en: ['If both options cost the same, what would matter most to you?'],
     ru: [
       'Если бы оба варианта стоили одинаково, что было бы для вас важнее всего?',
@@ -2829,6 +2825,7 @@ export const alternativeOrders = {
     de: ['Im vergangenen Quartal ist die Teilnahme um fünfzehn Prozent gestiegen.']
   },
   'trends-and-data-3': {
+    uz: ['Iş kunlarida jadval barqaror ösişni, dam oliş kunlarida esa turğunlikni körsatadi.'],
     en: ['While weekend numbers stayed flat, the chart shows a steady increase on weekdays.'],
     ru: ['По будням график показывает устойчивый рост, тогда как показатели в выходные не изменились.'],
     ar: ['بينما بقيت أرقام عطلة نهاية الأسبوع ثابتة، يُظهر الرسم البيانيّ ارتفاعًا ثابتًا في أيّام العمل.'],
@@ -2862,17 +2859,23 @@ export const alternativeOrders = {
     ]
   },
   'assessing-risk-3': {
-    ru: ['Этот короткий путь может сейчас сэкономить время, но позже привести к дорогостоящим ошибкам.'],
+    uz: ['Hozir bu qisqa yöl vaqt tejasa ham, keyinroq qimmatga tuşadigan xatolarga olib kelişi mumkin.'],
+    ru: [
+      'Этот короткий путь может сейчас сэкономить время, но позже привести к дорогостоящим ошибкам.',
+      'Сейчас этот короткий путь может сэкономить время, но позже привести к дорогостоящим ошибкам.'
+    ],
+    tr: ['Şimdi bu kestirme zaman kazandırabilir ama sonradan maliyetli hatalara yol açabilir.'],
     de: [
       'Diese Abkürzung spart jetzt vielleicht Zeit, könnte aber später kostspielige Fehler verursachen.',
       'Diese Abkürzung spart vielleicht jetzt Zeit, könnte aber später kostspielige Fehler verursachen.',
-      'Diese Abkürzung spart jetzt vielleicht Zeit, könnte später aber kostspielige Fehler verursachen.'
+      'Diese Abkürzung spart jetzt vielleicht Zeit, könnte später aber kostspielige Fehler verursachen.',
+      'Jetzt spart diese Abkürzung vielleicht Zeit, könnte später aber kostspielige Fehler verursachen.',
+      'Jetzt spart diese Abkürzung vielleicht Zeit, könnte aber später kostspielige Fehler verursachen.'
     ]
   },
   'assessing-risk-6': {
     en: ['If the supplier falls behind, which precaution would limit the damage?'],
     ru: ['Если поставщик не уложится в срок, какая мера предосторожности ограничила бы ущерб?'],
-    ar: ['إذا تأخّر المورّد، أيّ إجراء احترازيّ سيحدّ من الضرر؟'],
     de: ['Falls der Lieferant in Verzug gerät, welche Vorsichtsmaßnahme würde den Schaden begrenzen?']
   },
   'policy-and-community-debate-2': {
@@ -2934,6 +2937,8 @@ export const alternativeOrders = {
     de: ['Für einen externen Partner klingt diese Formulierung etwas schroff.']
   },
   'diplomatic-disagreement-1': {
+    uz: ['Nega bu yondaşuv jozibali ekanini tuşunaman, biroq muddat borasida bitta xavotirim bor.'],
+    tr: ['Neden bu yaklaşımın cazip olduğunu anlıyorum ancak zamanlama konusunda bir çekincem var.'],
     de: [
       'Ich verstehe, warum dieser Ansatz reizvoll ist, habe beim Zeitplan aber einen Vorbehalt.',
       'Ich verstehe, warum dieser Ansatz reizvoll ist, habe aber einen Vorbehalt beim Zeitplan.'

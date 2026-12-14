@@ -223,7 +223,7 @@ export const newWordGroups = [
     w('qaytariş muddati', 'return window', 'срок возврата товара', 'مهلة الإرجاع', 'iade süresi', 'die Rückgabefrist', 'muhlatu al-irjāʿ'),
     w('kafolat', 'warranty', 'гарантия', 'ضمانة', 'garanti', 'die Garantie', 'ḍamāna'),
     w('asl quti', 'original box', 'родная коробка', 'العلبة الأصلية', 'orijinal kutu', 'die Originalverpackung', 'al-ʿulbatu al-aṣliyya'),
-    w('molniya', 'zipper', 'молния', 'سحّاب', 'fermuar', 'der Reißverschluss', 'saḥḥāb'),
+    w('zamok', 'zipper', 'молния', 'سحّاب', 'fermuar', 'der Reißverschluss', 'saḥḥāb'),
     w('buzuq', 'defective', 'неисправный', 'معيب', 'kusurlu', 'defekt', 'maʿīb'),
     w('tovarni qaytarmoq', 'to return an item', 'возвращать товар', 'أرجع السلعة', 'ürünü iade etmek', 'einen Artikel zurückgeben', 'arjaʿa as-silʿa'),
     w('ölçamni almaştirmoq', 'to exchange a size', 'менять размер', 'استبدل المقاس', 'beden değiştirmek', 'eine Größe umtauschen', 'istabdala al-maqās')
