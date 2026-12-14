@@ -223,7 +223,7 @@ export const newWordGroups = [
     w('qaytariş muddati', 'return window', 'срок возврата товара', 'مهلة الإرجاع', 'iade süresi', 'die Rückgabefrist', 'muhlatu al-irjāʿ'),
     w('kafolat', 'warranty', 'гарантия', 'ضمانة', 'garanti', 'die Garantie', 'ḍamāna'),
     w('asl quti', 'original box', 'родная коробка', 'العلبة الأصلية', 'orijinal kutu', 'die Originalverpackung', 'al-ʿulbatu al-aṣliyya'),
-    w('fermuar', 'zipper', 'молния', 'سحّاب', 'fermuar', 'der Reißverschluss', 'saḥḥāb'),
+    w('molniya', 'zipper', 'молния', 'سحّاب', 'fermuar', 'der Reißverschluss', 'saḥḥāb'),
     w('buzuq', 'defective', 'неисправный', 'معيب', 'kusurlu', 'defekt', 'maʿīb'),
     w('tovarni qaytarmoq', 'to return an item', 'возвращать товар', 'أرجع السلعة', 'ürünü iade etmek', 'einen Artikel zurückgeben', 'arjaʿa as-silʿa'),
     w('ölçamni almaştirmoq', 'to exchange a size', 'менять размер', 'استبدل المقاس', 'beden değiştirmek', 'eine Größe umtauschen', 'istabdala al-maqās')
@@ -363,7 +363,7 @@ export const newWordGroups = [
   ]),
   topic('idiomatic-expressions', 'idioms', t('Barqaror iboralar', 'Everyday idioms', 'Устойчивые обороты', 'تعبيرات اصطلاحية', 'Günlük deyimler', 'Feste Wendungen'), [
     w('izga tuşmoq', 'to turn a corner', 'сдвинуться с мёртвой точки', 'تجاوز المرحلة الصعبة', 'düzlüğe çıkmak', 'die Kurve kriegen', 'tajāwaza al-marḥalata aṣ-ṣaʿba'),
-    w('boşlangiç nuqta', 'square one', 'исходная точка', 'نقطة الصفر', 'en baş', 'der Ausgangspunkt', 'nuqṭatu aṣ-ṣifr'),
+    w('boşlanğiç nuqta', 'square one', 'исходная точка', 'نقطة الصفر', 'en baş', 'der Ausgangspunkt', 'nuqṭatu aṣ-ṣifr'),
     w('umumiy manzara', 'bigger picture', 'картина целиком', 'الصورة الكاملة', 'büyük resim', 'das große Ganze', 'aṣ-ṣūratu al-kāmila'),
     w('asosiy gap', 'bottom line', 'главный итог', 'خلاصة القول', 'uzun lafın kısası', 'das Fazit', 'khulāṣatu al-qawl'),
     w('bir xil fikrda bölmoq', 'to be on the same page', 'быть на одной волне', 'كان على توافق تامّ', 'aynı noktada olmak', 'auf demselben Stand sein', 'kāna ʿalā tawāfuqin tāmm'),

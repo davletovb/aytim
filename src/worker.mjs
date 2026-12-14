@@ -93,8 +93,10 @@ export default {
       // The regular Aytim app session check initiates one idempotent, server-side
       // Telegram webhook setup; the response is not blocked by Telegram network I/O.
       if (pathname === '/api/auth/session') activateTelegramBot(env, ctx);
-      // Audio and speech checks never read or write learning progress, so they do not wait for it.
-      if (env.DB && !['/api/audio', '/api/speech'].includes(pathname)) await ensureProgressReset(env.DB);
+      // Audio, speech checks, and stale-curriculum progress requests never read or write learning progress.
+      const staleProgress = pathname === '/api/progress' &&
+        request.headers.get(curriculumVersionHeader) !== String(curriculumVersion);
+      if (env.DB && !['/api/audio', '/api/speech'].includes(pathname) && !staleProgress) await ensureProgressReset(env.DB);
       return await api(request, env, ctx);
     }
     catch (error) {

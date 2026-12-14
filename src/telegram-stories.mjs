@@ -135,8 +135,12 @@ export async function startStory(env, call, telegramId, learner, state, base = s
       reply_markup: appKeyboard(env,undefined,base)
     });
   const pair = pairKey(state.base, state.target);
-  const level = accessibleLevel(state.courses?.[pair] ?? newCourse());
-  const pool = path[level - 1].stories.filter(story => catalog.has(story.id));
+  const current = state.courses?.[pair] ?? newCourse();
+  const level = accessibleLevel(current);
+  const pool = [
+    ...path[level - 1].stories,
+    ...path.slice(level).flatMap(step => step.stories).filter(story => storyUnlocked(current, story))
+  ].filter(story => catalog.has(story.id));
   if (!pool.length) return call(env, 'sendMessage', {
     chat_id: telegramId, ...messageText(chatLabel('stories',base), [t(base,'storiesInApp')]),
     reply_markup: appKeyboard(env,'stories',base)

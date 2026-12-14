@@ -8,7 +8,10 @@ import { existingLearner, needsOnboarding, targetFor } from './onboarding.mjs';
 import { TelegramAuth, insideTelegram, launchLanguage, launchUserId, miniAppData } from './auth.mjs';
 import { resolveMiniAppRoute, takeMiniAppRoute } from './mini-app-links.mjs';
 import { connectSwipeBack } from './swipe-back.mjs';
-import { accountKeys, guestKeys, loadAccountProgress, rememberAccount, rememberedAccount } from './account-data.mjs';
+import {
+  clearAccountProgress, deleteAccountProgress, discardGuestProgress,
+  guestKeys, loadAccountProgress, rememberAccount, rememberedAccount
+} from './account-data.mjs';
 import { maxSaveBytes, validateState } from './progress-data.mjs';
 import { activitySummary, goals, recordActivity, xpPerActivity, xpPerCorrectAnswer } from './home-progress.mjs';
 import { wordGroups, words } from './words.mjs';
@@ -3011,10 +3014,10 @@ const actions = {
   'delete-account': () => { deleteWarning = true; go('settings'); },
   'cancel-delete': () => { deleteWarning = false; go('settings'); },
   'delete-account-confirm': () => accountAction(async () => {
-    const keys = accountKeys(authClient.user);
+    const user = authClient.user;
     await authClient.remove();
-    // The account is gone from the server; its cache on this device goes too.
-    try { for (const key of Object.values(keys)) browserStorage.removeItem(key); }
+    // The account is gone from the server; its v3 and legacy v2 caches on this device go too.
+    try { deleteAccountProgress(browserStorage, user); }
     catch { storageAvailable = false; }
     deleteWarning = false;
     await bootstrapAccount({ user: null });
@@ -3216,9 +3219,9 @@ async function accountAction(work) {
 }
 
 async function signOut() {
-  const keys = accountKeys(authClient.user);
+  const user = authClient.user;
   await authClient.logout();
-  try { for (const key of Object.values(keys)) browserStorage.removeItem(key); }
+  try { clearAccountProgress(browserStorage, user); }
   catch { storageAvailable = false; }
   await bootstrapAccount({ user: null });
   broadcastAccountChange();
@@ -3233,11 +3236,8 @@ function broadcastAccountChange() {
 
 function clearGuestCandidate() {
   pendingGuestState = null;
-  try {
-    browserStorage.removeItem(guestKeys.progress);
-    browserStorage.removeItem(guestKeys.metadata);
-    if (authClient.user) browserStorage.removeItem(accountKeys(authClient.user).importFrom);
-  } catch { /* Local storage is optional. */ }
+  try { discardGuestProgress(browserStorage, authClient.user); }
+  catch { /* Local storage is optional. */ }
 }
 
 // Shows an account's local copy without waiting for the network.

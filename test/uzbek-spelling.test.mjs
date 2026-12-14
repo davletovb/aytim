@@ -96,42 +96,30 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   for (const { path, text } of wording) assert.equal(uzbekSpelling(earlierUzbekSpelling(text)), text, path);
 });
 
-test('new v2 Uzbek words have no unintended single-letter confusables against legacy vocabulary', () => {
+test('catalog Uzbek words have no unintended single-letter confusables across the full catalog', () => {
   const tokens = text => text.toLowerCase().match(/\p{L}+/gu) ?? [];
-  const legacy = uzbekTexts({
-    units: content.units.filter(u => u.v1Level),
-    words: words.filter(w => w.v1Level),
-    stories: stories.filter(s => s.v1Level)
-  });
-  const known = new Set(legacy.flatMap(({ text }) => tokens(text)));
-  const confusable = { o: 'ö', ö: 'o', g: 'ğ', ğ: 'gv', v: 'ğ', s: 'ş', ş: 's', c: 'ç', ç: 'c' };
-  // Genuine distinct Uzbek lexical pairs differing by a single reformed letter.
-  const distinctPairs = new Set([
-    'böl:bol', 'bölsa:bolsa', 'çiqiş:çiqis', 'çöziş:çoziş', 'oç:öç', 'oğir:ogir',
-    'ol:öl', 'or:ör', 'oş:öş', 'ot:öt', 'oz:öz', 'qol:qöl', 'qöy:qoy', 'soğ:sog',
-    'sol:söl', 'sor:sör', 'toğ:tog', 'tol:töl', 'töliq:toliq', 'tor:tör', 'toz:töz',
-    'tur:tür', 'yöl:yol', 'yöq:yoq', 'boğ:bog', 'böş:boş', 'köp:kop', 'kör:kor',
-    'köz:koz', 'mö’jiza:mo’jiza', 'öq:oq', 'örin:orin', 'öt:ot', 'öz:oz', 'söz:soz',
-    'töğri:toğri', 'töla:tola', 'tölov:tolov', 'tört:tort', 'üşa:usa', 'yöqot:yoqot',
-    'çoğ:çog', 'şoş:sos', 'boşqa:bosqa', 'köça:koça', 'öçir:oçir', 'öğil:ogil',
-    'öqituvçi:oqituvçi', 'öşa:osa', 'söramoq:soramoq', 'töxtat:toxtat', 'yöriqnoma:yoriqnoma',
-    'birinçi:birinci', 'ikkinçi:ikkinci', 'uçinçi:uçinci', 'törtinçi:törtinci', 'beşinçi:beşinci'
-  ]);
-  const fresh = uzbekTexts({
-    units: content.units.filter(u => !u.v1Level),
-    words: words.filter(w => !w.v1Level),
-    stories: stories.filter(s => !s.v1Level),
+  const all = uzbekTexts({
+    units: content.units,
+    words,
+    stories,
+    dialogueReviewEntries,
+    copy,
+    path,
     stepDescriptions
   });
-  for (const { path: label, text } of fresh) {
-    for (const word of tokens(text)) {
-      if (known.has(word)) continue;
-      for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
-        for (const letter of confusable[match[0]]) {
-          const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
-          if (distinctPairs.has(word + ':' + neighbor) || distinctPairs.has(neighbor + ':' + word)) continue;
-          assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor);
-        }
+  const known = new Map();
+  for (const { path: label, text } of all) {
+    for (const word of tokens(text)) if (!known.has(word)) known.set(word, label);
+  }
+  const confusable = { o: 'ö', ö: 'o', g: 'ğ', ğ: 'gv', v: 'ğ', s: 'ş', ş: 's', c: 'ç', ç: 'c' };
+  // Only genuine pairs whose two spellings are both real Uzbek words present in the catalog.
+  const distinctPairs = new Set(['boş:böş', 'oçadi:öçadi', 'oz:öz']);
+  for (const [word, label] of known) {
+    for (const match of word.matchAll(/[oögğvsşcç]/gu)) {
+      for (const letter of confusable[match[0]]) {
+        const neighbor = word.slice(0, match.index) + letter + word.slice(match.index + 1);
+        if (distinctPairs.has(word + ':' + neighbor) || distinctPairs.has(neighbor + ':' + word)) continue;
+        assert.ok(!known.has(neighbor), label + ' Uzbek spelling: check ' + word + ' against ' + neighbor + ' (' + known.get(neighbor) + ')');
       }
     }
   }

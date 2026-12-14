@@ -20,7 +20,11 @@ import { newCourse, reviewQueue, searchText, seededRandom } from '../dist/engine
 import { nextPlacementQuestion, readingQuestions } from '../dist/practice.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { mergeProgress } from '../dist/progress-merge.mjs';
-import { accountKeys, guestKeys, loadAccountProgress } from '../dist/account-data.mjs';
+import {
+  accountKeys, clearAccountProgress, deleteAccountProgress, discardGuestProgress,
+  guestKeys, loadAccountProgress
+} from '../dist/account-data.mjs';
+import { CloudSync } from '../dist/cloud-sync.mjs';
 import { curriculumVersion, curriculumVersionHeader, v1ToV2Level } from '../dist/curriculum-version.mjs';
 import { progressEpoch, progressEpochHeader } from '../dist/learning-reset.mjs';
 import { vocabularyEntries } from '../dist/vocabulary.mjs';
@@ -118,15 +122,15 @@ test('Release Gate 2(a): open v1 tabs get 409 on GET and PUT /api/progress befor
     assert.equal(row.revision, 4);
     assert.equal(row.state_json, storedJson);
 
-    // Direct worker call with an instrumented DB verifies learners/learner_sessions are never queried on 409.
-    const queries = [];
+    // Direct cold-Worker call with an instrumented DB verifies ZERO D1 calls (not even ensureProgressReset) on 409.
+    let dbCalls = 0;
     const mockDb = {
-      async batch() { return []; },
+      batch() {
+        dbCalls++;
+        throw new Error('Unexpected D1 batch on stale curriculum version');
+      },
       prepare(sql) {
-        queries.push(sql);
-        if (sql.includes('learning_reset_events')) {
-          return { bind: () => ({ first: async () => ({ applied: 1 }), run: async () => ({ success: true }) }) };
-        }
+        dbCalls++;
         throw new Error('Unexpected D1 query on stale curriculum version: ' + sql);
       }
     };
@@ -137,7 +141,7 @@ test('Release Gate 2(a): open v1 tabs get 409 on GET and PUT /api/progress befor
       assert.equal(res.status, 409);
       assert.deepEqual(await res.json(), { error: 'Client update required', reloadRequired: true });
     }
-    assert.ok(queries.every(sql => sql.includes('learning_reset_events')));
+    assert.equal(dbCalls, 0);
 
     // Local browser storage isolation: Stage 5 seeds v3 from v2 without deleting v2,
     // and subsequent writes from an open v1 tab stay confined to v2 without corrupting v3.
@@ -288,26 +292,180 @@ test('Release Gate 2(c): simulated rollback to Stage 2 preserves offline v3 save
   assert.equal(rolledCourse.journey.level, 13, 'Stage 2 rollback never downgrades saved journey.level');
   assert.equal(rolledCourse.curriculumVersion, 2);
   assert.equal(stage2.checkpointKey(rolledCourse, 6), 'legacy-checkpoint-6');
-  // Learner earns a legacy checkpoint + completes a lesson during rollback and saves back to D1.
+  // Learner earns a legacy checkpoint + completes a lesson OFFLINE during rollback (local-only in v2, never synced to D1).
   rolledCourse.practiceBest[stage2.checkpointKey(rolledCourse, 6)] = 11;
   rolledCourse.best.memories = 100;
   const savedDuringRollback = stage2.validateState(rolledLoad.state);
+  storage.setItem('aytim.progress.v2.guest', JSON.stringify(savedDuringRollback));
   assert.equal(savedDuringRollback.courses['uz>en'].journey.level, 13);
   assert.equal(savedDuringRollback.courses['uz>en'].curriculumVersion, 2);
   assert.equal(storage.getItem(guestKeys.progress), offlineV3Json, 'Stage 2 never touches v3 offline storage');
 
-  // 3. Roll forward back to Stage 5: no double migration, and merging offline v3 + rollback D1 preserves everything.
-  const reloadedV3 = loadAccountProgress(storage, { user: null });
-  const merged = mergeProgress(syncedV2, reloadedV3.state, savedDuringRollback);
+  // 3. Roll forward back to Stage 5: even WITHOUT D1, loadAccountProgress merges local-only offline rollback work into v3.
+  const reloadedLocal = loadAccountProgress(storage, { user: null });
+  const localFinal = reloadedLocal.state.courses['uz>en'];
+  assert.equal(localFinal.curriculumVersion, 2);
+  assert.equal(localFinal.legacyUnlockedV1Level, 6);
+  assert.equal(localFinal.journey.level, 13);
+  assert.equal(localFinal.best['personal-milestones'], 100, 'offline v3 lesson survived rollback');
+  assert.equal(localFinal.best.memories, 100, 'local-only rollback lesson was not stranded in v2');
+  assert.equal(localFinal.practiceBest['legacy-checkpoint-6'], 11);
+  assert.equal(localFinal.practiceBest['checkpoint-12'], 10);
+  assert.deepEqual(localFinal.skills.writing.tests['13'], { attempts: 1, best: 4, total: 5, completed: 5 });
+
+  // Merging with a synced D1 rollback copy also remains idempotent and lossless.
+  const merged = mergeProgress(syncedV2, reloadedLocal.state, savedDuringRollback);
   const finalCourse = merged.courses['uz>en'];
-  assert.equal(finalCourse.curriculumVersion, 2);
-  assert.equal(finalCourse.legacyUnlockedV1Level, 6);
-  assert.equal(finalCourse.journey.level, 13);
-  assert.equal(finalCourse.best['personal-milestones'], 100, 'offline v3 lesson survived rollback');
-  assert.equal(finalCourse.best.memories, 100, 'lesson completed during rollback survived');
+  assert.equal(finalCourse.best['personal-milestones'], 100);
+  assert.equal(finalCourse.best.memories, 100);
   assert.equal(finalCourse.practiceBest['legacy-checkpoint-6'], 11);
-  assert.equal(finalCourse.practiceBest['checkpoint-12'], 10);
-  assert.deepEqual(finalCourse.skills.writing.tests['13'], { attempts: 1, best: 4, total: 5, completed: 5 });
+});
+
+test('Cutover first sync carries forward v2 sync baseline so concurrent edits keep 4 sessions and 40 XP', async () => {
+  const mf = new Miniflare(convertV4MiniflareOptions(workerOptions));
+  try {
+    await migrate(mf);
+    const db = await mf.getD1Database('DB');
+    const now = Date.now();
+    const token = 'c'.repeat(64);
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    const day = '2026-12-13';
+    const user = { telegramId: '800009', name: 'DualDevice' };
+
+    const baselineV1 = {
+      base: 'uz', target: 'en', transliterate: true,
+      courses: {
+        'uz>en': {
+          best: { greetings: 100 },
+          cards: {},
+          activityDays: { [day]: { seconds: 120, sessions: 2, xp: 20, lessons: ['greetings'], recalled: [] } },
+          journey: { level: 1, evidence: {}, recent: {}, lastActivity: null }
+        }
+      }
+    };
+    const deviceACloud = validateState({
+      ...baselineV1,
+      courses: {
+        'uz>en': {
+          ...baselineV1.courses['uz>en'],
+          best: { greetings: 100, 'polite-requests': 100 },
+          activityDays: { [day]: { seconds: 180, sessions: 3, xp: 30, lessons: ['greetings', 'polite-requests'], recalled: [] } }
+        }
+      }
+    });
+    const deviceBOfflineV1 = {
+      ...baselineV1,
+      courses: {
+        'uz>en': {
+          ...baselineV1.courses['uz>en'],
+          best: { greetings: 100, introductions: 100 },
+          activityDays: { [day]: { seconds: 180, sessions: 3, xp: 30, lessons: ['greetings', 'introductions'], recalled: [] } }
+        }
+      }
+    };
+
+    await db.batch([
+      db.prepare('CREATE TABLE IF NOT EXISTS learning_reset_events (epoch TEXT PRIMARY KEY, applied INTEGER NOT NULL DEFAULT 0)'),
+      db.prepare('INSERT OR REPLACE INTO learning_reset_events (epoch, applied) VALUES (?, 1)').bind(progressEpoch),
+      db.prepare('INSERT INTO learners (id, state_json, revision, created_at, updated_at) VALUES (?, ?, ?, ?, ?)')
+        .bind('dual-device', JSON.stringify(deviceACloud), 3, now, now),
+      db.prepare('INSERT INTO telegram_accounts (telegram_id, learner_id, display_name, created_at, last_login_at) VALUES (?, ?, ?, ?, ?)')
+        .bind(user.telegramId, 'dual-device', user.name, now, now),
+      db.prepare('INSERT INTO learner_sessions (token_hash, learner_id, expires_at, authenticated) VALUES (?, ?, ?, 1)')
+        .bind(tokenHash, 'dual-device', now + 86400000)
+    ]);
+
+    const store = memoryStorage([
+      ['aytim.progress.v2.telegram.' + user.telegramId, JSON.stringify(deviceBOfflineV1)],
+      ['aytim.cloud.v2.telegram.' + user.telegramId, JSON.stringify({
+        profileId: 'dual-device', revision: 2, snapshot: JSON.stringify(baselineV1)
+      })]
+    ]);
+
+    const loaded = loadAccountProgress(store, { user });
+    let state = loaded.state;
+    const sync = new CloudSync({
+      storage: store,
+      metadataKey: loaded.keys.metadata,
+      accountId: user.telegramId,
+      hasLocal: loaded.hasLocal,
+      getState: () => state,
+      applyState: next => { state = next; store.setItem(loaded.keys.progress, JSON.stringify(next)); },
+      fetcher: (path, options = {}) => {
+        const headers = new Headers(options.headers);
+        headers.set('Origin', 'https://aytim.test');
+        headers.set('Cookie', '__Host-aytim_session=' + token);
+        return mf.dispatchFetch('https://aytim.test' + path, { ...options, headers });
+      }
+    });
+    await sync.connect();
+    await sync.flush();
+
+    assert.equal(state.courses['uz>en'].activityDays[day].sessions, 4, 'both concurrent sessions preserved');
+    assert.equal(state.courses['uz>en'].activityDays[day].xp, 40, 'both concurrent XP increments preserved');
+    assert.equal(state.courses['uz>en'].best['polite-requests'], 100);
+    assert.equal(state.courses['uz>en'].best.introductions, 100);
+  } finally {
+    await mf.dispose();
+  }
+});
+
+test('Cutover storage lifecycle prevents v2 resurrection on claim/discard/sign-out/delete and preserves pending guest choice', () => {
+  const userA = { telegramId: '800011', name: 'Alice' };
+  const guestV1 = JSON.stringify({
+    base: 'uz', target: 'en', transliterate: true,
+    courses: { 'uz>en': { best: { greetings: 100 }, cards: {} } }
+  });
+  const accountV1 = JSON.stringify({
+    base: 'uz', target: 'en', transliterate: true,
+    courses: { 'uz>en': { best: { 'polite-requests': 100 }, cards: {} } }
+  });
+
+  // 1. Returning guest seeds v3, claims into account A, signs out -> guest starts empty while v2 rollback key remains intact.
+  const claimStore = memoryStorage([
+    ['aytim.progress.v2.guest', guestV1],
+    ['aytim.cloud.v2.guest', JSON.stringify({ profileId: 'guest-p1', revision: 1 })]
+  ]);
+  const seededGuest = loadAccountProgress(claimStore, { user: null });
+  assert.equal(seededGuest.state.courses['uz>en'].best.greetings, 100);
+  const claimed = loadAccountProgress(claimStore, { user: userA, profileId: 'guest-p1', importFromProfileId: 'guest-p1' });
+  assert.equal(claimed.migrated, true);
+  assert.equal(claimed.state.courses['uz>en'].best.greetings, 100);
+  assert.equal(claimStore.getItem('aytim.progress.v2.guest'), guestV1, 'v2 guest kept for rollback');
+  clearAccountProgress(claimStore, userA);
+  const guestAfterSignOut = loadAccountProgress(claimStore, { user: null });
+  assert.equal(guestAfterSignOut.hasLocal, false, 'claimed guest progress must not reappear after sign-out');
+  assert.deepEqual(guestAfterSignOut.state.courses, {});
+
+  // 2. Signed-out account does not resurrect stale v2 account copy on next load; deleting account removes v2 as well.
+  const accountStore = memoryStorage([
+    ['aytim.progress.v2.telegram.' + userA.telegramId, accountV1]
+  ]);
+  const loadedA = loadAccountProgress(accountStore, { user: userA });
+  assert.equal(loadedA.state.courses['uz>en'].best['polite-requests'], 100);
+  clearAccountProgress(accountStore, userA);
+  assert.equal(accountStore.getItem('aytim.progress.v2.telegram.' + userA.telegramId), accountV1, 'sign-out preserves v2 for rollback');
+  assert.equal(loadAccountProgress(accountStore, { user: userA }).hasLocal, false, 'sign-out does not resurrect v2 copy');
+  deleteAccountProgress(accountStore, userA);
+  assert.equal(accountStore.getItem('aytim.progress.v2.telegram.' + userA.telegramId), null, 'account deletion removes v2 copy');
+  assert.equal(accountStore.getItem(accountKeys(userA).progress), null);
+  assert.equal(loadAccountProgress(accountStore, { user: userA }).hasLocal, false);
+
+  // 3. Pending "keep guest progress?" choice stored in v2 survives upgrade even after session rotation, and discarding sticks.
+  const pendingStore = memoryStorage([
+    ['aytim.progress.v2.telegram.' + userA.telegramId, accountV1],
+    ['aytim.import.v2.telegram.' + userA.telegramId, 'guest-pending'],
+    ['aytim.progress.v2.guest', guestV1],
+    ['aytim.cloud.v2.guest', JSON.stringify({ profileId: 'guest-pending', revision: 2 })]
+  ]);
+  const prompted = loadAccountProgress(pendingStore, { user: userA });
+  assert.ok(prompted.guestState, 'pending v2 guest choice survives upgrade after session rotation');
+  assert.equal(prompted.guestState.courses['uz>en'].best.greetings, 100);
+  assert.equal(prompted.state.courses['uz>en'].best['polite-requests'], 100);
+  discardGuestProgress(pendingStore, userA);
+  assert.equal(loadAccountProgress(pendingStore, { user: userA }).guestState, null, 'discarded guest choice stays dismissed');
+  assert.equal(loadAccountProgress(pendingStore, { user: null }).hasLocal, false, 'discarded guest copy does not return');
+  assert.equal(pendingStore.getItem('aytim.progress.v2.guest'), guestV1, 'v2 guest still preserved for rollback');
 });
 
 test('Release Gate 2(d): Telegram graded review starts from raw v1 D1 JSON on upward-moved opinions words and commits cleanly', async () => {
@@ -400,6 +558,18 @@ test('Release Gate 2(d): Telegram graded review starts from raw v1 D1 JSON on up
     assert.equal(saved.legacyUnlockedV1Level, 6);
     assert.equal(saved.journey.level, 13);
     assert.equal(saved.cards[round.entries[0]].step, 0, 'reviewed upward-moved L16 card advanced to step 0');
+
+    // Telegram story rotation for this returning v1 L6 learner (now L13) still includes grandfathered higher-level stories.
+    const rotatedStories = new Set();
+    for (let i = 0; i < 5; i++) {
+      assert.equal((await post({ message: { chat, from, text: '/stories' } })).status, 200);
+      const storySession = await db.prepare(
+        'SELECT story_id FROM bot_story_sessions WHERE telegram_id = ? ORDER BY created_at DESC, message_id DESC LIMIT 1'
+      ).bind('900042').first();
+      assert.ok(storySession?.story_id);
+      rotatedStories.add(storySession.story_id);
+    }
+    assert.deepEqual([...rotatedStories].sort(), ['clinic-route', 'keys', 'old-photo', 'rain-barrel', 'route-home']);
   } finally {
     globalThis.fetch = originalFetch;
     await mf.dispose();
@@ -568,4 +738,41 @@ test('Release Gate 2(f): 20-level catalog, reading bands, Russian stress, expand
       }
     }
   }
+  const byPhraseId = new Map(phrases.map(item => [item.id, item]));
+  const idsFor = (bank, sentence, code) => {
+    const remaining = [...bank.expected];
+    return tileWords(sentence, code).map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
+  };
+  for (const [id, code, sentence] of [
+    ['returns-and-exchanges-3', 'en', 'Can I get my money back if this device doesn’t work properly?'],
+    ['technical-troubleshooting-1', 'ru', 'На экране появляется сообщение об ошибке всякий раз, когда я открываю общий файл.'],
+    ['technical-troubleshooting-1', 'uz', 'Har safar umumiy faylni oçganimda, ekranda xatolik xabari çiqadi.'],
+    ['banking-and-bills-5', 'de', 'Prüfen Sie bitte die Kontonummer noch einmal, bevor Sie die Überweisung bestätigen.'],
+    ['banking-and-bills-5', 'ar', 'من فضلك، تحقّق من رقم الحساب مرّة أخرى قبل تأكيد التحويل.'],
+    ['banking-and-bills-5', 'tr', 'Lütfen havaleyi onaylamadan önce hesap numarasını bir kez daha kontrol edin.'],
+    ['personal-milestones-3', 'uz', 'Marosim biz zalga yetib borganimizda allaqaçon boşlangan edi.'],
+    ['personal-milestones-3', 'tr', 'Tören salona vardığımızda çoktan başlamıştı.'],
+    ['trends-and-data-1', 'uz', 'Qatnaşuv ötgan çorakda ön beş foizga oşdi.'],
+    ['weighing-pros-and-cons-5', 'uz', 'Işonçlilik uzoq muddatda kiçik tejamkorlikdan ustun turadi.'],
+    ['weighing-pros-and-cons-5', 'tr', 'Güvenilirlik uzun vadede baştaki küçük bir tasarruftan ağır basar.'],
+    ['cultural-traditions-2', 'ru', 'Семьи готовятся неделями, хотя праздник длится всего два дня.'],
+    ['cultural-traditions-2', 'tr', 'Aileler bayram yalnızca iki gün sürse de haftalarca hazırlanır.'],
+    ['cultural-traditions-2', 'uz', 'Oilalar, bayram atigi ikki kun davom etsa ham, haftalab tayyorlanadi.'],
+    ['cultural-traditions-2', 'ar', 'تستعدّ العائلات لأسابيع رغم أنّ المهرجان يستمرّ يومين فقط.'],
+    ['register-switching-4', 'en', 'For an external partner, that wording sounds a bit abrupt.'],
+    ['register-switching-4', 'tr', 'Dış bir iş ortağı için bu ifade biraz sert geliyor.'],
+    ['register-switching-4', 'uz', 'Taşqi hamkor uçun bu ifoda biroz keskin eşitiladi.'],
+    ['technical-troubleshooting-3', 'de', 'Erst nachdem das neueste Software-Update installiert wurde, tritt das Problem auf.']
+  ]) {
+    const bank = makeWordBank(byPhraseId.get(id), code, seededRandom(17));
+    const ids = idsFor(bank, sentence, code);
+    assert.equal(wordBankMatches(bank, ids), true, id + ' ' + code + ' natural order');
+    assert.equal(wordBankMatches(bank, ids, { allowAlternatives: false }), false, id + ' ' + code + ' exact dictation');
+  }
+  const tt3Bank = makeWordBank(byPhraseId.get('technical-troubleshooting-3'), 'de', seededRandom(17));
+  assert.equal(
+    wordBankMatches(tt3Bank, idsFor(tt3Bank, 'Nachdem das neueste Software-Update installiert wurde, tritt das Problem erst auf.', 'de')),
+    false,
+    'unnatural German erst order must be rejected'
+  );
 });
