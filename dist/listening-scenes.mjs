@@ -536,10 +536,10 @@ export const listeningScenes = Object.freeze([
         phrase('Juma soat ön', 'Friday at ten', 'Пятница в десять', 'الجمعة في العاشرة', 'Cuma saat on', 'Freitag um zehn', 'Al-jumuʿatu fī al-ʿāshira')
       ),
       question('inference',
-        phrase('Klinika Timurga qaçon qönğiroq qilişi ma’qul?', 'When is the best time for the clinic to return Timur’s call?', 'Когда клинике лучше всего перезвонить Тимуру?', 'متى يفضّل أن تعاود العيادة الاتصال بتيمور؟', 'Kliniğin Timur’u ne zaman geri araması uygun olur?', 'Wann sollte die Klinik Timur am besten zurückrufen?', 'Matā yufaḍḍalu an tuʿāwida al-ʿiyādatu al-ittiṣāla bi-Tīmūr?'),
-        phrase('Soat beşdan keyin', 'After five o’clock', 'После пяти часов', 'بعد الساعة الخامسة', 'Saat beşten sonra', 'Nach siebzehn Uhr', 'Baʿda as-sāʿati al-khāmisa'),
-        phrase('Seşanba soat uçda', 'During his Tuesday meeting', 'Во вторник в три часа', 'في الثالثة يوم الثلاثاء', 'Salı saat üçte', 'Am Dienstag um drei', 'Fī ath-thālithati yawma ath-thulāthāʾ'),
-        phrase('Faqat şanba kuni', 'Only on Saturday morning', 'Только в субботу утром', 'صباح السبت فقط', 'Sadece cumartesi sabahı', 'Erst am Samstagmorgen', 'Ṣabāḥa as-sabti faqaṭ')
+        phrase('Timurning çorşanba kungi qabuli nega hali tasdiqlanmagan?', 'Why isn’t Timur’s Wednesday appointment confirmed yet?', 'Почему запись Тимура на среду ещё не подтверждена?', 'لماذا لم يُؤكَّد موعد تيمور يوم الأربعاء بعد؟', 'Timur’un çarşamba randevusu neden henüz onaylanmadı?', 'Warum ist Timurs Termin am Mittwoch noch nicht bestätigt?', 'Limādhā lam yuʾakkad mawʿidu Tīmūra yawma al-arbiʿāʾi baʿd?'),
+        phrase('U ovozli xabar qoldirdi va klinikadan javob kutyapti', 'He left a voicemail and is waiting for the clinic to call back', 'Он оставил голосовое сообщение и ждёт обратного звонка', 'ترك رسالة صوتية وينتظر أن تتّصل به العيادة', 'Sesli mesaj bıraktı ve klinikten geri arama bekliyor', 'Er hat eine Nachricht hinterlassen und wartet auf den Rückruf', 'Taraka risālatan ṣawtiyyatan wa-yantaẓiru an tattaṣila bihi al-ʿiyāda'),
+        phrase('Klinika çorşanba kunlari işlamaydi', 'The clinic is closed on Wednesdays', 'Клиника не работает по средам', 'العيادة مغلقة أيّام الأربعاء', 'Klinik çarşamba günleri kapalı', 'Die Klinik hat mittwochs geschlossen', 'Al-ʿiyādatu mughlaqatun ayyāma al-arbiʿāʾ'),
+        phrase('U qaysi kun qulayligini aytişni unutdi', 'He forgot to mention a day that works for him', 'Он забыл назвать удобный для себя день', 'نسي أن يذكر يومًا مناسبًا له', 'Uygun olduğu günü söylemeyi unuttu', 'Er hat vergessen, einen passenden Tag zu nennen', 'Nasiya an yadhkura yawman munāsiban lah')
       )
     ]
   },
@@ -821,10 +821,10 @@ export const listeningScenes = Object.freeze([
         phrase('Soat beşda', 'At five in the evening', 'В пять вечера', 'في الخامسة مساءً', 'Akşam beşte', 'Um fünf Uhr abends', 'Fī al-khāmisati masāʾan')
       ),
       question('inference',
-        phrase('Xonadon egasi ustaga oldindan nima yuborgan?', 'What had the tenant already sent the technician?', 'Что арендатор уже успел отправить мастеру?', 'ماذا أرسل المستأجر للفنّيّ من قبل؟', 'Kiracı teknisyene önceden ne göndermiş?', 'Was hatte der Mieter dem Techniker bereits geschickt?', 'Mādhā arsala al-mustaʾjiru lil-fanniyyi min qabl?'),
-        phrase('Nosozlik suratini', 'A photo of the fault', 'Фотографию поломки', 'صورة للعطل', 'Arızanın fotoğrafını', 'Ein Foto des Schadens', 'Ṣūratan lil-ʿuṭl'),
-        phrase('Bank ötkazmasi çekini', 'A bank transfer receipt', 'Квитанцию об оплате', 'إيصال تحويل بنكيّ', 'Banka havalesi dekontunu', 'Eine Überweisungsquittung', 'Īṣāla taḥwīlin bankiyy'),
-        phrase('Ijara şartnomasi nusxasini', 'A copy of the rental lease', 'Копию договора аренды', 'نسخة من عقد الإيجار', 'Kira sözleşmesi kopyasını', 'Eine Kopie des Mietvertrags', 'Nuskhatan min ʿaqdi al-ījār')
+        phrase('Ta’mir boşlanişidan oldin xonadon egasi nima qilişi kerak?', 'What should the tenant do before the repair begins?', 'Что арендатору стоит сделать до начала ремонта?', 'ماذا ينبغي للمستأجر أن يفعل قبل بدء الإصلاح؟', 'Kiracı onarım başlamadan önce ne yapmalı?', 'Was sollte der Mieter tun, bevor die Reparatur beginnt?', 'Mādhā yanbaghī lil-mustaʾjiri an yafʿala qabla badʾi al-iṣlāḥ?'),
+        phrase('Taxminiy xarajatni köriş uçun elektron poçtasini tekşirişi', 'Check their email to review the repair cost estimate', 'Проверить почту, чтобы посмотреть смету ремонта', 'مراجعة البريد الإلكترونيّ للاطّلاع على تقدير التكلفة', 'Tahmini onarım maliyetini görmek için e-postasını kontrol etmeli', 'Seine E-Mails prüfen, um den Kostenvoranschlag zu lesen', 'Murājaʿatu al-barīdi al-iliktrūniyyi lil-iṭṭilāʿi ʿalā taqdīri at-taklifa'),
+        phrase('Ertagaça ehtiyot qismni özi sotib olişi', 'Buy the spare part themselves before tomorrow', 'Самостоятельно купить нужную запчасть до завтра', 'شراء القطعة المطلوبة بنفسه قبل الغد', 'Yarına kadar yedek parçayı kendisi satın almalı', 'Das Ersatzteil bis morgen selbst besorgen', 'Shirāʾu al-qiṭʿati al-maṭlūbati bi-nafsihi qabla al-ghad'),
+        phrase('Nosozlikning yana bir suratini yuborişi', 'Send a second photo because the first was unclear', 'Прислать ещё одно фото, потому что первое нечёткое', 'إرسال صورة ثانية لأنّ الأولى لم تكن واضحة', 'İlk fotoğraf net olmadığı için ikinci bir fotoğraf göndermeli', 'Ein zweites Foto schicken, da das erste unklar war', 'Irsālu ṣūratin thāniyatin li-anna al-ūlā lam takun wāḍiḥa')
       )
     ]
   },

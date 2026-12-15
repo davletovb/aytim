@@ -3182,7 +3182,9 @@ export const alternativeOrders = {
   'dialogue-internet-and-devices-2': {
     uz: [
       'Albatta, hoziroq veb-manzilni elektron poçtangizga yuboraman.',
-      'Albatta, elektron poçtangizga veb-manzilni hoziroq yuboraman.'
+      'Albatta, hoziroq elektron poçtangizga veb-manzilni yuboraman.',
+      'Albatta, elektron poçtangizga veb-manzilni hoziroq yuboraman.',
+      'Albatta, veb-manzilni elektron poçtangizga hoziroq yuboraman.'
     ],
     en: ['I’ll email you the web address right away, of course.'],
     ru: [
@@ -3192,6 +3194,7 @@ export const alternativeOrders = {
     ar: ['بالطبع، سأرسل لك حالًا عنوان الموقع عبر البريد الإلكترونيّ.'],
     tr: [
       'Elbette, hemen web adresini e-postanıza gönderiyorum.',
+      'Elbette, hemen e-postanıza web adresini gönderiyorum.',
       'Elbette, web adresini e-postanıza hemen gönderiyorum.'
     ],
     de: ['Gern, ich schicke Ihnen sofort die Webadresse per E-Mail.']

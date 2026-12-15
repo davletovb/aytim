@@ -207,17 +207,25 @@ function gapQuestion(entry, group, index, base, target, random = Math.random, co
   };
 }
 
+// Map every reviewable entry ID to its eligible distractor pool.
+// Checkpoint transfer entries use their level's ordinary lesson phrases so
+// unencountered checkpoint sentences never leak into mixed practice distractors.
 const questionGroups = new Map(path.flatMap(step => [
-  ...step.units.map(unit => unit.phrases),
-  ...step.wordGroups.map(group => group.words)
-]).flatMap(entries => entries.map(entry => [entry.id, entries])));
+  ...step.units.flatMap(unit => unit.phrases.map(entry => [entry.id, unit.phrases])),
+  ...step.units.flatMap(unit => lessonExchanges(unit)
+    .map(({ reply }) => reply)
+    .filter(entry => entry.id.startsWith('dialogue-'))
+    .map(entry => [entry.id, unit.phrases])),
+  ...step.wordGroups.flatMap(group => group.words.map(entry => [entry.id, group.words])),
+  ...(checkpointTransfer[step.level] ?? []).map(entry => [entry.id, step.phrases])
+]));
 
 export function practiceSkill(mode) {
   if (mode === 'listen') return 'listening';
   return 'recognition';
 }
 
-export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id), context = {}) {
+export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id) ?? path[(entry?.level ?? 1) - 1]?.phrases, context = {}) {
   if (!['translation', 'words', 'gap', 'listen'].includes(mode)) {
     throw new RangeError('Unknown practice question mode');
   }
@@ -346,7 +354,13 @@ export function checkpointQuestions(level, base, target, random = Math.random, c
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'
     ? writingQuestion(unit, entry, base, target, random, levelPool)
     : practiceQuestion(task, entry, index, base, target, random, unit.phrases, context));
-  for (const [transferIndex, entry] of shuffled(transferPool, random).slice(0, transferCount).entries()) {
+  // Prefer untested checkpoint transfer sentences on retries until the level pool is exhausted.
+  const seenTransfer = course?.cards ?? {};
+  const chosenTransfer = [
+    ...shuffled(transferPool.filter(entry => !seenTransfer[entry.id]), random),
+    ...shuffled(transferPool.filter(entry => seenTransfer[entry.id]), random)
+  ].slice(0, transferCount);
+  for (const [transferIndex, entry] of chosenTransfer.entries()) {
     questions.push({
       ...practiceQuestion('translation', entry, transferIndex, base, target, random, transferPool, context),
       transfer: true

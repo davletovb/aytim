@@ -136,16 +136,19 @@ const interchangeableGroups = {
     ['можем', 'можно'],
     ['давай', 'давайте'],
     ['нужно', 'надо'],
-    ['возможно', 'может']
+    ['возможно', 'может'],
+    ['о', 'про']
   ],
   tr: [
     ['gerek', 'lazım', 'gerekir', 'gerekiyor'],
     ['olur', 'olabilir', 'olurdu'],
-    ['bence', 'sanırım']
+    ['bence', 'sanırım'],
+    ['hakkında', 'konusunda']
   ],
   uz: [
     ['kerak', 'lozim', 'zarur'],
-    ['böladi', 'bölardi', 'mumkin']
+    ['böladi', 'bölardi', 'mumkin'],
+    ['haqida', 'borasida']
   ],
   ar: [
     ['يمكن', 'ممكن'],
@@ -280,6 +283,17 @@ function prepareContrastTarget(targetWords, target) {
     }
   }
   const hasConditionalIf = target === 'en' && normSet.has('if');
+  if (target === 'en') {
+    if (normSet.has('agree') || normSet.has('agrees') || normSet.has('agreed')) {
+      if (normSet.has('on')) blocked.add('about');
+      if (normSet.has('about')) blocked.add('on');
+    }
+    if (normSet.has('appointment') || normSet.has('reservation') || normSet.has('booking')) {
+      if (normSet.has('on')) blocked.add('for');
+      if (normSet.has('for')) blocked.add('on');
+    }
+    if (normSet.has('within')) blocked.add('in');
+  }
   const cores = target === 'ar' ? new Set(norms.map(arabicNominalCore).filter(Boolean)) : null;
   const verbStems = target === 'ar' ? new Set(norms.map(arabicVerbStem).filter(Boolean)) : null;
   const targetGroups = new Set();

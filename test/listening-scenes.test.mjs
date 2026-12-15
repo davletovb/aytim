@@ -6,8 +6,9 @@ import { words } from '../dist/words.mjs';
 import { stories } from '../dist/stories.mjs';
 import { lessonExchanges } from '../dist/dialogues.mjs';
 import { newCourse, recordPractice, reviewQueue, searchText, seededRandom, sentencePunctuationClass } from '../dist/engine.mjs';
-import { checkpointPassMark, path } from '../dist/journey.mjs';
-import { checkpointQuestions } from '../dist/practice.mjs';
+import { checkpointPassMark, lessonUnlocked, nextActivity, path } from '../dist/journey.mjs';
+import { checkpointQuestions, mixedQuestions } from '../dist/practice.mjs';
+import { validateState } from '../dist/progress-data.mjs';
 import { checkpointTransfer, checkpointTransferEntries } from '../dist/checkpoint-transfer.mjs';
 import { buildListeningSceneQuestions, listeningScenes, listeningScenesByLevel } from '../dist/listening-scenes.mjs';
 import { createSkillRound, guidedResponseLevel } from '../dist/skill-lab.mjs';
@@ -199,6 +200,122 @@ test('Stage 6.1: checkpoint transfer pool provides 80 unseen level-aligned items
   }
   assert.deepEqual(unstressed, [], 'zero unstressed Russian tokens in checkpoint transfer entries');
 
+  // Transfer items use taught English vocabulary up to each item's level (allowing inflection).
+  const enTokens = s => [...String(s).toLowerCase().replace(/[’']/g, "'").matchAll(/[a-z]+/g)].map(m => m[0]);
+  const enIrreg = {
+    going: 'go', got: 'get', gotten: 'get', paid: 'pay', sent: 'send', broke: 'break', broken: 'break',
+    bought: 'buy', left: 'leave', made: 'make', took: 'take', taken: 'take', came: 'come', went: 'go',
+    gone: 'go', knew: 'know', known: 'know', kept: 'keep', met: 'meet', wrote: 'write', written: 'write',
+    brought: 'bring', felt: 'feel', told: 'tell', found: 'find', heard: 'hear', began: 'begin',
+    begun: 'begin', spoke: 'speak', spoken: 'speak', ran: 'run', sat: 'sit', stood: 'stand', held: 'hold',
+    gave: 'give', given: 'give', saw: 'see', seen: 'see', ate: 'eat', eaten: 'eat', drank: 'drink',
+    drunk: 'drink', grew: 'grow', grown: 'grow', lost: 'lose', chose: 'choose', chosen: 'choose',
+    spent: 'spend', said: 'say', better: 'good', best: 'good', worse: 'bad', worst: 'bad',
+    more: 'much', most: 'much', less: 'little', least: 'little', children: 'child', people: 'person',
+    earlier: 'early', easier: 'easy', busier: 'busy', friendlier: 'friendly', sunnier: 'sunny',
+    quieter: 'quiet', healthier: 'healthy', happier: 'happy', heavier: 'heavy', cheaper: 'cheap',
+    faster: 'fast', slower: 'slow', smaller: 'small', larger: 'large', closer: 'close', safer: 'safe',
+    fresher: 'fresh', simpler: 'simple', clearer: 'clear', warmer: 'warm', cooler: 'cool', shorter: 'short',
+    longer: 'long', higher: 'high', lower: 'low', older: 'old', newer: 'new', stronger: 'strong',
+    later: 'late', sooner: 'soon', fell: 'fall', fallen: 'fall', built: 'build', caught: 'catch',
+    taught: 'teach', thought: 'think', understood: 'understand', forgot: 'forget', forgotten: 'forget',
+    wore: 'wear', worn: 'wear', drove: 'drive', driven: 'drive', slept: 'sleep', won: 'win', meant: 'mean',
+    led: 'lead', drew: 'draw', drawn: 'draw', proven: 'prove', proved: 'prove', shown: 'show',
+    freely: 'free', quickly: 'quick', slowly: 'slow', clearly: 'clear', quietly: 'quiet',
+    separately: 'separate', directly: 'direct', monthly: 'month', daily: 'day', weekly: 'week'
+  };
+  const enForms = w => {
+    const out = new Set([w]);
+    if (enIrreg[w]) out.add(enIrreg[w]);
+    if (w.endsWith('ies') && w.length > 4) out.add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ied') && w.length > 4) out.add(w.slice(0, -3) + 'y');
+    if (w.endsWith('ing') && w.length > 4) {
+      const b = w.slice(0, -3);
+      out.add(b); out.add(b + 'e');
+      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
+    }
+    if (w.endsWith('ed') && w.length > 3) {
+      const b = w.slice(0, -2);
+      out.add(b); out.add(b + 'e');
+      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
+    }
+    if (w.endsWith('es') && w.length > 3) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); }
+    if (w.endsWith('s') && w.length > 3) out.add(w.slice(0, -1));
+    return [...out];
+  };
+  const enStop = new Set(['a', 'an', 'the', 'and', 'or', 'but', 'if', 'of', 'in', 'on', 'at', 'to', 'for', 'with',
+    'by', 'from', 'as', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does',
+    'did', 'will', 'would', 'can', 'could', 'may', 'might', 'must', 'shall', 'should', 'i', 'you', 'he', 'she', 'it',
+    'we', 'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'its', 'our', 'their', 'this', 'that',
+    'these', 'those', 'not', 'no', 'so', 'up', 'out', 'into', 'then', 'than', 'too', 'very', 'just', 'also', 'yet',
+    'still', 'even', 'all', 'both', 'each', 'every', 'some', 'any', 'more', 'most', 'much', 'many', 'few', 'other',
+    'another', 'when', 'where', 'who', 'what', 'which', 'how', 'why', 'while', 'though', 'although', 'because',
+    'since', 'before', 'after', 'until', 'during', 'without', 'within', 'about', 'over', 'under', 'through',
+    'between', 'there', 'here', 'don', 'doesn', 'didn', 'won', 'isn', 'aren', 'wasn', 'weren', 'haven', 'hasn',
+    'couldn', 'wouldn', 'shouldn', 'let']);
+  const untaughtTransfer = [];
+  for (let level = 1; level <= 20; level++) {
+    const taught = new Set();
+    const addTaught = text => { for (const w of enTokens(text)) for (const f of enForms(w)) taught.add(f); };
+    for (const u of units.filter(u => u.level <= level)) for (const p of u.phrases) addTaught(p.text.en);
+    for (const w of words.filter(w => w.level <= level)) addTaught(w.text.en);
+    for (const entry of checkpointTransfer[level]) {
+      for (const w of enTokens(entry.text.en)) {
+        if (enStop.has(w) || w.length <= 2) continue;
+        if (!enForms(w).some(f => taught.has(f))) untaughtTransfer.push(entry.id + ':' + w);
+      }
+    }
+  }
+  assert.deepEqual(untaughtTransfer, [], 'checkpoint transfer items use only taught English vocabulary');
+
+  // Checkpoint retries prefer untested transfer IDs until the level's 4-item pool is exhausted.
+  for (let level = 1; level <= 20; level++) {
+    const retryCourse = newCourse();
+    retryCourse.journey = { level, evidence: {}, recent: {}, lastActivity: null };
+    const first = checkpointQuestions(level, 'uz', 'en', seededRandom(level), retryCourse);
+    const firstIds = first.filter(q => q.transfer).map(q => q.entry.id);
+    recordPractice(retryCourse, first.map(q => ({ id: q.entry.id, correct: true })), 1000);
+    const retry = checkpointQuestions(level, 'uz', 'en', seededRandom(level + 100), retryCourse);
+    const retryIds = retry.filter(q => q.transfer).map(q => q.entry.id);
+    assert.deepEqual(retryIds.filter(id => firstIds.includes(id)), [],
+      `Level ${level} retry repeated tested transfer IDs: ${firstIds} vs ${retryIds}`);
+  }
+
+  // Save -> reload -> Continue after passing Level 20 with one missed transfer card must never crash
+  // and must never leak unencountered checkpoint transfer items into mixed-practice distractors.
+  const transferIds = new Set(checkpointTransferEntries.map(e => e.id));
+  const now = 10_000_000;
+  const doneCourse = newCourse();
+  doneCourse.journey = { level: 20, evidence: {}, recent: {}, lastActivity: null };
+  for (const unit of units) doneCourse.best[unit.id] = 100;
+  doneCourse.storyBest = Object.fromEntries(stories.map(story => [story.id, 100]));
+  doneCourse.practiceBest = Object.fromEntries(
+    Array.from({ length: 20 }, (_, i) => ['checkpoint-' + (i + 1), i === 19 ? 11 : 12])
+  );
+  recordPractice(doneCourse, [{ id: 'transfer-20-1', correct: false }], now - 1000);
+  const reloadedState = validateState(JSON.parse(JSON.stringify({
+    base: 'uz', target: 'en', courses: { 'uz>en': doneCourse }
+  })));
+  const reloadedCourse = reloadedState.courses['uz>en'];
+  assert.equal(nextActivity(reloadedCourse, now).type, 'mixed');
+  for (const base of codes) {
+    for (const target of codes.filter(c => c !== base)) {
+      const qs = mixedQuestions(reloadedCourse, base, target, seededRandom(7), now);
+      assert.equal(qs.length, 6, `${base}->${target} mixed practice returns 6 questions`);
+      const transferQ = qs.find(q => q.entry.id === 'transfer-20-1');
+      assert.ok(transferQ, `${base}->${target} includes due transfer-20-1`);
+      for (const q of qs) {
+        const leaked = (q.options ?? []).filter(opt => opt.id !== 'transfer-20-1' && transferIds.has(opt.id));
+        assert.deepEqual(leaked, [], `${base}->${target} leaked unencountered transfer items into mixed practice`);
+      }
+    }
+  }
+  // Due dialogue-only replies from guided writing also work cleanly in mixed practice.
+  const dlgCourse = newCourse();
+  dlgCourse.journey = { level: 8, evidence: {}, recent: {}, lastActivity: null };
+  recordPractice(dlgCourse, [{ id: 'dialogue-directions-1', correct: false }], now - 1000);
+  assert.equal(mixedQuestions(dlgCourse, 'uz', 'en', seededRandom(3), now).length, 6);
+
   // Missed transfer item enters spaced repetition cleanly and browser audioEntries includes transfer items.
   const course = newCourse();
   course.journey = { level: 11, evidence: {}, recent: {}, lastActivity: null };
@@ -269,7 +386,9 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['work-3', 'ar', ['يمكنكم']],
     ['formal-requests-4', 'ar', ['أطلب']],
     ['changing-plans-5', 'ar', ['نلتقي']],
-    ['decisions-6', 'ar', ['يمكننا']]
+    ['decisions-6', 'ar', ['يمكننا']],
+    ['appointment-1', 'en', ['for']],
+    ['synthesizing-viewpoints-1', 'en', ['about']]
   ];
   for (const [id, lang, banned] of modalChecks) {
     let entry, unit;
@@ -278,12 +397,22 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
       if (entry) { unit = u; break; }
     }
     const step = path[unit.level - 1];
-    for (let seed = 1; seed <= 50; seed++) {
+    for (let seed = 1; seed <= 60; seed++) {
       const bank = makeWordBank(entry, lang, seededRandom(seed), unit.phrases, { levelPool: step.phrases });
       const extras = bank.tray.filter(t => t.id.startsWith('x')).map(t => t.text.toLowerCase());
       for (const word of banned) {
         assert.equal(extras.includes(word), false, `${id} (${lang}) seed ${seed} offered interchangeable "${word}"`);
       }
+    }
+  }
+  // Verify generated checkpoint writing banks never offer competing prepositions on L9 appointment-1 or L20 synthesizing-viewpoints-1.
+  for (const [level, id, banned] of [[9, 'appointment-1', 'for'], [20, 'synthesizing-viewpoints-1', 'about']]) {
+    for (let seed = 1; seed <= 60; seed++) {
+      const qs = checkpointQuestions(level, 'uz', 'en', seededRandom(seed));
+      const writeQ = qs.find(q => q.task === 'write' && q.entry.id === id);
+      if (!writeQ) continue;
+      const extras = writeQ.wordBank.tray.filter(t => t.id.startsWith('x')).map(t => t.text.toLowerCase());
+      assert.equal(extras.includes(banned), false, `L${level} checkpoint ${id} seed ${seed} offered "${banned}"`);
     }
   }
 
@@ -297,7 +426,8 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.ok(extrasDe.some(tile => morphologicalContrastScore(tile.text, expectedWordsDe, 'de') >= 2),
     'expected Level 8+ German morphological distractor, got: ' + extrasDe.map(t => t.text).join(', '));
 
-  // Guided prompt-response writing (task: 'respond') stays off below Level 8 and alternates reviewed replies at Level 8+.
+  // Guided prompt-response writing (task: 'respond') stays off below Level 8, never draws from locked lessons,
+  // and alternates reviewed replies when lessons are unlocked at Level 8+.
   assert.equal(guidedResponseLevel, 8);
   for (const unit of units.filter(u => u.level >= guidedResponseLevel)) {
     const reviewedExchanges = lessonExchanges(unit).filter(({ reply }) => reviewedRespondReplyIds.has(reply.id));
@@ -308,9 +438,29 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   const r7 = createSkillRound('writing', c7, 'uz', 'en', true, seededRandom(5));
   assert.equal(r7.tasks.filter(t => t.task === 'respond').length, 0);
 
+  // Across all 30 directions and Levels 8-20 with current level untouched, zero respond tasks come from locked lessons.
+  for (let level = 8; level <= 20; level++) {
+    const untouched = newCourse();
+    untouched.journey = { level, evidence: {}, recent: {}, lastActivity: null };
+    for (const u of units.filter(u => u.level < level)) untouched.best[u.id] = 100;
+    for (const base of codes) {
+      for (const target of codes.filter(c => c !== base)) {
+        const round = createSkillRound('writing', untouched, base, target, false, seededRandom(level));
+        assert.equal(round.tasks.length, 5);
+        for (const task of round.tasks.filter(t => t.task === 'respond')) {
+          const unit = units.find(u => u.id === task.unitId);
+          assert.equal(lessonUnlocked(untouched, unit), true,
+            `L${level} ${base}->${target} drew locked respond unit ${task.unitId}`);
+        }
+      }
+    }
+  }
+
+  // With the current level's lessons unlocked, Level 8+ writing rounds alternate 2 respond + 3 write tasks.
   for (const level of [8, 12, 16, 20]) {
     const course = newCourse();
     course.journey = { level, evidence: {}, recent: {}, lastActivity: null };
+    for (const u of path[level - 1].units) course.best[u.id] = 100;
     const round = createSkillRound('writing', course, 'uz', 'de', true, seededRandom(level));
     assert.equal(round.tasks.length, 5);
     const responds = round.tasks.filter(t => t.task === 'respond');
@@ -320,6 +470,7 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     for (const task of responds) {
       const unit = units.find(u => u.id === task.unitId);
       const exchanges = lessonExchanges(unit);
+      assert.equal(lessonUnlocked(course, unit), true);
       assert.ok(reviewedRespondReplyIds.has(task.entry.id), task.entry.id + ' is reviewed');
       assert.ok(exchanges.some(ex => ex.cue.id === task.cue.id && ex.reply.id === task.entry.id));
       assert.equal(wordBankMatches(task.wordBank, task.wordBank.expected.map(t => t.id)), true);
@@ -348,6 +499,9 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['invitations-and-replies-2', 'ru', 'Конечно, приду завтра.'],
     ['renting-an-apartment-2', 'ru', 'Вода включена, но отдельно оплачивается электричество.'],
     ['dialogue-shopping-1', 'tr', 'Depoya sizin için bakayım.'],
+    ['dialogue-internet-and-devices-2', 'uz', 'Albatta, hoziroq elektron poçtangizga veb-manzilni yuboraman.'],
+    ['dialogue-internet-and-devices-2', 'uz', 'Albatta, veb-manzilni elektron poçtangizga hoziroq yuboraman.'],
+    ['dialogue-internet-and-devices-2', 'tr', 'Elbette, hemen e-postanıza web adresini gönderiyorum.'],
     ['dialogue-instructions-1', 'ar', 'بالتأكيد، سأشرح ذلك لك خطوةً بخطوة.'],
     ['dialogue-short-update-1', 'ru', 'Конечно, я внесу в повестку дня ваше сообщение.'],
     ['dialogue-short-update-1', 'uz', 'Albatta, kun tartibiga xabaringizni qöşib qöyaman.'],
