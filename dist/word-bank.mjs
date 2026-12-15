@@ -115,6 +115,7 @@ const interchangeableGroups = {
   en: [
     ['can', 'could', 'may', 'might'],
     ['will', 'would'],
+    ['agree', 'agreed'],
     ['maybe', 'perhaps'],
     ['start', 'begin']
   ],
@@ -133,12 +134,13 @@ const interchangeableGroups = {
     ['можете', 'можно'],
     ['могу', 'можно'],
     ['можем', 'можно'],
+    ['давай', 'давайте'],
     ['нужно', 'надо'],
     ['возможно', 'может']
   ],
   tr: [
     ['gerek', 'lazım', 'gerekir', 'gerekiyor'],
-    ['olur', 'olabilir'],
+    ['olur', 'olabilir', 'olurdu'],
     ['bence', 'sanırım']
   ],
   uz: [
@@ -151,11 +153,14 @@ const interchangeableGroups = {
   ]
 };
 
-// Coincidental prefix matches that are unrelated words, not inflections.
+// Coincidental prefix/root matches that are unrelated words, not inflections.
 const nonCognatePairs = {
   en: new Set(['even\0evening']),
-  de: new Set(['geben\0gebeten', 'sich\0sicht']),
-  uz: new Set(['beri\0bering'])
+  de: new Set(['geben\0gebeten', 'sich\0sicher', 'sich\0sicht', 'sicher\0sicht']),
+  ru: new Set(['друг\0другим', 'друга\0другим', 'почти\0почту']),
+  tr: new Set(['daha\0dahaki', 'yazılı\0yazın']),
+  uz: new Set(['beri\0bering', 'haqidagi\0haqiga', 'oldin\0oldini']),
+  ar: new Set(['احد\0واحد', 'اعدنا\0واعدة', 'السابقة\0سابقي', 'امكن\0يمكن', 'امكن\0يمكنك', 'امكن\0يمكنكم', 'امكن\0يمكنني'])
 };
 
 // Genuine inflectional tails after a shared stem (minLen >= 4, lcp >= 4).
@@ -166,8 +171,24 @@ const inflectionTail = {
   de: /^(?:|e|en|er|es|em|n|s|st|t|te|ten|test|tet|et|ete|eten|end|ende|enden|ender|endes)$/u,
   ru: /^(?:|а|я|у|ю|е|и|ы|о|й|м|в|х|ом|ем|ём|ой|ей|ёй|ов|ев|ёв|ам|ям|ах|ях|ами|ями|ого|его|ому|ему|ым|им|ых|их|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ени|енем|ть|ся|сь|ет|ёт|ит|ут|ют|ат|ят|ете|ёте|ите|ешь|ёшь|ишь|ал|ала|али|ил|ила|или|ел|ела|ели|ул|ула|ули|ла|ло|ли|те)$/u,
   uz: /^(?:|i|u|a|da|ga|ka|qa|ni|dan|tan|ning|lar|lari|larni|larda|larga|lardan|larning|im|ing|imiz|ingiz|si|m|ng|miz|ngiz|di|dim|ding|dik|dingiz|dilar|man|san|siz|adi|aman|asan|amiz|asiz|adilar|yapman|yapsan|yapti|yapmiz|yapsiz|gan|gani|ganim|ganing|ganimiz|moq|moqda|iş|işi|işni|işda|işga|sa|sam|sang|sak|sangiz|masa|mas|may|maydi|mayman|roq|dagi|lik|li)$/u,
-  tr: /^(?:p|b|ç|c|t|d|k|ğ)?(?:|a|e|ı|i|u|ü|ya|ye|yı|yi|yu|yü|na|ne|nı|ni|nu|nü|da|de|ta|te|dan|den|tan|ten|nda|nde|ndan|nden|la|le|yla|yle|lar|ler|ları|leri|lara|lere|larda|lerde|lardan|lerden|ların|lerin|ım|im|um|üm|ın|in|un|ün|m|n|s|z|mız|miz|muz|müz|nız|niz|nuz|nüz|sı|si|su|sü|nın|nin|nun|nün|mak|mek|ma|me|yor|yorum|yorsun|yoruz|yorsunuz|ıyor|iyor|uyor|üyor|ıyorum|iyorum|uyoruz|iyoruz|dı|di|du|dü|tı|ti|tu|tü|dım|dim|dum|düm|tım|tim|tum|tüm|dık|dik|duk|dük|tık|tik|tuk|tük|acak|ecek|acağım|eceğim|ar|er|ır|ir|ur|ür|arım|erim|ırım|irim|sa|se|sam|sem|sak|sek|malı|meli|abilir|ebilir|maz|mez|mıyor|miyor|lı|li|lu|lü|sız|siz|suz|süz|lık|lik|luk|lük|daki|deki|taki|teki|ki)$/u
+  tr: /^(?:|a|e|ı|i|u|ü|ya|ye|yı|yi|yu|yü|na|ne|nı|ni|nu|nü|da|de|ta|te|dan|den|tan|ten|nda|nde|ndan|nden|la|le|yla|yle|lar|ler|ları|leri|lara|lere|larda|lerde|lardan|lerden|ların|lerin|ım|im|um|üm|ın|in|un|ün|m|n|s|z|mız|miz|muz|müz|nız|niz|nuz|nüz|sı|si|su|sü|nın|nin|nun|nün|mak|mek|ma|me|yor|yorum|yorsun|yoruz|yorsunuz|ıyor|iyor|uyor|üyor|ıyorum|iyorum|uyoruz|iyoruz|dı|di|du|dü|tı|ti|tu|tü|dım|dim|dum|düm|tım|tim|tum|tüm|dık|dik|duk|dük|tık|tik|tuk|tük|acak|ecek|acağım|eceğim|ar|er|ır|ir|ur|ür|arım|erim|ırım|irim|sa|se|sam|sem|sak|sek|malı|meli|abilir|ebilir|maz|mez|mıyor|miyor|lı|li|lu|lü|sız|siz|suz|süz|lık|lik|luk|lük|daki|deki|taki|teki|ki)$/u
 };
+
+// Turkish final-stop softening pairs (kitap/kitabı, sonuç/sonucu, seçenek/seçeneği).
+const trSofteningPairs = { p: 'b', ç: 'c', t: 'd', k: 'ğ' };
+const trVowelSuffix = /^[aeıioöuü]/u;
+
+function turkishTailsMatch(tailA, tailB) {
+  if (inflectionTail.tr.test(tailA) && inflectionTail.tr.test(tailB)) return true;
+  const check = (unvoiced, voiced) => {
+    const partner = trSofteningPairs[unvoiced[0]];
+    if (!partner || voiced[0] !== partner) return false;
+    const uRest = unvoiced.slice(1);
+    const vRest = voiced.slice(1);
+    return trVowelSuffix.test(vRest) && inflectionTail.tr.test(uRest) && inflectionTail.tr.test(vRest);
+  };
+  return check(tailA, tailB) || check(tailB, tailA);
+}
 
 function morphNorm(word, target) {
   let clean = fold(word, target);
@@ -201,10 +222,31 @@ const blockedPartnersByLang = Object.fromEntries(
   })
 );
 
-function arabicCore(norm) {
-  let stem = norm.replace(/^(?:وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك|س|ي|ت|ن|ا)/u, '');
+// Strips nominal/prepositional proclitics and suffixes only (not verb prefixes
+// like ت/ي/ن/أ), preventing false pairs such as غير/تغيّر, قبل/تقبّل, الآخر/تأخّر.
+function arabicNominalCore(norm) {
+  let stem = norm.replace(/^(?:وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك)/u, '');
   stem = stem.replace(/(?:ون|ين|ات|ها|هم|كم|نا|ك|ه|ة|ي)$/u, '');
-  return stem.length >= 3 ? stem : norm;
+  return stem.length >= 3 ? stem : null;
+}
+
+// Extracts an Arabic imperfect-verb person stem (أ/ت/ي/ن + >=3 letters) so
+// imperfect verb forms contrast only with other imperfect verbs (أشعر/تشعر).
+function arabicVerbStem(norm) {
+  const match = /^[اتين](.{3,})$/u.exec(norm);
+  if (!match) return null;
+  const stem = match[1].replace(/(?:ون|ين|ني|ها|هم|كم|نا|ك|ه)$/u, '');
+  return stem.length >= 3 ? stem : null;
+}
+
+// Second-person singular vs plural Arabic forms (-ك vs -كم, ت... vs ت...ون)
+// are interchangeable when the base language ("you", "Sie", "вы", "siz") does
+// not specify singular vs plural addressee.
+function isArabicSecondPersonNumberPair(a, b) {
+  const pair = (short, long) =>
+    (short.endsWith('ك') && long === short + 'م') ||
+    (short.startsWith('ت') && long === short + 'ون');
+  return pair(a, b) || pair(b, a);
 }
 
 function commonPrefixLength(a, b) {
@@ -226,7 +268,9 @@ function prepareContrastTarget(targetWords, target) {
       if (partners) for (const partner of partners) blocked.add(partner);
     }
   }
-  const cores = target === 'ar' ? new Set(norms.map(arabicCore).filter(core => core.length >= 3)) : null;
+  const hasConditionalIf = target === 'en' && normSet.has('if');
+  const cores = target === 'ar' ? new Set(norms.map(arabicNominalCore).filter(Boolean)) : null;
+  const verbStems = target === 'ar' ? new Set(norms.map(arabicVerbStem).filter(Boolean)) : null;
   const targetGroups = new Set();
   if (groups) {
     for (const norm of norms) {
@@ -234,19 +278,32 @@ function prepareContrastTarget(targetWords, target) {
       if (group !== undefined) targetGroups.add(group);
     }
   }
-  return { norms, normSet, blocked, cores, groups, targetGroups };
+  return { norms, normSet, blocked, hasConditionalIf, cores, verbStems, groups, targetGroups };
 }
 
 function scoreCandidate(candidate, prepared, target) {
   const candNorm = morphNorm(candidate, target);
   if (candNorm.length < 2) return 0;
   if (prepared.normSet.has(candNorm) || prepared.blocked.has(candNorm)) return -1;
+  const nonCognates = nonCognatePairs[target];
   if (target === 'ar') {
-    const candCore = arabicCore(candNorm);
-    if (candCore.length >= 3 && prepared.cores.has(candCore)) return 3;
+    for (const needNorm of prepared.norms) {
+      if (isArabicSecondPersonNumberPair(candNorm, needNorm)) return -1;
+    }
+    const isNonCognateWith = needNorm =>
+      Boolean(nonCognates?.has(candNorm < needNorm ? candNorm + '\0' + needNorm : needNorm + '\0' + candNorm));
+    const candCore = arabicNominalCore(candNorm);
+    if (candCore && prepared.cores.has(candCore)) {
+      const matched = prepared.norms.find(needNorm => arabicNominalCore(needNorm) === candCore && !isNonCognateWith(needNorm));
+      if (matched) return 3;
+    }
+    const candVerb = arabicVerbStem(candNorm);
+    if (candVerb && prepared.verbStems.has(candVerb)) {
+      const matched = prepared.norms.find(needNorm => arabicVerbStem(needNorm) === candVerb && !isNonCognateWith(needNorm));
+      if (matched) return 3;
+    }
   } else {
     const tailPattern = inflectionTail[target];
-    const nonCognates = nonCognatePairs[target];
     for (const needNorm of prepared.norms) {
       const minLen = Math.min(candNorm.length, needNorm.length);
       if (minLen < 4) continue;
@@ -256,7 +313,13 @@ function scoreCandidate(candidate, prepared, target) {
       const candTail = candNorm.slice(lcp);
       const needTail = needNorm.slice(lcp);
       const maxTail = Math.max(candTail.length, needTail.length);
-      if (maxTail >= 1 && maxTail <= 5 && tailPattern.test(candTail) && tailPattern.test(needTail)) return 3;
+      if (maxTail < 1 || maxTail > 5) continue;
+      // Avoid offering a past-tense -ed/-d substitute in English conditional if-clauses.
+      if (prepared.hasConditionalIf && (/^(?:|s|es)$/.test(needTail) && /^(?:d|ed)$/.test(candTail))) return -1;
+      const tailsOk = target === 'tr'
+        ? turkishTailsMatch(candTail, needTail)
+        : tailPattern.test(candTail) && tailPattern.test(needTail);
+      if (tailsOk) return 3;
     }
   }
   const candGroup = prepared.groups?.get(candNorm);

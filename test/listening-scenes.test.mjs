@@ -218,27 +218,50 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.equal(morphologicalContrastScore('على', ['في', 'الطابق', 'الثاني'], 'ar'), 2);
   assert.equal(morphologicalContrastScore('banan', ['kitobni', 'öqiyman'], 'uz'), 0);
 
-  // Unrelated short-prefix coincidences must score 0, never 3.
+  // Unrelated short-prefix/root coincidences must score 0, never 3.
   assert.equal(morphologicalContrastScore('there', ['the', 'room', 'is', 'quiet'], 'en'), 0);
   assert.equal(morphologicalContrastScore('wir', ['wird', 'morgen', 'offen', 'sein'], 'de'), 0);
   assert.equal(morphologicalContrastScore('gerade', ['ich', 'komme', 'gern'], 'de'), 0);
   assert.equal(morphologicalContrastScore('Gerät', ['ich', 'komme', 'gern'], 'de'), 0);
+  assert.equal(morphologicalContrastScore('sich', ['das', 'ist', 'sicher'], 'de'), 0);
+  assert.equal(morphologicalContrastScore('Sicht', ['das', 'ist', 'sicher'], 'de'), 0);
+  assert.equal(morphologicalContrastScore('почту', ['почти', 'готово'], 'ru'), 0);
+  assert.equal(morphologicalContrastScore('другим', ['мой', 'друг', 'пришёл'], 'ru'), 0);
+  assert.equal(morphologicalContrastScore('ortak', ['sorun', 'ortaya', 'çıktı'], 'tr'), 0);
+  assert.equal(morphologicalContrastScore('sonu', ['bu', 'sonuç', 'net'], 'tr'), 0);
+  assert.equal(morphologicalContrastScore('تغيّر', ['المنتج', 'غير', 'متوفّر'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('تقبّل', ['قبل', 'أن', 'نبدأ'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('تأخّر', ['الجانب', 'الآخر'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('واعدة', ['ماذا', 'لو', 'أعدنا', 'تشغيل'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('سأُبقي', ['النسخة', 'السابقة'], 'ar'), 0);
 
-  // Interchangeable polite modals and synonyms must be excluded (-1) so valid substitutions are never marked wrong.
+  // Interchangeable polite modals, valid substitutes, and Arabic 2sg/2pl pairs must be excluded (-1).
   assert.equal(morphologicalContrastScore('can', ['could', 'I', 'have', 'a', 'room'], 'en'), -1);
   assert.equal(morphologicalContrastScore('may', ['can', 'I', 'leave', 'a', 'message'], 'en'), -1);
+  assert.equal(morphologicalContrastScore('agreed', ['I', 'could', 'support', 'that', 'if', 'we', 'agree'], 'en'), -1);
   assert.equal(morphologicalContrastScore('können', ['könnten', 'Sie', 'mir', 'helfen'], 'de'), -1);
   assert.equal(morphologicalContrastScore('можно', ['да', 'можете', 'оплатить', 'картой'], 'ru'), -1);
   assert.equal(morphologicalContrastScore('lazım', ['bunu', 'yapmak', 'gerek'], 'tr'), -1);
+  assert.equal(morphologicalContrastScore('olurdu', ['nasıl', 'olur'], 'tr'), -1);
+  assert.equal(morphologicalContrastScore('رأيك', ['ما', 'رأيكم', 'أن', 'نبدأ'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('يمكنك', ['هل', 'يمكنكم', 'إلغاء'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('يمكنكم', ['هل', 'يمكنك', 'شرح'], 'ar'), -1);
 
-  // Verify across 50 seeds that Level 8+ banks never offer interchangeable modal distractors.
+  // Verify across 50 seeds that Level 8+ banks never offer interchangeable modal or valid-substitution distractors.
   const modalChecks = [
     ['hotel-6', 'en', ['can']],
     ['neighborhood-life-3', 'de', ['können']],
     ['post-office-4', 'de', ['können']],
     ['phone-call-3', 'en', ['could', 'may']],
     ['dialogue-paying-for-things-1', 'ru', ['можно']],
-    ['dialogue-library-visit-1', 'ru', ['можно']]
+    ['dialogue-library-visit-1', 'ru', ['можно']],
+    ['decisions-4', 'en', ['agreed']],
+    ['technical-troubleshooting-2', 'tr', ['olurdu']],
+    ['decisions-3', 'tr', ['olurdu']],
+    ['decisions-3', 'ar', ['رأيك']],
+    ['banking-and-bills-4', 'ar', ['يمكنك']],
+    ['neighborhood-life-3', 'ar', ['يمكنكم']],
+    ['work-3', 'ar', ['يمكنكم']]
   ];
   for (const [id, lang, banned] of modalChecks) {
     let entry, unit;
@@ -296,7 +319,7 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     }
   }
 
-  // Reviewed alternative word orders on Level 8+ respond replies are accepted; awkward Arabic order is rejected.
+  // Reviewed alternative word orders on Level 8+ respond replies are accepted; awkward/ambiguous orders are rejected.
   const allReplyById = new Map(units.flatMap(u => [...u.phrases, ...lessonExchanges(u).map(e => e.reply)]).map(e => [e.id, e]));
   const idsFor = (bank, sentence, lang) => {
     const remaining = [...bank.expected];
@@ -312,7 +335,21 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['invitations-and-replies-2', 'ru', 'Конечно, приду завтра.'],
     ['renting-an-apartment-2', 'ru', 'Вода включена, но отдельно оплачивается электричество.'],
     ['dialogue-short-update-1', 'ru', 'Конечно, я внесу в повестку дня ваше сообщение.'],
-    ['dialogue-reflection-1', 'ru', 'Ежедневная небольшая практика в этом действительно помогает.']
+    ['dialogue-reflection-1', 'ru', 'Ежедневная небольшая практика в этом действительно помогает.'],
+    ['doctor-visit-2', 'de', 'Seit drei Tagen fühle ich mich unwohl.'],
+    ['doctor-visit-2', 'tr', 'Kendimi üç gündür iyi hissetmiyorum.'],
+    ['doctor-visit-2', 'ar', 'منذ ثلاثة أيّام أشعر بالتوعّك.'],
+    ['opinions-2', 'de', 'Ich stimme Ihnen da zu.'],
+    ['opinions-2', 'ru', 'Я в этом с вами согласен.'],
+    ['opinions-2', 'ru', 'В этом я согласен с вами.'],
+    ['opinions-2', 'tr', 'Size bu konuda katılıyorum.'],
+    ['invitations-and-replies-4', 'ru', 'Спасибо за приглашение, но я работаю в субботу.'],
+    ['banking-and-bills-3', 'ru', 'Вчера перевод был проведён, поэтому остаток уже обновился.'],
+    ['banking-and-bills-3', 'ar', 'أمس تمّ التحويل، ولذلك جرى تحديث الرصيد بالفعل.'],
+    ['meeting-summary-3', 'tr', 'Kontrol ettikten sonra herkese güncellenmiş listeyi göndereceğim.'],
+    ['diplomatic-disagreement-4', 'en', 'Rather than ruling out the idea, could we test it on a smaller scale first?'],
+    ['dialogue-formal-requests-1', 'en', 'Currently, the item is out of stock.'],
+    ['phone-call-3', 'ru', 'Можно ей оставить сообщение?']
   ];
   for (const [id, lang, alt] of naturalReplyOrders) {
     const reply = allReplyById.get(id);
@@ -321,6 +358,17 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     assert.equal(wordBankMatches(bank, altIds), true, id + ' (' + lang + ') accepts ' + alt);
     assert.equal(wordBankMatches(bank, altIds, { allowAlternatives: false }), false, id + ' (' + lang + ') differs from canonical');
   }
+  const opinionsFem = { ...allReplyById.get('opinions-2'), text: { ...allReplyById.get('opinions-2').text, ru: feminineForms['opinions-2'].ru } };
+  const opinionsFemBank = makeWordBank(opinionsFem, 'ru', seededRandom(3));
+  for (const alt of ['Я в этом с вами согласна.', 'В этом я согласна с вами.']) {
+    assert.equal(wordBankMatches(opinionsFemBank, idsFor(opinionsFemBank, alt, 'ru')), true, 'opinions-2 (ru fem) accepts ' + alt);
+  }
+  const phoneBankRu = makeWordBank(allReplyById.get('phone-call-3'), 'ru', seededRandom(3));
+  assert.equal(
+    wordBankMatches(phoneBankRu, idsFor(phoneBankRu, 'Ей можно оставить сообщение?', 'ru')),
+    false,
+    'phone-call-3 (ru) rejects ambiguous "Ей можно оставить сообщение?"'
+  );
   const compareBank = makeWordBank(allReplyById.get('dialogue-compare-1'), 'ar', seededRandom(3));
   assert.equal(
     wordBankMatches(compareBank, idsFor(compareBank, 'لاخترت الحافلة لأنّها أرخص لو كان لديّ وقت أطول.', 'ar')),

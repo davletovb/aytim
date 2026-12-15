@@ -938,6 +938,7 @@ export const alternativeOrders = {
     uz: ['Hozir u iş joyida emas.'],
     ru: ['Сейчас её нет на рабочем месте.'],
     en: ['Right now she’s away from her desk.'],
+    ar: ['الآن ليست عند مكتبها.'],
     de: ['Gerade ist sie nicht an ihrem Platz.']
   },
   'delivery-problem-1': {
@@ -1166,7 +1167,19 @@ export const alternativeOrders = {
     de: ['Bitte ohne Zucker.']
   },
   'opinions-2': {
-    ru: ['Я с вами согласен в этом.', 'Я с вами согласна в этом.']
+    uz: ['Fikringizga bu masalada qöşilaman.'],
+    en: ['On this, I agree with you.'],
+    ru: [
+      'Я с вами согласен в этом.',
+      'Я в этом с вами согласен.',
+      'В этом я согласен с вами.',
+      'Я с вами согласна в этом.',
+      'Я в этом с вами согласна.',
+      'В этом я согласна с вами.'
+    ],
+    ar: ['في هذا الأمر أوافقك الرأي.'],
+    tr: ['Size bu konuda katılıyorum.'],
+    de: ['Ich stimme Ihnen da zu.']
   },
   'travel-5': { ru: ['На встречу я немного опоздаю.'] },
   'numbers-4': { ru: ['У вас какой номер телефона?'] },
@@ -1317,7 +1330,10 @@ export const alternativeOrders = {
     ],
     de: ['Wenn wir uns ein Taxi teilen, können wir Geld sparen.']
   },
-  'changing-plans-5': { ar: ['لنلتقِ إذًا في الساعة العاشرة.'] },
+  'changing-plans-5': {
+    ru: ['Тогда в десять встретимся.'],
+    ar: ['لنلتقِ إذًا في الساعة العاشرة.']
+  },
   'directions-5': {
     uz: ['Markazga qaysi avtobus boradi?'],
     tr: ['Şehir merkezine hangi otobüs gider?'],
@@ -2192,6 +2208,7 @@ export const alternativeOrders = {
   },
   'invitations-and-replies-4': {
     en: ['Thank you for inviting me, but on Saturday I work.'],
+    ru: ['Спасибо за приглашение, но я работаю в субботу.'],
     ar: ['شكرًا على الدعوة، لكنّني يوم السبت أعمل.'],
     de: ['Danke für die Einladung, aber am Samstag arbeite ich.']
   },
@@ -2261,7 +2278,10 @@ export const alternativeOrders = {
       'Уже три дня я плохо себя чувствую.',
       'Я уже три дня себя плохо чувствую.',
       'Я себя плохо чувствую уже три дня.'
-    ]
+    ],
+    ar: ['منذ ثلاثة أيّام أشعر بالتوعّك.'],
+    tr: ['Kendimi üç gündür iyi hissetmiyorum.'],
+    de: ['Seit drei Tagen fühle ich mich unwohl.']
   },
   'doctor-visit-3': {
     ar: [
@@ -2582,6 +2602,8 @@ export const alternativeOrders = {
   'banking-and-bills-3': {
     uz: ['Keça ötkazma amalga oşirildi, şuning uçun qoldiq allaqaçon yangilangan.'],
     en: ['Yesterday, the transfer was processed, so the account total has already been updated.'],
+    ru: ['Вчера перевод был проведён, поэтому остаток уже обновился.'],
+    ar: ['أمس تمّ التحويل، ولذلك جرى تحديث الرصيد بالفعل.'],
     tr: ['Dün havale işlendi, bu yüzden bakiye çoktan güncellendi.'],
     de: ['Gestern wurde die Überweisung verbucht, sodass der Kontostand bereits aktualisiert ist.']
   },
@@ -2995,6 +3017,7 @@ export const alternativeOrders = {
     ]
   },
   'diplomatic-disagreement-4': {
+    en: ['Rather than ruling out the idea, could we test it on a smaller scale first?'],
     ru: [
       'Вместо того чтобы полностью отвергать идею, не могли бы мы проверить её сначала в малом масштабе?',
       'Вместо того чтобы полностью отвергать идею, мы не могли бы сначала проверить её в малом масштабе?'
@@ -3138,6 +3161,8 @@ export const alternativeOrders = {
     ar: ['لنتمشَّ غدًا معًا.']
   },
   'dialogue-shopping-1': {
+    uz: ['Ombordan siz uçun tekşirib köray.'],
+    en: ['Let me check for you in the back.'],
     ru: [
       'Сейчас для вас проверю на складе.',
       'Сейчас проверю на складе для вас.'
@@ -3149,6 +3174,7 @@ export const alternativeOrders = {
       'Albatta, hoziroq veb-manzilni elektron poçtangizga yuboraman.',
       'Albatta, elektron poçtangizga veb-manzilni hoziroq yuboraman.'
     ],
+    en: ['I’ll email you the web address right away, of course.'],
     ru: [
       'Конечно, сейчас отправлю вам на почту адрес сайта.',
       'Конечно, сейчас вам на почту отправлю адрес сайта.'
@@ -3181,7 +3207,8 @@ export const alternativeOrders = {
     ru: [
       'Верно. Давайте завтра ещё раз проверим.',
       'Верно. Давайте завтра проверим ещё раз.'
-    ]
+    ],
+    ar: ['هذا صحيح. لنتحقّق غدًا مجددًا.']
   },
   'dialogue-learning-strategies-1': {
     uz: ['Har bir xatboşini ovoz çiqarib öz sözlaringiz bilan qisqaça aytib köring.'],
@@ -3196,11 +3223,18 @@ export const alternativeOrders = {
   },
   'dialogue-instructions-1': {
     uz: ['Albatta, sizga buni bosqiçma-bosqiç körsatib beraman.'],
+    ru: [
+      'Конечно, я всё покажу вам шаг за шагом.',
+      'Конечно, я всё вам покажу шаг за шагом.'
+    ],
+    tr: ['Tabii, adım adım size göstereyim.'],
     de: ['Gern, ich gehe es mit Ihnen Schritt für Schritt durch.']
   },
   'dialogue-formal-requests-1': {
     uz: ['Hozir mahsulot omborda yöq.'],
+    en: ['Currently, the item is out of stock.'],
     ru: ['Товара сейчас нет на складе.'],
+    ar: ['حاليًا، المنتج غير متوفّر.'],
     tr: ['Şu anda ürün stokta yok.'],
     de: ['Derzeit ist der Artikel nicht auf Lager.']
   },
@@ -3209,6 +3243,7 @@ export const alternativeOrders = {
     en: ['I’ll send everyone the updated list once I’ve checked.'],
     ru: ['Разошлю всем обновлённый список, как только проверю.'],
     ar: ['سأرسل القائمة المحدّثة إلى الجميع بعد أن أتحقّق.'],
+    tr: ['Kontrol ettikten sonra herkese güncellenmiş listeyi göndereceğim.'],
     de: ['Ich schicke allen die aktualisierte Liste, sobald ich das geprüft habe.']
   },
   'idiomatic-expressions-3': {
@@ -3233,10 +3268,7 @@ export const alternativeOrders = {
     de: ['Ja, in zwei Wochen können Sie es zurückgeben.']
   },
   'phone-call-3': {
-    ru: [
-      'Можно ей оставить сообщение?',
-      'Ей можно оставить сообщение?'
-    ],
+    ru: ['Можно ей оставить сообщение?'],
     ar: ['هل يمكنني أن أترك رسالة لها؟']
   },
   'invitations-and-replies-2': {
