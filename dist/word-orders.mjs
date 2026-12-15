@@ -45,6 +45,39 @@ export const reviewedWritingPromptIds = new Set([
   'making-a-case-1', 'making-a-case-4'
 ]);
 
+// Audited Level 8+ conversational replies eligible for guided prompt-response
+// writing (task: 'respond'). Every reply below has been reviewed for natural
+// word-order alternatives across all six target languages.
+export const reviewedRespondReplyIds = new Set([
+  'dialogue-directions-1', 'city-transport-2', 'city-transport-4', 'inside-a-building-2',
+  'dialogue-inside-a-building-2', 'dialogue-city-services-1', 'dialogue-library-visit-1',
+  'plans-3', 'phone-call-2', 'phone-call-3', 'appointment-5', 'changing-plans-5',
+  'invitations-and-replies-2', 'invitations-and-replies-4',
+  'dialogue-symptoms-and-pain-1', 'doctor-visit-2', 'doctor-visit-6', 'at-the-pharmacy-3',
+  'emergencies-and-help-6', 'dialogue-healthy-habits-1',
+  'dialogue-shopping-1', 'dialogue-paying-for-things-1', 'returns-and-exchanges-2',
+  'returns-and-exchanges-4', 'dialogue-post-office-1', 'internet-and-devices-2',
+  'dialogue-internet-and-devices-2',
+  'travel-options-6', 'dialogue-coach-trip-1', 'dialogue-hotel-1', 'dialogue-airport-help-1',
+  'dialogue-travel-1',
+  'dialogue-story-1', 'dialogue-memories-1', 'dialogue-describing-change-1',
+  'dialogue-describing-people-1', 'dialogue-personal-milestones-1',
+  'renting-an-apartment-2', 'renting-an-apartment-4', 'dialogue-maintenance-1',
+  'dialogue-delivery-problem-1', 'banking-and-bills-3', 'neighborhood-life-4',
+  'dialogue-community-garden-1', 'news-reports-4', 'dialogue-cultural-traditions-1',
+  'dialogue-reflection-1', 'dialogue-learning-strategies-1',
+  'opinions-2', 'dialogue-compare-1', 'weighing-pros-and-cons-5', 'dialogue-instructions-1',
+  'dialogue-problems-1',
+  'dialogue-work-1', 'messages-6', 'dialogue-short-update-1', 'dialogue-apologising-1',
+  'dialogue-formal-requests-1',
+  'meeting-summary-3', 'dialogue-feedback-1', 'decisions-3', 'decisions-4',
+  'interviews-and-experience-2', 'technical-troubleshooting-2',
+  'evaluating-evidence-4', 'trends-and-data-2', 'negotiating-priorities-2', 'assessing-risk-2',
+  'policy-and-community-debate-2',
+  'register-switching-5', 'diplomatic-disagreement-4', 'idiomatic-expressions-3',
+  'synthesizing-viewpoints-4', 'making-a-case-4'
+]);
+
 // Natural alternatives for meaning-based word banks, keyed by phrase ID and
 // target language. Each alternative uses the reference tiles and preserves the
 // meaning, including the scope of negation and the relationships between clauses.
@@ -3161,9 +3194,6 @@ export const alternativeOrders = {
     tr: ['Her paragrafı sesli olarak kendi sözlerinizle özetlemeyi deneyin.'],
     de: ['Versuchen Sie, jeden Absatz in eigenen Worten laut zusammenzufassen.']
   },
-  'dialogue-compare-1': {
-    ar: ['لاخترت الحافلة لأنّها أرخص لو كان لديّ وقت أطول.']
-  },
   'dialogue-instructions-1': {
     uz: ['Albatta, sizga buni bosqiçma-bosqiç körsatib beraman.'],
     de: ['Gern, ich gehe es mit Ihnen Schritt für Schritt durch.']
@@ -3186,5 +3216,136 @@ export const alternativeOrders = {
     ru: ['Прежде чем решать, давайте сделаем шаг назад и посмотрим на картину целиком.'],
     ar: ['قبل أن نقرّر، لنبتعد خطوة إلى الوراء وننظر إلى الصورة الكاملة.'],
     de: ['Bevor wir entscheiden, treten wir einen Schritt zurück und betrachten das große Ganze.']
+  },
+  'city-transport-2': {
+    ru: ['Да, на третьей остановке выходите.']
+  },
+  'dialogue-city-services-1': {
+    ru: [
+      'Нет, вы можете у стойки встать в очередь.',
+      'Нет, у стойки вы можете встать в очередь.'
+    ],
+    de: ['Nein, am Schalter können Sie anstehen.']
+  },
+  'dialogue-library-visit-1': {
+    ru: ['Да, через две недели можете вернуть.'],
+    ar: ['نعم، بعد أسبوعين يمكنك إعادته.'],
+    de: ['Ja, in zwei Wochen können Sie es zurückgeben.']
+  },
+  'phone-call-3': {
+    ru: [
+      'Можно ей оставить сообщение?',
+      'Ей можно оставить сообщение?'
+    ],
+    ar: ['هل يمكنني أن أترك رسالة لها؟']
+  },
+  'invitations-and-replies-2': {
+    ru: ['Конечно, приду завтра.'],
+    ar: ['سأجيء غدًا بكلّ سرور.'],
+    de: ['Gern, morgen komme ich.']
+  },
+  'dialogue-symptoms-and-pain-1': {
+    ru: ['Я запишу, когда симптом появился.']
+  },
+  'dialogue-paying-for-things-1': {
+    ru: ['Да, картой можете оплатить.'],
+    de: ['Ja, mit Karte können Sie bezahlen.']
+  },
+  'dialogue-coach-trip-1': {
+    ru: ['Нет, не нужно доплачивать.']
+  },
+  'dialogue-hotel-1': {
+    ru: ['Да, с семи до десяти его подают.'],
+    de: ['Ja, von sieben bis zehn wird es serviert.']
+  },
+  'dialogue-airport-help-1': {
+    ru: [
+      'Завтра утром вылетает ближайший рейс со свободными местами.',
+      'Ближайший рейс со свободными местами завтра утром вылетает.'
+    ],
+    ar: [
+      'تقلع الرحلة التالية المتاحة صباح الغد.',
+      'صباح الغد تقلع الرحلة التالية المتاحة.'
+    ],
+    de: ['Morgen früh startet der nächste Flug mit freien Plätzen.']
+  },
+  'dialogue-travel-1': {
+    de: ['Das tut mir leid. Um neun fährt der nächste Zug.']
+  },
+  'dialogue-memories-1': {
+    ru: ['Что больше всего изменилось?']
+  },
+  'dialogue-describing-change-1': {
+    ru: ['Приятно звучит.'],
+    ar: ['هذا يبدو جميلًا.']
+  },
+  'dialogue-personal-milestones-1': {
+    ru: [
+      'Сколько времени у вас ушло на то, чтобы освоиться там?',
+      'Сколько времени ушло у вас на то, чтобы там освоиться?',
+      'Сколько времени ушло у вас на то, чтобы освоиться там?'
+    ]
+  },
+  'renting-an-apartment-2': {
+    ru: [
+      'Вода включена, но отдельно оплачивается электричество.',
+      'Вода включена, но электричество отдельно оплачивается.'
+    ]
+  },
+  'renting-an-apartment-4': {
+    ru: ['Залог равен месячной аренде и при выезде возвращается.']
+  },
+  'neighborhood-life-4': {
+    ru: ['Конечно, мы проследим, чтобы она закрывалась плотно.']
+  },
+  'dialogue-cultural-traditions-1': {
+    uz: ['Qanday iliq odat ekan, qaysi çoy odatda damlanadi?'],
+    ru: ['Какой тёплый обычай, а какой чай подают обычно?'],
+    tr: ['Ne sıcak bir gelenek, hangi çay genelde ikram edilir?']
+  },
+  'dialogue-reflection-1': {
+    uz: ['Har kuni oz-ozdan maşq qiliş çindan ham bunga yordam beradi.'],
+    ru: [
+      'Ежедневная небольшая практика в этом действительно помогает.',
+      'Ежедневная небольшая практика действительно в этом помогает.',
+      'Небольшая ежедневная практика действительно помогает в этом.',
+      'Небольшая ежедневная практика в этом действительно помогает.'
+    ],
+    ar: [
+      'التدرّب كلّ يوم قليلًا يساعد فعلًا في ذلك.',
+      'التدرّب قليلًا كلّ يوم يساعد في ذلك فعلًا.'
+    ],
+    tr: ['Her gün biraz pratik yapmak gerçekten buna yardımcı olur.'],
+    de: ['Jeden Tag ein wenig zu üben hilft wirklich dabei.']
+  },
+  'dialogue-work-1': {
+    ru: [
+      'Нужно сдать к пятнице.',
+      'К пятнице нужно сдать.'
+    ],
+    de: ['Am Freitag endet die Frist.']
+  },
+  'dialogue-short-update-1': {
+    ru: [
+      'Конечно, я внесу в повестку дня ваше сообщение.',
+      'Конечно, ваше сообщение я внесу в повестку дня.'
+    ]
+  },
+  'dialogue-feedback-1': {
+    ar: ['نعم، ذلك سيجعل البنية أكثر وضوحًا بكثير.'],
+    de: ['Ja, der Aufbau wird dadurch viel klarer.']
+  },
+  'technical-troubleshooting-2': {
+    ru: ['Что если перезагрузить роутер и проверить соединение снова?']
+  },
+  'trends-and-data-2': {
+    ru: ['Снижение за один месяц не доказывает, что падает общий спрос.'],
+    ar: ['تراجع شهر واحد لا يثبت أنّ الطلب العامّ في انخفاض.']
+  },
+  'register-switching-5': {
+    ru: [
+      'Просьбу будет гораздо проще воспринять, если смягчить первую фразу.',
+      'Если смягчить первую фразу, будет гораздо проще воспринять просьбу.'
+    ]
   }
 };

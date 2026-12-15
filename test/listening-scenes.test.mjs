@@ -12,6 +12,7 @@ import { checkpointTransfer, checkpointTransferEntries } from '../dist/checkpoin
 import { buildListeningSceneQuestions, listeningScenes, listeningScenesByLevel } from '../dist/listening-scenes.mjs';
 import { createSkillRound, guidedResponseLevel } from '../dist/skill-lab.mjs';
 import { extraTileCount, makeWordBank, morphologicalContrastScore, tileWords, wordBankMatches } from '../dist/word-bank.mjs';
+import { reviewedRespondReplyIds } from '../dist/word-orders.mjs';
 import { levelGrammarNotes, pairGrammarNotes, phraseGrammarHints } from '../dist/grammar-hints.mjs';
 import { aidWords } from '../dist/reading-aid.mjs';
 import { markRussianStress } from '../dist/russian-stress.mjs';
@@ -41,6 +42,17 @@ test('Stage 6.3: 20 multi-turn listening scenes cover Levels 1-20 with roles, vo
   const sceneIds = new Set();
   const unstressed = [];
 
+  const masculineOnly = {
+    ru: new Set(['Студент', 'Покупатель', 'Одногруппник', 'Друг', 'Официант', 'Пациент', 'Продавец', 'Садовник']),
+    ar: new Set(['الطالب', 'الزبون', 'المذيع', 'الزميل', 'المنسّق', 'الصديق', 'النادل', 'المريض', 'البائع', 'الفنّيّ', 'البستانيّ', 'الزميل أ', 'قائد المشروع', 'الباحث', 'مدير المالية']),
+    de: new Set(['Student', 'Kunde', 'Mitschüler', 'Koordinator', 'Freund', 'Kellner', 'Patient', 'Verkäufer', 'Techniker', 'Gärtner', 'Kollege A', 'Projektleiter', 'Forscher', 'Finanzleiter'])
+  };
+  const feminineOnly = {
+    ru: new Set(['Студентка', 'Покупательница', 'Старшая сестра', 'Подруга', 'Гостья', 'Соседка']),
+    ar: new Set(['المعلّمة', 'الطالبة', 'المذيعة', 'الأخت الكبرى', 'الصديقة', 'الزبونة', 'الخبّازة', 'الضيفة', 'الصيدلانية', 'موظّفة البوّابة', 'الجارة', 'الزميلة ب', 'المحلّلة', 'المديرة', 'مديرة التشغيل']),
+    de: new Set(['Lehrerin', 'Studentin', 'Kundin', 'Ältere Schwester', 'Freundin', 'Bäckerin', 'Apothekerin', 'Gate-Mitarbeiterin', 'Nachbarin', 'Kollegin B', 'Analystin', 'Managerin', 'Betriebsleiterin'])
+  };
+
   for (const scene of listeningScenes) {
     assert.ok(!existingIds.has(scene.id) && !sceneIds.has(scene.id), scene.id + ' unique');
     sceneIds.add(scene.id);
@@ -56,6 +68,15 @@ test('Stage 6.3: 20 multi-turn listening scenes cover Levels 1-20 with roles, vo
       for (const code of codes) {
         assert.ok(turn.speaker[code]?.trim(), turn.id + ' speaker ' + code);
         assert.ok(turn.text[code]?.trim(), turn.id + ' text ' + code);
+      }
+      for (const code of ['ru', 'ar', 'de']) {
+        if (turn.voice === 'f') {
+          assert.equal(masculineOnly[code].has(turn.speaker[code]), false,
+            turn.id + ' female voice uses masculine role ' + turn.speaker[code]);
+        } else {
+          assert.equal(feminineOnly[code].has(turn.speaker[code]), false,
+            turn.id + ' male voice uses feminine role ' + turn.speaker[code]);
+        }
       }
       assert.ok(turn.romanization?.trim(), turn.id + ' romanization');
       assert.equal(aidWords(turn.romanization).length, aidWords(turn.text.ar).length, turn.id + ' Arabic alignment');
@@ -82,6 +103,8 @@ test('Stage 6.3: 20 multi-turn listening scenes cover Levels 1-20 with roles, vo
     });
   }
   assert.deepEqual(unstressed, [], 'zero unstressed Russian tokens in listening scenes');
+  assert.match(markRussianStress('круассаны только из печи.', 'scene-bakery-order-t2'), /пе\u0301чи/,
+    'genitive singular из пе́чи carries stem stress');
 
   // Option-length balance: no language should have the longest option correct in > 55% of questions.
   for (const code of codes) {
@@ -124,6 +147,8 @@ test('Stage 6.3: buildListeningSceneQuestions follows Stage 4.3 quiz-language ba
 test('Stage 6.1: checkpoint transfer pool provides 80 unseen level-aligned items and integrates cleanly into Daraja testi', () => {
   assert.equal(checkpointTransferEntries.length, 80);
   const lessonKeys = Object.fromEntries(codes.map(code => [code, new Set(phrases.map(p => searchText(p.text[code])))]));
+  const wordSet = text => new Set(String(text).toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(w => w.length > 1));
+  const lessonWordSets = Object.fromEntries(codes.map(code => [code, phrases.map(p => ({ id: p.id, set: wordSet(p.text[code]) }))]));
   const unstressed = [];
 
   for (let level = 1; level <= 20; level++) {
@@ -138,6 +163,14 @@ test('Stage 6.1: checkpoint transfer pool provides 80 unseen level-aligned items
         assert.ok(entry.text[code]?.trim(), entry.id + ' ' + code);
         assert.equal(sentencePunctuationClass(entry.text[code]), 'period', entry.id + ' ' + code);
         assert.equal(lessonKeys[code].has(searchText(entry.text[code])), false, entry.id + ' unseen in lessons ' + code);
+        const entryWords = wordSet(entry.text[code]);
+        for (const lesson of lessonWordSets[code]) {
+          let overlap = 0;
+          for (const token of entryWords) if (lesson.set.has(token)) overlap++;
+          const jaccard = overlap / (entryWords.size + lesson.set.size - overlap);
+          assert.ok(jaccard < 0.70,
+            `${entry.id} (${code}) is too close to ${lesson.id} (Jaccard ${jaccard.toFixed(2)})`);
+        }
         assert.equal(resolveAudio(entry.id, code, 'm').text, entry.text[code]);
         assert.equal(resolveAudio(entry.id, code, 'f').text, feminineForms[entry.id]?.[code] ?? entry.text[code]);
       }
@@ -185,6 +218,44 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.equal(morphologicalContrastScore('على', ['في', 'الطابق', 'الثاني'], 'ar'), 2);
   assert.equal(morphologicalContrastScore('banan', ['kitobni', 'öqiyman'], 'uz'), 0);
 
+  // Unrelated short-prefix coincidences must score 0, never 3.
+  assert.equal(morphologicalContrastScore('there', ['the', 'room', 'is', 'quiet'], 'en'), 0);
+  assert.equal(morphologicalContrastScore('wir', ['wird', 'morgen', 'offen', 'sein'], 'de'), 0);
+  assert.equal(morphologicalContrastScore('gerade', ['ich', 'komme', 'gern'], 'de'), 0);
+  assert.equal(morphologicalContrastScore('Gerät', ['ich', 'komme', 'gern'], 'de'), 0);
+
+  // Interchangeable polite modals and synonyms must be excluded (-1) so valid substitutions are never marked wrong.
+  assert.equal(morphologicalContrastScore('can', ['could', 'I', 'have', 'a', 'room'], 'en'), -1);
+  assert.equal(morphologicalContrastScore('may', ['can', 'I', 'leave', 'a', 'message'], 'en'), -1);
+  assert.equal(morphologicalContrastScore('können', ['könnten', 'Sie', 'mir', 'helfen'], 'de'), -1);
+  assert.equal(morphologicalContrastScore('можно', ['да', 'можете', 'оплатить', 'картой'], 'ru'), -1);
+  assert.equal(morphologicalContrastScore('lazım', ['bunu', 'yapmak', 'gerek'], 'tr'), -1);
+
+  // Verify across 50 seeds that Level 8+ banks never offer interchangeable modal distractors.
+  const modalChecks = [
+    ['hotel-6', 'en', ['can']],
+    ['neighborhood-life-3', 'de', ['können']],
+    ['post-office-4', 'de', ['können']],
+    ['phone-call-3', 'en', ['could', 'may']],
+    ['dialogue-paying-for-things-1', 'ru', ['можно']],
+    ['dialogue-library-visit-1', 'ru', ['можно']]
+  ];
+  for (const [id, lang, banned] of modalChecks) {
+    let entry, unit;
+    for (const u of units) {
+      entry = u.phrases.find(p => p.id === id) ?? lessonExchanges(u).map(e => e.reply).find(r => r.id === id);
+      if (entry) { unit = u; break; }
+    }
+    const step = path[unit.level - 1];
+    for (let seed = 1; seed <= 50; seed++) {
+      const bank = makeWordBank(entry, lang, seededRandom(seed), unit.phrases, { levelPool: step.phrases });
+      const extras = bank.tray.filter(t => t.id.startsWith('x')).map(t => t.text.toLowerCase());
+      for (const word of banned) {
+        assert.equal(extras.includes(word), false, `${id} (${lang}) seed ${seed} offered interchangeable "${word}"`);
+      }
+    }
+  }
+
   // At Level 8+, makeWordBank with levelPool picks contrasting morphological distractors over unrelated words.
   const l14Step = path[13];
   const rentEntry = l14Step.units[0].phrases[0];
@@ -195,8 +266,12 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.ok(extrasDe.some(tile => morphologicalContrastScore(tile.text, expectedWordsDe, 'de') >= 2),
     'expected Level 8+ German morphological distractor, got: ' + extrasDe.map(t => t.text).join(', '));
 
-  // Guided prompt-response writing (task: 'respond') stays off below Level 8 and alternates at Level 8+.
+  // Guided prompt-response writing (task: 'respond') stays off below Level 8 and alternates reviewed replies at Level 8+.
   assert.equal(guidedResponseLevel, 8);
+  for (const unit of units.filter(u => u.level >= guidedResponseLevel)) {
+    const reviewedExchanges = lessonExchanges(unit).filter(({ reply }) => reviewedRespondReplyIds.has(reply.id));
+    assert.ok(reviewedExchanges.length >= 1, unit.id + ' has at least one reviewed respond exchange');
+  }
   const c7 = newCourse();
   c7.journey = { level: 7, evidence: {}, recent: {}, lastActivity: null };
   const r7 = createSkillRound('writing', c7, 'uz', 'en', true, seededRandom(5));
@@ -214,21 +289,44 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     for (const task of responds) {
       const unit = units.find(u => u.id === task.unitId);
       const exchanges = lessonExchanges(unit);
+      assert.ok(reviewedRespondReplyIds.has(task.entry.id), task.entry.id + ' is reviewed');
       assert.ok(exchanges.some(ex => ex.cue.id === task.cue.id && ex.reply.id === task.entry.id));
       assert.equal(wordBankMatches(task.wordBank, task.wordBank.expected.map(t => t.id)), true);
       assert.equal(task.wordBank.tray.length, task.wordBank.expected.length + extraTileCount);
     }
   }
 
-  // Reviewed alternative word order on a dialogue-* reply works cleanly.
-  const dirUnit = units.find(u => u.id === 'directions');
-  const dirReply = lessonExchanges(dirUnit)[0].reply;
-  const replyBank = makeWordBank(dirReply, 'de', seededRandom(3), dirUnit.phrases);
-  const remaining = [...replyBank.expected];
-  const altIds = tileWords('Nein, es sind zu Fuß ungefähr fünf Minuten.', 'de')
-    .map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
-  assert.equal(wordBankMatches(replyBank, altIds), true);
-  assert.equal(wordBankMatches(replyBank, altIds, { allowAlternatives: false }), false);
+  // Reviewed alternative word orders on Level 8+ respond replies are accepted; awkward Arabic order is rejected.
+  const allReplyById = new Map(units.flatMap(u => [...u.phrases, ...lessonExchanges(u).map(e => e.reply)]).map(e => [e.id, e]));
+  const idsFor = (bank, sentence, lang) => {
+    const remaining = [...bank.expected];
+    return tileWords(sentence, lang).map(word => remaining.splice(remaining.findIndex(tile => tile.text === word), 1)[0].id);
+  };
+  const naturalReplyOrders = [
+    ['dialogue-directions-1', 'de', 'Nein, es sind zu Fuß ungefähr fünf Minuten.'],
+    ['dialogue-library-visit-1', 'de', 'Ja, in zwei Wochen können Sie es zurückgeben.'],
+    ['dialogue-library-visit-1', 'ru', 'Да, через две недели можете вернуть.'],
+    ['dialogue-airport-help-1', 'de', 'Morgen früh startet der nächste Flug mit freien Plätzen.'],
+    ['dialogue-airport-help-1', 'ru', 'Завтра утром вылетает ближайший рейс со свободными местами.'],
+    ['dialogue-travel-1', 'de', 'Das tut mir leid. Um neun fährt der nächste Zug.'],
+    ['invitations-and-replies-2', 'ru', 'Конечно, приду завтра.'],
+    ['renting-an-apartment-2', 'ru', 'Вода включена, но отдельно оплачивается электричество.'],
+    ['dialogue-short-update-1', 'ru', 'Конечно, я внесу в повестку дня ваше сообщение.'],
+    ['dialogue-reflection-1', 'ru', 'Ежедневная небольшая практика в этом действительно помогает.']
+  ];
+  for (const [id, lang, alt] of naturalReplyOrders) {
+    const reply = allReplyById.get(id);
+    const bank = makeWordBank(reply, lang, seededRandom(3));
+    const altIds = idsFor(bank, alt, lang);
+    assert.equal(wordBankMatches(bank, altIds), true, id + ' (' + lang + ') accepts ' + alt);
+    assert.equal(wordBankMatches(bank, altIds, { allowAlternatives: false }), false, id + ' (' + lang + ') differs from canonical');
+  }
+  const compareBank = makeWordBank(allReplyById.get('dialogue-compare-1'), 'ar', seededRandom(3));
+  assert.equal(
+    wordBankMatches(compareBank, idsFor(compareBank, 'لاخترت الحافلة لأنّها أرخص لو كان لديّ وقت أطول.', 'ar')),
+    false,
+    'dialogue-compare-1 (ar) rejects awkward postposed لو clause'
+  );
 });
 
 test('Stage 6.4: hidden grammar hints cover all 20 levels (including phrase hints) and 30 pairs while staying hidden in UI', () => {

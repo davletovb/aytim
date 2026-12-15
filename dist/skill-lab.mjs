@@ -3,6 +3,7 @@ import { lessonExchanges } from './dialogues.mjs';
 import { path, accessibleLevel, workingLevel } from './journey.mjs';
 import { shuffled } from './engine.mjs';
 import { makeWordBank, reviewedWritingPhrases, tileWords, writingPhrases } from './word-bank.mjs';
+import { reviewedRespondReplyIds } from './word-orders.mjs';
 import { uzbekSpelling } from './uzbek-spelling.mjs';
 import { usesLegacyAssessments } from './curriculum-version.mjs';
 
@@ -30,6 +31,7 @@ export function createSkillRound(skill, course, base, target, assessment = false
   for (const unit of shuffled(step.units, random)) {
     if (skill === 'writing' && level >= guidedResponseLevel && tasks.length % 2 === 1) {
       const exchanges = lessonExchanges(unit).filter(({ reply }) =>
+        reviewedRespondReplyIds.has(reply?.id) &&
         reply?.text?.[base]?.trim() && reply?.text?.[target]?.trim() && tileWords(reply.text[target], target).length > 1
       );
       if (exchanges.length) {

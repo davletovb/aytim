@@ -29,10 +29,10 @@ function sourceWords(sentence) {
 
 // German nouns that only ever open a lesson sentence, and sentence-initial
 // words spelled like mid-sentence nouns or months ("Treffen wir uns …",
-// "Gehen Sie …", "Bitte …", "May I …").
+// "Gehen Sie …", "Bitte …", "Morgen früh …", "May I …").
 const germanInitialNouns = new Set(['Entschuldigung', 'Mittwoch', 'Kritiker']);
 const initialLowercase = {
-  de: new Set(['Treffen', 'Gehen', 'Bitte']),
+  de: new Set(['Treffen', 'Gehen', 'Bitte', 'Morgen']),
   en: new Set(['May'])
 };
 let capitalized;
@@ -82,36 +82,91 @@ const contrastGroups = {
     ['ihr', 'ihre', 'ihren', 'ihrem', 'ihrer'],
     ['dieser', 'diese', 'dieses', 'diesen', 'diesem'],
     ['in', 'im', 'ins', 'an', 'am', 'auf', 'aus', 'bei', 'beim', 'für', 'mit', 'nach', 'über', 'um', 'unter', 'von', 'vom', 'vor', 'zu', 'zum', 'zur', 'durch', 'gegen', 'ohne', 'seit', 'bis', 'während', 'wegen'],
-    ['bin', 'bist', 'ist', 'sind', 'seid', 'war', 'waren', 'wäre', 'wären'],
-    ['habe', 'hast', 'hat', 'haben', 'habt', 'hatte', 'hatten', 'hätte', 'hätten'],
-    ['wird', 'werden', 'wurde', 'wurden', 'würde', 'würden'],
-    ['kann', 'können', 'konnte', 'könnte', 'könnten', 'muss', 'müssen', 'musste', 'müsste', 'soll', 'sollen', 'sollte', 'sollten', 'möchte', 'möchten', 'darf', 'dürfen']
+    ['bin', 'bist', 'ist', 'sind', 'seid', 'war', 'waren'],
+    ['habe', 'hast', 'hat', 'haben', 'habt', 'hatte', 'hatten'],
+    ['wird', 'werden', 'wurde', 'wurden']
   ],
   en: [
     ['in', 'on', 'at', 'to', 'for', 'from', 'with', 'by', 'of', 'into', 'onto', 'over', 'under', 'after', 'before', 'during', 'since', 'until', 'about', 'through', 'across', 'between', 'without', 'within'],
-    ['am', 'is', 'are', 'was', 'were', 'be', 'been'],
+    ['am', 'is', 'are', 'was', 'were'],
     ['have', 'has', 'had'],
-    ['do', 'does', 'did'],
-    ['will', 'would', 'can', 'could', 'may', 'might', 'should', 'must']
+    ['do', 'does', 'did']
   ],
   ru: [
-    ['в', 'во', 'на', 'к', 'ко', 'с', 'со', 'у', 'о', 'об', 'от', 'до', 'из', 'за', 'по', 'под', 'над', 'при', 'про', 'без', 'для', 'через', 'после', 'перед', 'между', 'около', 'из-за', 'вокруг'],
-    ['был', 'была', 'было', 'были', 'будет', 'будут', 'бы'],
-    ['могу', 'можете', 'может', 'можем', 'могли', 'можно', 'нужно']
+    ['в', 'на', 'к', 'с', 'у', 'о', 'от', 'до', 'из', 'за', 'по', 'под', 'над', 'при', 'про', 'без', 'для', 'через', 'после', 'перед', 'между', 'около', 'вокруг'],
+    ['был', 'была', 'было', 'были', 'будет', 'будут']
   ],
   ar: [
     ['في', 'إلى', 'على', 'من', 'عن', 'مع', 'عند', 'بين', 'قبل', 'بعد', 'خلال', 'حتى', 'منذ', 'حول', 'دون', 'أمام', 'خلف', 'تحت', 'فوق'],
-    ['كان', 'كانت', 'كنت', 'كنا', 'يكون', 'تكون', 'سيكون'],
-    ['إذا', 'لو', 'عندما', 'بينما', 'رغم', 'لأن', 'لكن', 'قد', 'لم', 'لن', 'لا']
+    ['كان', 'كانت', 'كنت', 'كنا', 'يكون', 'تكون', 'سيكون']
   ],
   uz: [
-    ['uçun', 'bilan', 'haqida', 'köra', 'qadar', 'oldin', 'keyin', 'orqali', 'içida', 'yonida', 'ustida', 'ostida', 'borasida', 'sari'],
-    ['kerak', 'mumkin', 'böladi', 'bölardi', 'bölsa', 'edi', 'emas', 'ekan']
+    ['uçun', 'bilan', 'haqida', 'köra', 'qadar', 'oldin', 'keyin', 'orqali', 'içida', 'yonida', 'ustida', 'ostida', 'borasida', 'sari']
   ],
   tr: [
-    ['için', 'ile', 'göre', 'kadar', 'önce', 'sonra', 'içinde', 'yanında', 'üzerinde', 'altında', 'hakkında', 'konusunda', 'karşı', 'rağmen'],
-    ['olur', 'oldu', 'olabilir', 'olsa', 'olsaydı', 'değil', 'lazım', 'gerek']
+    ['için', 'ile', 'göre', 'kadar', 'önce', 'sonra', 'içinde', 'yanında', 'üzerinde', 'altında', 'hakkında', 'konusunda', 'karşı', 'rağmen']
   ]
+};
+
+// Pairs that can validly replace one another in polite requests or statements
+// (e.g. "Can/Could/May I…", "Können/Könnten Sie…", "можете/можно…", "gerek/lazım").
+// Never offer one as a distractor tile when its partner is needed in the sentence.
+const interchangeableGroups = {
+  en: [
+    ['can', 'could', 'may', 'might'],
+    ['will', 'would'],
+    ['maybe', 'perhaps'],
+    ['start', 'begin']
+  ],
+  de: [
+    ['können', 'könnten'],
+    ['kann', 'könnte'],
+    ['könnt', 'könntet'],
+    ['sollen', 'sollten'],
+    ['soll', 'sollte'],
+    ['dürfen', 'dürften'],
+    ['darf', 'dürfte'],
+    ['müssen', 'müssten'],
+    ['muss', 'müsste']
+  ],
+  ru: [
+    ['можете', 'можно'],
+    ['могу', 'можно'],
+    ['можем', 'можно'],
+    ['нужно', 'надо'],
+    ['возможно', 'может']
+  ],
+  tr: [
+    ['gerek', 'lazım', 'gerekir', 'gerekiyor'],
+    ['olur', 'olabilir'],
+    ['bence', 'sanırım']
+  ],
+  uz: [
+    ['kerak', 'lozim', 'zarur'],
+    ['böladi', 'bölardi', 'mumkin']
+  ],
+  ar: [
+    ['يمكن', 'ممكن'],
+    ['يجب', 'ينبغي', 'لازم']
+  ]
+};
+
+// Coincidental prefix matches that are unrelated words, not inflections.
+const nonCognatePairs = {
+  en: new Set(['even\0evening']),
+  de: new Set(['geben\0gebeten', 'sich\0sicht']),
+  uz: new Set(['beri\0bering'])
+};
+
+// Genuine inflectional tails after a shared stem (minLen >= 4, lcp >= 4).
+// Keeps true case/number/tense/person pairs while rejecting unrelated prefix
+// coincidences like English "the"/"there" or German "wir"/"wird", "gern"/"gerade".
+const inflectionTail = {
+  en: /^(?:|s|es|ed|d|ing|er|est|ly|n|en|y|ies|ied|ier|iest)$/u,
+  de: /^(?:|e|en|er|es|em|n|s|st|t|te|ten|test|tet|et|ete|eten|end|ende|enden|ender|endes)$/u,
+  ru: /^(?:|а|я|у|ю|е|и|ы|о|й|м|в|х|ом|ем|ём|ой|ей|ёй|ов|ев|ёв|ам|ям|ах|ях|ами|ями|ого|его|ому|ему|ым|им|ых|их|ыми|ими|ую|юю|ая|яя|ое|ее|ые|ие|ени|енем|ть|ся|сь|ет|ёт|ит|ут|ют|ат|ят|ете|ёте|ите|ешь|ёшь|ишь|ал|ала|али|ил|ила|или|ел|ела|ели|ул|ула|ули|ла|ло|ли|те)$/u,
+  uz: /^(?:|i|u|a|da|ga|ka|qa|ni|dan|tan|ning|lar|lari|larni|larda|larga|lardan|larning|im|ing|imiz|ingiz|si|m|ng|miz|ngiz|di|dim|ding|dik|dingiz|dilar|man|san|siz|adi|aman|asan|amiz|asiz|adilar|yapman|yapsan|yapti|yapmiz|yapsiz|gan|gani|ganim|ganing|ganimiz|moq|moqda|iş|işi|işni|işda|işga|sa|sam|sang|sak|sangiz|masa|mas|may|maydi|mayman|roq|dagi|lik|li)$/u,
+  tr: /^(?:p|b|ç|c|t|d|k|ğ)?(?:|a|e|ı|i|u|ü|ya|ye|yı|yi|yu|yü|na|ne|nı|ni|nu|nü|da|de|ta|te|dan|den|tan|ten|nda|nde|ndan|nden|la|le|yla|yle|lar|ler|ları|leri|lara|lere|larda|lerde|lardan|lerden|ların|lerin|ım|im|um|üm|ın|in|un|ün|m|n|s|z|mız|miz|muz|müz|nız|niz|nuz|nüz|sı|si|su|sü|nın|nin|nun|nün|mak|mek|ma|me|yor|yorum|yorsun|yoruz|yorsunuz|ıyor|iyor|uyor|üyor|ıyorum|iyorum|uyoruz|iyoruz|dı|di|du|dü|tı|ti|tu|tü|dım|dim|dum|düm|tım|tim|tum|tüm|dık|dik|duk|dük|tık|tik|tuk|tük|acak|ecek|acağım|eceğim|ar|er|ır|ir|ur|ür|arım|erim|ırım|irim|sa|se|sam|sem|sak|sek|malı|meli|abilir|ebilir|maz|mez|mıyor|miyor|lı|li|lu|lü|sız|siz|suz|süz|lık|lik|luk|lük|daki|deki|taki|teki|ki)$/u
 };
 
 function morphNorm(word, target) {
@@ -131,6 +186,21 @@ const groupIndexByLang = Object.fromEntries(
   })
 );
 
+const blockedPartnersByLang = Object.fromEntries(
+  Object.entries(interchangeableGroups).map(([lang, groups]) => {
+    const map = new Map();
+    for (const group of groups) {
+      const normed = group.map(word => morphNorm(word, lang));
+      for (const word of normed) {
+        let partners = map.get(word);
+        if (!partners) { partners = new Set(); map.set(word, partners); }
+        for (const other of normed) if (other !== word) partners.add(other);
+      }
+    }
+    return [lang, map];
+  })
+);
+
 function arabicCore(norm) {
   let stem = norm.replace(/^(?:وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك|س|ي|ت|ن|ا)/u, '');
   stem = stem.replace(/(?:ون|ين|ات|ها|هم|كم|نا|ك|ه|ة|ي)$/u, '');
@@ -146,8 +216,16 @@ function commonPrefixLength(a, b) {
 
 function prepareContrastTarget(targetWords, target) {
   const groups = groupIndexByLang[target];
+  const blockedMap = blockedPartnersByLang[target];
   const norms = targetWords.map(word => morphNorm(word, target));
   const normSet = new Set(norms);
+  const blocked = new Set();
+  if (blockedMap) {
+    for (const norm of norms) {
+      const partners = blockedMap.get(norm);
+      if (partners) for (const partner of partners) blocked.add(partner);
+    }
+  }
   const cores = target === 'ar' ? new Set(norms.map(arabicCore).filter(core => core.length >= 3)) : null;
   const targetGroups = new Set();
   if (groups) {
@@ -156,22 +234,29 @@ function prepareContrastTarget(targetWords, target) {
       if (group !== undefined) targetGroups.add(group);
     }
   }
-  return { norms, normSet, cores, groups, targetGroups };
+  return { norms, normSet, blocked, cores, groups, targetGroups };
 }
 
 function scoreCandidate(candidate, prepared, target) {
   const candNorm = morphNorm(candidate, target);
   if (candNorm.length < 2) return 0;
-  if (prepared.normSet.has(candNorm)) return -1;
+  if (prepared.normSet.has(candNorm) || prepared.blocked.has(candNorm)) return -1;
   if (target === 'ar') {
     const candCore = arabicCore(candNorm);
     if (candCore.length >= 3 && prepared.cores.has(candCore)) return 3;
   } else {
+    const tailPattern = inflectionTail[target];
+    const nonCognates = nonCognatePairs[target];
     for (const needNorm of prepared.norms) {
-      const lcp = commonPrefixLength(candNorm, needNorm);
       const minLen = Math.min(candNorm.length, needNorm.length);
-      const maxTail = Math.max(candNorm.length - lcp, needNorm.length - lcp);
-      if (((lcp >= 4) || (lcp >= 3 && minLen <= 6)) && maxTail >= 1 && maxTail <= 5) return 3;
+      if (minLen < 4) continue;
+      if (nonCognates?.has(candNorm < needNorm ? candNorm + '\0' + needNorm : needNorm + '\0' + candNorm)) continue;
+      const lcp = commonPrefixLength(candNorm, needNorm);
+      if (lcp < 4 || lcp < Math.ceil(minLen * 0.65)) continue;
+      const candTail = candNorm.slice(lcp);
+      const needTail = needNorm.slice(lcp);
+      const maxTail = Math.max(candTail.length, needTail.length);
+      if (maxTail >= 1 && maxTail <= 5 && tailPattern.test(candTail) && tailPattern.test(needTail)) return 3;
     }
   }
   const candGroup = prepared.groups?.get(candNorm);
@@ -180,7 +265,8 @@ function scoreCandidate(candidate, prepared, target) {
 
 // Scores how strongly a distractor candidate contrasts morphologically with any
 // needed word in the target sentence (3 = shared-stem inflectional contrast,
-// 2 = closed-class preposition/determiner/auxiliary pair, 0 = unrelated).
+// 2 = closed-class preposition/determiner/auxiliary pair, 0 = unrelated,
+// -1 = duplicate or interchangeable modal/synonym to exclude).
 export function morphologicalContrastScore(candidate, targetWords, target) {
   return scoreCandidate(candidate, prepareContrastTarget(targetWords, target), target);
 }

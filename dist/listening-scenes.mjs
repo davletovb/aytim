@@ -13,14 +13,17 @@ const question = (kind, prompt, ...choices) => ({ kind, prompt, choices });
 const role = {
   teacher: text('Öqituvçi', 'Teacher', 'Преподаватель', 'المعلّمة', 'Öğretmen', 'Lehrerin'),
   student: text('Talaba', 'Student', 'Студент', 'الطالب', 'Öğrenci', 'Student'),
+  studentFemale: text('Talaba', 'Student', 'Студентка', 'الطالبة', 'Öğrenci', 'Studentin'),
   classmate: text('Sinfdoş', 'Classmate', 'Одногруппник', 'الزميل', 'Sınıf arkadaşı', 'Mitschüler'),
   announcer: text('E’lonçi', 'Announcer', 'Диктор', 'المذيع', 'Anons', 'Ansage'),
+  announcerFemale: text('E’lonçi', 'Announcer', 'Диктор', 'المذيعة', 'Anons', 'Ansage'),
   coordinator: text('Koordinator', 'Coordinator', 'Координатор', 'المنسّق', 'Koordinatör', 'Koordinator'),
   voicemail: text('Ovozli poçta', 'Voicemail', 'Автоответчик', 'البريد الصوتيّ', 'Sesli mesaj', 'Anrufbeantworter'),
   sister: text('Opa', 'Older sister', 'Старшая сестра', 'الأخت الكبرى', 'Abla', 'Ältere Schwester'),
   friendA: text('Döst A', 'Friend A', 'Подруга', 'الصديقة', 'Arkadaş A', 'Freundin'),
   friendB: text('Döst B', 'Friend B', 'Друг', 'الصديق', 'Arkadaş B', 'Freund'),
   customer: text('Xaridor', 'Customer', 'Покупатель', 'الزبون', 'Müşteri', 'Kunde'),
+  customerFemale: text('Xaridor', 'Customer', 'Покупательница', 'الزبونة', 'Müşteri', 'Kundin'),
   baker: text('Nonvoy', 'Baker', 'Пекарь', 'الخبّازة', 'Fırıncı', 'Bäckerin'),
   guest: text('Mehmon', 'Guest', 'Гостья', 'الضيفة', 'Misafir', 'Gast'),
   waiter: text('Ofitsiant', 'Waiter', 'Официант', 'النادل', 'Garson', 'Kellner'),
@@ -116,7 +119,7 @@ export const listeningScenes = Object.freeze([
       'Zwei Lernende suchen im Klassenzimmer ein blaues Heft.'
     ),
     turns: [
-      turn('scene-lost-notebook', 1, 'f', role.student,
+      turn('scene-lost-notebook', 1, 'f', role.studentFemale,
         'Keçirasiz, kök daftarimni kördingizmi? Stol ustida qora qalamim bor, lekin daftar yöq.',
         'Excuse me, have you seen my blue notebook? My black pencil is on the table, but the notebook is gone.',
         'Извините, вы не видели мою синюю тетрадь? Мой чёрный карандаш на столе, а тетради нет.',
@@ -134,7 +137,7 @@ export const listeningScenes = Object.freeze([
         'Das rote Heft liegt neben der Schachtel, und das blaue Heft ist in der weißen Tasche unter dem Tisch.',
         'Ad-daftaru al-aḥmaru bi-jānibi aṣ-ṣundūq, wad-daftaru al-azraqu dākhila al-ḥaqībati al-bayḍāʾi taḥta aṭ-ṭāwila.'
       ),
-      turn('scene-lost-notebook', 3, 'f', role.student,
+      turn('scene-lost-notebook', 3, 'f', role.studentFemale,
         'Katta rahmat! Endi ikkinçi sahifadagi javobimni öqiy olaman.',
         'Thank you very much! Now I can read my answer on page two.',
         'Большое спасибо! Теперь я смогу прочитать свой ответ на второй странице.',
@@ -165,15 +168,15 @@ export const listeningScenes = Object.freeze([
     kind: 'announcement',
     title: text('Jadval e’loni', 'Schedule announcement', 'Объявление о расписании', 'إعلان الجدول', 'Program duyurusu', 'Stundenplan-Durchsage'),
     description: text(
-      'Maktab e’loni çorşanba kungi dars va kitob narxini bildiradi.',
-      'A school announcement gives Wednesday’s class time and book price.',
-      'Школьное объявление сообщает время урока в среду и цену книги.',
-      'يعلن المدرسة عن موعد درس الأربعاء وسعر الكتاب.',
-      'Okul duyurusu çarşamba dersinin saatini ve kitap fiyatını bildirir.',
-      'Eine Durchsage nennt Unterrichtszeit und Buchpreis am Mittwoch.'
+      'Maktab e’loni bugungi dars vaqti va yangi daftar narxini bildiradi.',
+      'A school announcement gives today’s class time and notebook price.',
+      'Школьное объявление сообщает время сегодняшнего урока и цену тетради.',
+      'يوضّح إعلان المدرسة موعد درس اليوم وسعر الدفتر الجديد.',
+      'Okul duyurusu bugünkü dersin saatini ve yeni defter fiyatını bildirir.',
+      'Eine Durchsage nennt die heutige Unterrichtszeit und den Heftpreis.'
     ),
     turns: [
-      turn('scene-schedule-notice', 1, 'f', role.announcer,
+      turn('scene-schedule-notice', 1, 'f', role.announcerFemale,
         'Diqqat! Bugun beşinçi may, ertalab yomğir yoğdi, lekin soat beşda darsimiz vaqtida boşlanadi.',
         'Attention! Today is May 5; it rained this morning, yet our class still starts on time at five.',
         'Внимание! Сегодня пятое мая, утром шёл дождь, но наш урок всё равно начнётся вовремя в пять.',
@@ -213,12 +216,12 @@ export const listeningScenes = Object.freeze([
     kind: 'voicemail',
     title: text('Şanba kungi ovozli xabar', 'Saturday voicemail', 'Голосовое сообщение в субботу', 'رسالة صوتية يوم السبت', 'Cumartesi sesli mesajı', 'Sprachnachricht am Samstag'),
     description: text(
-      'Opa uy işlari tugagandan söng sayr haqida ovozli xabar qoldiradi.',
-      'An older sister leaves a voicemail about chores and a walk.',
-      'Старшая сестра оставляет голосовое сообщение о домашних делах и прогулке.',
-      'تترك الأخت الكبرى رسالة صوتية عن أعمال المنزل والنزهة.',
-      'Bir abla ev işleri ve yürüyüş hakkında sesli mesaj bırakır.',
-      'Eine ältere Schwester hinterlässt eine Nachricht über Hausarbeit und einen Spaziergang.'
+      'Opa uy işlarini bitirgani va ota-onasinikiga boriş haqida ovozli xabar qoldiradi.',
+      'An older sister leaves a voicemail about chores and visiting their parents.',
+      'Старшая сестра оставляет голосовое сообщение о домашних делах и поездке к родителям.',
+      'تترك الأخت الكبرى رسالة صوتية عن أعمال المنزل وزيارة الوالدين.',
+      'Bir abla ev işleri ve anne babalarını ziyaret hakkında sesli mesaj bırakır.',
+      'Eine ältere Schwester hinterlässt eine Nachricht über Hausarbeit und einen Besuch bei den Eltern.'
     ),
     turns: [
       turn('scene-saturday-voicemail', 1, 'm', role.voicemail,
@@ -244,7 +247,7 @@ export const listeningScenes = Object.freeze([
       question('detail',
         phrase('Opa bugun qaysi uy işlarini bitirgan?', 'Which chores did the sister finish today?', 'Какие домашние дела сестра закончила сегодня?', 'ما الأعمال المنزلية التي أنهتها الأخت اليوم؟', 'Abla bugün hangi ev işlerini bitirmiş?', 'Welche Hausarbeit hat die Schwester heute erledigt?', 'Mā al-aʿmālu al-manziliyyatu allatī anhathā al-ukhtu al-yawm?'),
         phrase('Kir yuvdi va xonasini yiğiştirdi', 'Laundry and tidying her room', 'Стирку и уборку комнаты', 'الغسيل وترتيب الغرفة', 'Çamaşır ve oda toplama', 'Wäsche und Zimmeraufräumen', 'Al-ghasīla wa-tartība al-ghurfa'),
-        phrase('Pol yuvdi va dasturxon tuzadi', 'Mopping the floor and setting the table', 'Мытьё пола и накрывание стола', 'مسح الأرض وإعداد المائدة', 'Yer silme ve sofra kurma', 'Bodenwischen und Tischdecken', 'Masḥa al-arḍi wa-iʿdāda al-māʾida'),
+        phrase('Pol yuvdi va dasturxon tuzdi', 'Mopping the floor and setting the table', 'Мытьё пола и накрывание стола', 'مسح الأرض وإعداد المائدة', 'Yer silme ve sofra kurma', 'Bodenwischen und Tischdecken', 'Masḥa al-arḍi wa-iʿdāda al-māʾida'),
         phrase('Gullarni suğordi va axlat çiqardi', 'Watering flowers and taking out trash', 'Полив цветов и вынос мусора', 'سقي الزهور وإخراج القمامة', 'Çiçek sulama ve çöp çıkarma', 'Blumengießen und Müllrausbringen', 'Saqya az-zuhūri wa-ikhrāja al-qumāma')
       ),
       question('inference',
@@ -467,7 +470,7 @@ export const listeningScenes = Object.freeze([
         'Nächster Halt: Zentralplatz. Für die Stadtbibliothek steigen Sie hier aus und nehmen die Straßenbahn drei.',
         'Al-maḥaṭṭatu al-qādima: as-Sāḥatu al-Markaziyya. Lil-wuṣūli ilā maktabati al-madīna, inzil hunā wa-ntaqil ilā at-trāmi raqmi thalātha.'
       ),
-      turn('scene-subway-transfer', 2, 'f', role.announcer,
+      turn('scene-subway-transfer', 2, 'f', role.announcerFemale,
         'Öngdagi lift ta’mirda. Kiriş bino orqasida, zinapoya esa çap tomonda joylaşgan.',
         'The elevator on the right is under repair. The entrance is at the back of the building, and the stairs are on the left.',
         'Лифт справа на ремонте. Вход находится сзади здания, а лестница — слева.',
@@ -582,13 +585,13 @@ export const listeningScenes = Object.freeze([
         'Lam afham hādhihi al-mulāḥaẓata ʿalā al-mulṣaqi jayyidan, hal yumkinuki kitābatuhā ʿalā al-ʿulba?'
       ),
       turn('scene-pharmacy-dose', 4, 'f', role.pharmacist,
-        'Albatta, yozib berdim. Agar uç kundan keyin isitma tuşmasa, şifokorga qayta uçraşing.',
-        'Of course, I wrote it down. If the fever doesn’t drop after three days, see your doctor again.',
-        'Конечно, я записала. Если через три дня температура не спадёт, снова обратитесь к врачу.',
-        'بالتأكيد، كتبتها لك. إذا لم تنخفض الحرارة بعد ثلاثة أيّام، راجع طبيبك مجدّدًا.',
-        'Elbette, yazdım. Üç gün sonra ateş düşmezse doktorunuza tekrar görünün.',
-        'Gern, ich habe es aufgeschrieben. Wenn das Fieber nach drei Tagen nicht sinkt, gehen Sie wieder zum Arzt.',
-        'Bi-t-taʾkīd, katabtuhā lak. Idhā lam tankhafiḍi al-ḥarāratu baʿda thalāthati ayyām, rājiʿ ṭabībaka mujaddadan.'
+        'Albatta, yozib berdim. Agar uç kundan keyin alomatlar kamaymasa, şifokorga qayta uçraşing.',
+        'Of course, I wrote it down. If your symptoms don’t improve after three days, see your doctor again.',
+        'Конечно, я записала. Если через три дня симптомы не ослабнут, снова обратитесь к врачу.',
+        'بالتأكيد، كتبتها لك. إذا لم تتحسّن الأعراض بعد ثلاثة أيّام، راجع طبيبك مجدّدًا.',
+        'Elbette, yazdım. Üç gün sonra belirtiler hafiflemezse doktorunuza tekrar görünün.',
+        'Gern, ich habe es aufgeschrieben. Wenn die Beschwerden nach drei Tagen nicht nachlassen, gehen Sie wieder zum Arzt.',
+        'Bi-t-taʾkīd, katabtuhā lak. Idhā lam tataḥassani al-aʿrāḍu baʿda thalāthati ayyām, rājiʿ ṭabībaka mujaddadan.'
       )
     ],
     questions: [
@@ -620,7 +623,7 @@ export const listeningScenes = Object.freeze([
       'Eine Kundin bringt eine Jacke mit defektem Reißverschluss zum Umtausch.'
     ),
     turns: [
-      turn('scene-broken-zipper', 1, 'f', role.customer,
+      turn('scene-broken-zipper', 1, 'f', role.customerFemale,
         'Salom, bu kurtkani ön kun oldin olgan edim, lekin zamogi buzuq çiqdi. Mana çeki.',
         'Hello, I bought this jacket ten days ago, but the zipper is broken. Here’s the receipt.',
         'Здравствуйте, я купила эту куртку десять дней назад, но молния сломана. Вот чек.',
@@ -638,7 +641,7 @@ export const listeningScenes = Object.freeze([
         'Der Bon stimmt, und die Rückgabefrist beträgt vierzehn Tage. Wir haben noch eine in derselben Farbe; soll ich sie umtauschen?',
         'Al-īṣālu salīmun wa-muhlatu al-irjāʿi arbaʿata ʿashara yawman. Ladaynā qiṭʿatun ukhrā bil-lawni nafsih, hal astabdiluhā laki?'
       ),
-      turn('scene-broken-zipper', 3, 'f', role.customer,
+      turn('scene-broken-zipper', 3, 'f', role.customerFemale,
         'Ha, rahmat, lekin bir ölçam kiçikroğini kiyib körsam böladimi?',
         'Yes thanks, though could I try on one size smaller?',
         'Да, спасибо, только можно примерить на размер меньше?',
@@ -708,9 +711,9 @@ export const listeningScenes = Object.freeze([
     questions: [
       question('detail',
         phrase('Yangi çiqiş darvozasi qaysi?', 'Which gate does the flight now leave from?', 'От какого выхода теперь отправляется рейс?', 'من أيّ بوّابة تغادر الرحلة الآن؟', 'Uçuş artık hangi kapıdan kalkacak?', 'Von welchem Gate startet der Flug jetzt?', 'Min ayyi bawwābatin tughādiru ar-riḥlatu al-ān?'),
-        phrase('Beşinçi darvozadan', 'Gate five', 'От пятого выхода', 'من البوّابة الخامسة', 'Beş numaralı kapıdan', 'Von Gate fünf', 'Mina al-bawwābati al-khāmisa'),
-        phrase('Ikkinçi darvozadan', 'Gate two', 'От второго выхода', 'من البوّابة الثانية', 'İki numaralı kapıdan', 'Von Gate zwei', 'Mina al-bawwābati ath-thāniya'),
-        phrase('Yigirmançi darvozadan', 'Gate twenty', 'От двадцатого выхода', 'من البوّابة العشرين', 'Yirmi numaralı kapıdan', 'Von Gate zwanzig', 'Mina al-bawwābati al-ʿishrīn')
+        phrase('Beşinçi darvoza', 'Gate five', 'От пятого выхода', 'من البوّابة الخامسة', 'Beş numaralı kapıdan', 'Von Gate fünf', 'Mina al-bawwābati al-khāmisa'),
+        phrase('Ikkinçi darvoza', 'Gate two', 'От второго выхода', 'من البوّابة الثانية', 'İki numaralı kapıdan', 'Von Gate zwei', 'Mina al-bawwābati ath-thāniya'),
+        phrase('Yigirmançi darvoza', 'Gate twenty', 'От двадцатого выхода', 'من البوّابة العشرين', 'Yirmi numaralı kapıdan', 'Von Gate zwanzig', 'Mina al-bawwābati al-ʿishrīn')
       ),
       question('inference',
         phrase('Almaşişli reysi bor yölovçilar nega peştaxtaga borişi kerak?', 'Why are connecting passengers directed to the desk by gate five?', 'Зачем пассажиров с пересадкой приглашают к стойке у пятого выхода?', 'لماذا يُوجَّه مسافرو رحلات الربط إلى المكتب قرب البوّابة الخامسة؟', 'Aktarmalı yolcular neden beşinci kapıdaki bankoya yönlendiriliyor?', 'Warum sollen Umsteiger zum Schalter an Gate fünf gehen?', 'Limādhā yuwajjahu musāfirū riḥlāti ar-rabṭi ilā al-maktabi qurba al-bawwābati al-khāmisa?'),
@@ -726,22 +729,22 @@ export const listeningScenes = Object.freeze([
     kind: 'dialogue',
     title: text('Eski mahalla xotiralari', 'Memories of the old neighborhood', 'Воспоминания о старом районе', 'ذكريات الحيّ القديم', 'Eski mahalle anıları', 'Erinnerungen ans alte Viertel'),
     description: text(
-      'Ikki döst xorijga köçiş va mahalladagi özgarişlar haqida suhbatlaşadi.',
-      'Two friends talk about moving abroad and how their neighborhood changed.',
-      'Двое друзей говорят о переезде за границу и переменах в районе.',
-      'يتحدّث صديقان عن الانتقال إلى الخارج وتغيّر الحيّ.',
-      'İki arkadaş yurt dışına taşınma ve mahalledeki değişim üzerine sohbet eder.',
-      'Zwei Freunde sprechen über einen Umzug ins Ausland und Veränderungen im Viertel.'
+      'Ikki döst yangi şaharga köçiş va mahalladagi özgarişlar haqida suhbatlaşadi.',
+      'Two friends talk about moving to a new city and how their neighborhood changed.',
+      'Двое друзей говорят о переезде в новый город и переменах в районе.',
+      'يتحدّث صديقان عن الانتقال إلى مدينة جديدة وتغيّر الحيّ.',
+      'İki arkadaş yeni bir şehre taşınma ve mahalledeki değişim üzerine sohbet eder.',
+      'Zwei Freunde sprechen über den Umzug in eine neue Stadt und Veränderungen im Viertel.'
     ),
     turns: [
       turn('scene-old-neighborhood', 1, 'm', role.friendB,
         'Eski suratlarga qarasam, universitetda kitob dökonida işlagan yillarim esimga tuşadi. Bu köçada avval maşinalar ança kam edi.',
         'Looking at old photos reminds me of working in the bookstore at university. There used to be far fewer cars on this street.',
         'Глядя на старые фото, я вспоминаю, как подрабатывал в книжном во время учёбы. Раньше на этой улице было гораздо меньше машин.',
-        'النظر إلى الصور القديمة يذكّرني بعملي في المكتبة أثناء الجامعة. كانت السيارات أقلّ بكثير في هذا الشارع.',
+        'النظر إلى الصور القديمة يذكّرني بعملي في متجر للكتب أثناء الجامعة. كانت السيارات أقلّ بكثير في هذا الشارع.',
         'Eski fotoğraflara bakınca üniversitede kitapçıda çalıştığım yıllar aklıma geliyor. Eskiden bu sokakta çok daha az araba vardı.',
         'Alte Fotos erinnern mich an meine Arbeit in der Buchhandlung während des Studiums. Früher gab es in dieser Straße viel weniger Autos.',
-        'An-naẓaru ilā aṣ-ṣuwari al-qadīmati yudhakkirunī bi-ʿamalī fī al-maktabati athnāʾa al-jāmiʿa. Kānati as-sayyārātu aqalla bi-kathīrin fī hādhā ash-shāriʿ.'
+        'An-naẓaru ilā aṣ-ṣuwari al-qadīmati yudhakkirunī bi-ʿamalī fī matjarin lil-kutubi athnāʾa al-jāmiʿa. Kānati as-sayyārātu aqalla bi-kathīrin fī hādhā ash-shāriʿ.'
       ),
       turn('scene-old-neighborhood', 2, 'f', role.friendA,
         'Rostdan ham köp narsa özgargan. Men yangi şaharga köçganimda avval heç kimni tanimasdim, lekin tezda yangi tartibga könikdim.',
