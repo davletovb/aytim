@@ -46,8 +46,8 @@ export const reviewedWritingPromptIds = new Set([
 ]);
 
 // Audited Level 8+ conversational replies eligible for guided prompt-response
-// writing (task: 'respond'). Every reply below has been reviewed for natural
-// word-order alternatives across all six target languages.
+// writing (task: 'respond'), paired with reviewed word-order alternatives in
+// alternativeOrders (pending Gate 1 native-speaker sign-off).
 export const reviewedRespondReplyIds = new Set([
   'dialogue-directions-1', 'city-transport-2', 'city-transport-4', 'inside-a-building-2',
   'dialogue-inside-a-building-2', 'dialogue-city-services-1', 'dialogue-library-visit-1',
@@ -1331,8 +1331,13 @@ export const alternativeOrders = {
     de: ['Wenn wir uns ein Taxi teilen, können wir Geld sparen.']
   },
   'changing-plans-5': {
+    en: ['Let us meet at ten then.'],
     ru: ['Тогда в десять встретимся.'],
-    ar: ['لنلتقِ إذًا في الساعة العاشرة.']
+    ar: ['لنلتقِ إذًا في الساعة العاشرة.'],
+    de: [
+      'Wir treffen uns dann um zehn.',
+      'Treffen wir uns dann um zehn.'
+    ]
   },
   'directions-5': {
     uz: ['Markazga qaysi avtobus boradi?'],
@@ -3017,7 +3022,11 @@ export const alternativeOrders = {
     ]
   },
   'diplomatic-disagreement-4': {
-    en: ['Rather than ruling out the idea, could we test it on a smaller scale first?'],
+    en: [
+      'Rather than ruling out the idea, could we test it on a smaller scale first?',
+      'Rather than ruling the idea out, could we first test it on a smaller scale?',
+      'Rather than ruling out the idea, could we first test it on a smaller scale?'
+    ],
     ru: [
       'Вместо того чтобы полностью отвергать идею, не могли бы мы проверить её сначала в малом масштабе?',
       'Вместо того чтобы полностью отвергать идею, мы не могли бы сначала проверить её в малом масштабе?'
@@ -3167,6 +3176,7 @@ export const alternativeOrders = {
       'Сейчас для вас проверю на складе.',
       'Сейчас проверю на складе для вас.'
     ],
+    tr: ['Depoya sizin için bakayım.'],
     de: ['Ich schaue für Sie gern im Lager nach.']
   },
   'dialogue-internet-and-devices-2': {
@@ -3227,6 +3237,7 @@ export const alternativeOrders = {
       'Конечно, я всё покажу вам шаг за шагом.',
       'Конечно, я всё вам покажу шаг за шагом.'
     ],
+    ar: ['بالتأكيد، سأشرح ذلك لك خطوةً بخطوة.'],
     tr: ['Tabii, adım adım size göstereyim.'],
     de: ['Gern, ich gehe es mit Ihnen Schritt für Schritt durch.']
   },
@@ -3291,6 +3302,7 @@ export const alternativeOrders = {
     de: ['Ja, von sieben bis zehn wird es serviert.']
   },
   'dialogue-airport-help-1': {
+    uz: ['Ertaga ertalab böş örinlari bor keyingi reys uçadi.'],
     ru: [
       'Завтра утром вылетает ближайший рейс со свободными местами.',
       'Ближайший рейс со свободными местами завтра утром вылетает.'
@@ -3299,6 +3311,7 @@ export const alternativeOrders = {
       'تقلع الرحلة التالية المتاحة صباح الغد.',
       'صباح الغد تقلع الرحلة التالية المتاحة.'
     ],
+    tr: ['Yarın sabah yer olan ilk uçuş kalkıyor.'],
     de: ['Morgen früh startet der nächste Flug mit freien Plätzen.']
   },
   'dialogue-travel-1': {
@@ -3358,6 +3371,7 @@ export const alternativeOrders = {
     de: ['Am Freitag endet die Frist.']
   },
   'dialogue-short-update-1': {
+    uz: ['Albatta, kun tartibiga xabaringizni qöşib qöyaman.'],
     ru: [
       'Конечно, я внесу в повестку дня ваше сообщение.',
       'Конечно, ваше сообщение я внесу в повестку дня.'

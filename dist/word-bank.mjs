@@ -160,7 +160,7 @@ const nonCognatePairs = {
   ru: new Set(['друг\0другим', 'друга\0другим', 'почти\0почту']),
   tr: new Set(['daha\0dahaki', 'yazılı\0yazın']),
   uz: new Set(['beri\0bering', 'haqidagi\0haqiga', 'oldin\0oldini']),
-  ar: new Set(['احد\0واحد', 'اعدنا\0واعدة', 'السابقة\0سابقي', 'امكن\0يمكن', 'امكن\0يمكنك', 'امكن\0يمكنكم', 'امكن\0يمكنني'])
+  ar: new Set(['احد\0واحد', 'اعدنا\0واعدة', 'السابقة\0سابقي', 'امكن\0يمكن', 'امكن\0يمكنك', 'امكن\0يمكنكم', 'امكن\0يمكنني', 'تحدث\0تحدثني'])
 };
 
 // Genuine inflectional tails after a shared stem (minLen >= 4, lcp >= 4).
@@ -249,6 +249,17 @@ function isArabicSecondPersonNumberPair(a, b) {
   return pair(a, b) || pair(b, a);
 }
 
+// Conjunction (و/ف) and hortative (لن-) verb prefixes are optional or
+// interchangeable in context (e.g. فأطلب/أطلب after إذا, لنلتقِ/نلتقي).
+function isArabicOptionalPrefixPair(a, b) {
+  const pair = (short, long) =>
+    (short.length >= 2 && (long === 'و' + short || long === 'ف' + short)) ||
+    (short.startsWith('ن') && short.length >= 4 && (
+      long === 'ل' + short || (short.endsWith('ي') && long === 'ل' + short.slice(0, -1))
+    ));
+  return pair(a, b) || pair(b, a);
+}
+
 function commonPrefixLength(a, b) {
   const limit = Math.min(a.length, b.length);
   let i = 0;
@@ -288,7 +299,7 @@ function scoreCandidate(candidate, prepared, target) {
   const nonCognates = nonCognatePairs[target];
   if (target === 'ar') {
     for (const needNorm of prepared.norms) {
-      if (isArabicSecondPersonNumberPair(candNorm, needNorm)) return -1;
+      if (isArabicSecondPersonNumberPair(candNorm, needNorm) || isArabicOptionalPrefixPair(candNorm, needNorm)) return -1;
     }
     const isNonCognateWith = needNorm =>
       Boolean(nonCognates?.has(candNorm < needNorm ? candNorm + '\0' + needNorm : needNorm + '\0' + candNorm));

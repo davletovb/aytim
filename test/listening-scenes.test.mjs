@@ -234,8 +234,10 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.equal(morphologicalContrastScore('تأخّر', ['الجانب', 'الآخر'], 'ar'), 0);
   assert.equal(morphologicalContrastScore('واعدة', ['ماذا', 'لو', 'أعدنا', 'تشغيل'], 'ar'), 0);
   assert.equal(morphologicalContrastScore('سأُبقي', ['النسخة', 'السابقة'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('تحدّثني', ['المشكلة', 'تحدث', 'مجدّدًا'], 'ar'), 0);
+  assert.equal(morphologicalContrastScore('تحدث', ['هل', 'يمكنك', 'أن', 'تحدّثني'], 'ar'), 0);
 
-  // Interchangeable polite modals, valid substitutes, and Arabic 2sg/2pl pairs must be excluded (-1).
+  // Interchangeable polite modals, valid substitutes, and Arabic 2sg/2pl or optional prefix pairs must be excluded (-1).
   assert.equal(morphologicalContrastScore('can', ['could', 'I', 'have', 'a', 'room'], 'en'), -1);
   assert.equal(morphologicalContrastScore('may', ['can', 'I', 'leave', 'a', 'message'], 'en'), -1);
   assert.equal(morphologicalContrastScore('agreed', ['I', 'could', 'support', 'that', 'if', 'we', 'agree'], 'en'), -1);
@@ -246,6 +248,9 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.equal(morphologicalContrastScore('رأيك', ['ما', 'رأيكم', 'أن', 'نبدأ'], 'ar'), -1);
   assert.equal(morphologicalContrastScore('يمكنك', ['هل', 'يمكنكم', 'إلغاء'], 'ar'), -1);
   assert.equal(morphologicalContrastScore('يمكنكم', ['هل', 'يمكنك', 'شرح'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('أطلب', ['إذا', 'لم', 'يكن', 'متاحًا', 'فأطلب', 'استرداد'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('نلتقي', ['إذًا', 'لنلتقِ', 'في', 'الساعة', 'العاشرة'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('يمكننا', ['إذا', 'كانت', 'واعدة', 'فيمكننا', 'توسيعه'], 'ar'), -1);
 
   // Verify across 50 seeds that Level 8+ banks never offer interchangeable modal or valid-substitution distractors.
   const modalChecks = [
@@ -261,7 +266,10 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['decisions-3', 'ar', ['رأيك']],
     ['banking-and-bills-4', 'ar', ['يمكنك']],
     ['neighborhood-life-3', 'ar', ['يمكنكم']],
-    ['work-3', 'ar', ['يمكنكم']]
+    ['work-3', 'ar', ['يمكنكم']],
+    ['formal-requests-4', 'ar', ['أطلب']],
+    ['changing-plans-5', 'ar', ['نلتقي']],
+    ['decisions-6', 'ar', ['يمكننا']]
   ];
   for (const [id, lang, banned] of modalChecks) {
     let entry, unit;
@@ -331,10 +339,18 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['dialogue-library-visit-1', 'ru', 'Да, через две недели можете вернуть.'],
     ['dialogue-airport-help-1', 'de', 'Morgen früh startet der nächste Flug mit freien Plätzen.'],
     ['dialogue-airport-help-1', 'ru', 'Завтра утром вылетает ближайший рейс со свободными местами.'],
+    ['dialogue-airport-help-1', 'tr', 'Yarın sabah yer olan ilk uçuş kalkıyor.'],
+    ['dialogue-airport-help-1', 'uz', 'Ertaga ertalab böş örinlari bor keyingi reys uçadi.'],
     ['dialogue-travel-1', 'de', 'Das tut mir leid. Um neun fährt der nächste Zug.'],
+    ['changing-plans-5', 'en', 'Let us meet at ten then.'],
+    ['changing-plans-5', 'de', 'Wir treffen uns dann um zehn.'],
+    ['changing-plans-5', 'de', 'Treffen wir uns dann um zehn.'],
     ['invitations-and-replies-2', 'ru', 'Конечно, приду завтра.'],
     ['renting-an-apartment-2', 'ru', 'Вода включена, но отдельно оплачивается электричество.'],
+    ['dialogue-shopping-1', 'tr', 'Depoya sizin için bakayım.'],
+    ['dialogue-instructions-1', 'ar', 'بالتأكيد، سأشرح ذلك لك خطوةً بخطوة.'],
     ['dialogue-short-update-1', 'ru', 'Конечно, я внесу в повестку дня ваше сообщение.'],
+    ['dialogue-short-update-1', 'uz', 'Albatta, kun tartibiga xabaringizni qöşib qöyaman.'],
     ['dialogue-reflection-1', 'ru', 'Ежедневная небольшая практика в этом действительно помогает.'],
     ['doctor-visit-2', 'de', 'Seit drei Tagen fühle ich mich unwohl.'],
     ['doctor-visit-2', 'tr', 'Kendimi üç gündür iyi hissetmiyorum.'],
@@ -348,6 +364,8 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['banking-and-bills-3', 'ar', 'أمس تمّ التحويل، ولذلك جرى تحديث الرصيد بالفعل.'],
     ['meeting-summary-3', 'tr', 'Kontrol ettikten sonra herkese güncellenmiş listeyi göndereceğim.'],
     ['diplomatic-disagreement-4', 'en', 'Rather than ruling out the idea, could we test it on a smaller scale first?'],
+    ['diplomatic-disagreement-4', 'en', 'Rather than ruling the idea out, could we first test it on a smaller scale?'],
+    ['diplomatic-disagreement-4', 'en', 'Rather than ruling out the idea, could we first test it on a smaller scale?'],
     ['dialogue-formal-requests-1', 'en', 'Currently, the item is out of stock.'],
     ['phone-call-3', 'ru', 'Можно ей оставить сообщение?']
   ];
