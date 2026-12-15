@@ -200,73 +200,309 @@ test('Stage 6.1: checkpoint transfer pool provides 80 unseen level-aligned items
   }
   assert.deepEqual(unstressed, [], 'zero unstressed Russian tokens in checkpoint transfer entries');
 
-  // Transfer items use taught English vocabulary up to each item's level (allowing inflection).
-  const enTokens = s => [...String(s).toLowerCase().replace(/[’']/g, "'").matchAll(/[a-z]+/g)].map(m => m[0]);
-  const enIrreg = {
-    going: 'go', got: 'get', gotten: 'get', paid: 'pay', sent: 'send', broke: 'break', broken: 'break',
-    bought: 'buy', left: 'leave', made: 'make', took: 'take', taken: 'take', came: 'come', went: 'go',
-    gone: 'go', knew: 'know', known: 'know', kept: 'keep', met: 'meet', wrote: 'write', written: 'write',
-    brought: 'bring', felt: 'feel', told: 'tell', found: 'find', heard: 'hear', began: 'begin',
-    begun: 'begin', spoke: 'speak', spoken: 'speak', ran: 'run', sat: 'sit', stood: 'stand', held: 'hold',
-    gave: 'give', given: 'give', saw: 'see', seen: 'see', ate: 'eat', eaten: 'eat', drank: 'drink',
-    drunk: 'drink', grew: 'grow', grown: 'grow', lost: 'lose', chose: 'choose', chosen: 'choose',
-    spent: 'spend', said: 'say', better: 'good', best: 'good', worse: 'bad', worst: 'bad',
-    more: 'much', most: 'much', less: 'little', least: 'little', children: 'child', people: 'person',
-    earlier: 'early', easier: 'easy', busier: 'busy', friendlier: 'friendly', sunnier: 'sunny',
-    quieter: 'quiet', healthier: 'healthy', happier: 'happy', heavier: 'heavy', cheaper: 'cheap',
-    faster: 'fast', slower: 'slow', smaller: 'small', larger: 'large', closer: 'close', safer: 'safe',
-    fresher: 'fresh', simpler: 'simple', clearer: 'clear', warmer: 'warm', cooler: 'cool', shorter: 'short',
-    longer: 'long', higher: 'high', lower: 'low', older: 'old', newer: 'new', stronger: 'strong',
-    later: 'late', sooner: 'soon', fell: 'fall', fallen: 'fall', built: 'build', caught: 'catch',
-    taught: 'teach', thought: 'think', understood: 'understand', forgot: 'forget', forgotten: 'forget',
-    wore: 'wear', worn: 'wear', drove: 'drive', driven: 'drive', slept: 'sleep', won: 'win', meant: 'mean',
-    led: 'lead', drew: 'draw', drawn: 'draw', proven: 'prove', proved: 'prove', shown: 'show',
-    freely: 'free', quickly: 'quick', slowly: 'slow', clearly: 'clear', quietly: 'quiet',
-    separately: 'separate', directly: 'direct', monthly: 'month', daily: 'day', weekly: 'week'
+  // Transfer items use taught words and connectives up to each item's level in all 6 languages
+  // (allowing grammatical inflection only; zero connectives skipped).
+  const normLang = (text, lang) => {
+    let t = String(text).normalize('NFC');
+    t = lang === 'tr' ? t.toLocaleLowerCase('tr') : t.toLowerCase();
+    if (lang === 'ar') t = t.replace(/[\u0640\u064B-\u065F\u0670]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي');
+    if (lang === 'ru') t = t.replace(/\u0301/g, '').replace(/ё/g, 'е');
+    return t;
   };
-  const enForms = w => {
+  const langTokens = (text, lang) => {
+    const n = normLang(text, lang);
+    if (lang === 'uz' || lang === 'tr') {
+      return [...n.matchAll(/[\p{L}]+(?:[’ʻʼ'][\p{L}]+)*/gu)].map(m => m[0].replace(/[ʻʼ']/g, '’'));
+    }
+    return [...n.replace(/[’ʻʼ']/g, ' ').matchAll(/[\p{L}]+/gu)].map(m => m[0]);
+  };
+  const irregInflections = {
+    en: {
+      going: 'go', got: 'get', gotten: 'get', paid: 'pay', sent: 'send', broke: 'break', broken: 'break',
+      bought: 'buy', left: 'leave', made: 'make', took: 'take', taken: 'take', came: 'come', went: 'go',
+      gone: 'go', knew: 'know', known: 'know', kept: 'keep', met: 'meet', wrote: 'write', written: 'write',
+      brought: 'bring', felt: 'feel', told: 'tell', found: 'find', heard: 'hear', began: 'begin',
+      begun: 'begin', spoke: 'speak', spoken: 'speak', ran: 'run', sat: 'sit', stood: 'stand', held: 'hold',
+      gave: 'give', given: 'give', saw: 'see', seen: 'see', ate: 'eat', eaten: 'eat', drank: 'drink',
+      drunk: 'drink', grew: 'grow', grown: 'grow', lost: 'lose', chose: 'choose', chosen: 'choose',
+      spent: 'spend', said: 'say', better: 'good', best: 'good', worse: 'bad', worst: 'bad',
+      more: 'much', most: 'much', less: 'little', least: 'little', children: 'child', people: 'person',
+      earlier: 'early', easier: 'easy', busier: 'busy', friendlier: 'friendly', sunnier: 'sunny',
+      quieter: 'quiet', healthier: 'healthy', happier: 'happy', heavier: 'heavy', cheaper: 'cheap',
+      faster: 'fast', slower: 'slow', smaller: 'small', larger: 'large', closer: 'close', safer: 'safe',
+      fresher: 'fresh', simpler: 'simple', clearer: 'clear', warmer: 'warm', cooler: 'cool', shorter: 'short',
+      longer: 'long', higher: 'high', lower: 'low', older: 'old', newer: 'new', stronger: 'strong',
+      later: 'late', sooner: 'soon', fell: 'fall', fallen: 'fall', built: 'build', caught: 'catch',
+      taught: 'teach', thought: 'think', understood: 'understand', forgot: 'forget', forgotten: 'forget',
+      wore: 'wear', worn: 'wear', drove: 'drive', driven: 'drive', slept: 'sleep', won: 'win', meant: 'mean',
+      led: 'lead', drew: 'draw', drawn: 'draw', proven: 'prove', proved: 'prove', shown: 'show',
+      been: 'be', was: 'be', were: 'be', am: 'be', is: 'be', are: 'be', has: 'have', had: 'have', does: 'do', did: 'do',
+      freely: 'free', quickly: 'quick', slowly: 'slow', clearly: 'clear', quietly: 'quiet',
+      separately: 'separate', directly: 'direct', monthly: 'month', daily: 'day', weekly: 'week',
+      isn: 'is', aren: 'are', wasn: 'was', weren: 'were', don: 'do', doesn: 'does', didn: 'did', won: 'will',
+      wouldn: 'would', couldn: 'could', shouldn: 'should', haven: 'have', hasn: 'has', ll: 'will', ve: 'have', re: 'are', m: 'am', d: 'would', s: 'is', t: 'not'
+    },
+    de: {
+      bin: 'sein', bist: 'sein', ist: 'sein', sind: 'sein', seid: 'sein', war: 'sein', waren: 'sein', gewesen: 'sein',
+      habe: 'haben', hast: 'haben', hat: 'haben', hatten: 'haben', hatte: 'haben', wird: 'werden', werden: 'werden', wurde: 'werden', wurden: 'werden',
+      kann: 'können', kannst: 'können', können: 'können', könnte: 'können', könnten: 'können', muss: 'müssen', musst: 'müssen', müssen: 'müssen', musste: 'müssen',
+      will: 'wollen', soll: 'sollen', sollte: 'sollen', sollten: 'sollen', darf: 'dürfen', möchte: 'mögen', mag: 'mögen',
+      gehe: 'gehen', geht: 'gehen', ging: 'gehen', gegangen: 'gehen', komme: 'kommen', kommt: 'kommen', kam: 'kommen', kamen: 'kommen', gekommen: 'kommen',
+      nehme: 'nehmen', nimmt: 'nehmen', nahmen: 'nehmen', genommen: 'nehmen', gebe: 'geben', gibt: 'geben', gab: 'geben', gegeben: 'geben',
+      sehe: 'sehen', sieht: 'sehen', sah: 'sehen', gesehen: 'sehen', lese: 'lesen', liest: 'lesen', las: 'lesen', gelesen: 'lesen',
+      esse: 'essen', isst: 'essen', aß: 'essen', gegessen: 'essen', trinke: 'trinken', trinkt: 'trinken', trank: 'trinken', getrunken: 'trinken',
+      fahre: 'fahren', fährt: 'fahren', fuhren: 'fahren', fuhr: 'fahren', gefahren: 'fahren', bleibe: 'bleiben', bleibt: 'bleiben', blieb: 'bleiben', blieben: 'bleiben', geblieben: 'bleiben',
+      spreche: 'sprechen', spricht: 'sprechen', sprach: 'sprechen', gesprochen: 'sprechen', helfe: 'helfen', hilft: 'helfen', half: 'helfen', geholfen: 'helfen',
+      finde: 'finden', findet: 'finden', fand: 'finden', gefunden: 'finden', stehe: 'stehen', steht: 'stehen', stand: 'stehen', gestanden: 'stehen',
+      liege: 'liegen', liegt: 'liegen', lag: 'liegen', schlafe: 'schlafen', schläft: 'schlafen', rufe: 'rufen', rief: 'rufen', riefen: 'rufen',
+      trage: 'tragen', trägt: 'tragen', bringe: 'bringen', bringt: 'bringen', brachte: 'bringen', weiß: 'wissen', wissen: 'wissen',
+      fing: 'fangen', wuchsen: 'wachsen', ließ: 'lassen', lässt: 'lassen', zog: 'ziehen', gezogen: 'ziehen',
+      gewaschen: 'waschen', gestellt: 'stellen', gewechselt: 'wechseln', geschickt: 'schicken', aufgeschrieben: 'aufschreiben',
+      unterschrieben: 'unterschreiben', gebucht: 'buchen', umgebucht: 'umbuchen', verschobenen: 'verschieben',
+      bieten: 'anbieten', angeboten: 'anbieten',
+      einem: 'ein', einen: 'ein', einer: 'ein', eines: 'ein', eine: 'ein', dem: 'der', den: 'der', des: 'der', die: 'der', das: 'der',
+      im: 'in', am: 'an', zum: 'zu', zur: 'zu', vom: 'von', beim: 'bei', ins: 'in', ans: 'an',
+      mir: 'ich', mich: 'ich', dir: 'du', dich: 'du', ihm: 'er', ihn: 'er', ihr: 'sie', ihnen: 'sie', uns: 'wir', euch: 'ihr',
+      mein: 'mein', meine: 'mein', meinem: 'mein', meinen: 'mein', meiner: 'mein', meines: 'mein',
+      dein: 'dein', seine: 'sein', seinem: 'sein', seinen: 'sein', seiner: 'sein', unser: 'unser', unsere: 'unser', unserem: 'unser', unseren: 'unser',
+      ihrem: 'ihr', ihren: 'ihr', ihrer: 'ihr', ihre: 'ihr', dieses: 'dieser', diese: 'dieser', diesem: 'dieser', diesen: 'dieser',
+      neues: 'neu', größer: 'groß', länger: 'lang', kürzer: 'kurz', jünger: 'jung', älter: 'alt', näher: 'nah', höher: 'hoch', besser: 'gut', lieber: 'gern', mehr: 'viel', öfter: 'oft'
+    },
+    ru: {
+      меня: 'я', мне: 'я', мной: 'я', тебя: 'ты', тебе: 'ты', его: 'он', ему: 'он', ее: 'она', ей: 'она', нас: 'мы', нам: 'мы', вас: 'вы', вам: 'вы', их: 'они', им: 'они',
+      моя: 'мой', мое: 'мой', мои: 'мой', моего: 'мой', моей: 'мой', моем: 'мой', моим: 'мой',
+      ваша: 'ваш', ваше: 'ваш', ваши: 'ваш', вашей: 'ваш', вашего: 'ваш', вашем: 'ваш', нашим: 'наш', наша: 'наш', наше: 'наш', наши: 'наш',
+      этой: 'этот', этого: 'этот', этому: 'этот', этим: 'этот', эта: 'этот', это: 'этот', эти: 'этот', этих: 'этот',
+      обоих: 'оба', обеих: 'оба', была: 'быть', было: 'быть', были: 'быть', будет: 'быть', будут: 'быть', есть: 'быть',
+      учу: 'учить', учит: 'учить', учим: 'учить', учат: 'учить',
+      иду: 'идти', идет: 'идти', идем: 'идти', пойдет: 'пойти', пойдем: 'пойти', пошел: 'пойти',
+      пью: 'пить', выпью: 'пить', ем: 'есть', беру: 'брать', возьмем: 'взять', взял: 'взять', взяла: 'взять', взяли: 'взять',
+      приду: 'прийти', придут: 'прийти', придет: 'прийти', пришел: 'прийти', приеду: 'приехать', приехали: 'приехать',
+      найду: 'найти', даст: 'дать', дает: 'дать', дадим: 'дать', смогу: 'мочь', сможем: 'мочь', можем: 'мочь', может: 'мочь',
+      устал: 'устать', устала: 'устать', отдохну: 'отдохнуть', оставались: 'оставаться', стал: 'стать', стала: 'стать',
+      казался: 'казаться', кажется: 'казаться',
+      добавьте: 'добавить', добавили: 'добавить', поставьте: 'поставить', поставили: 'поставить', поставив: 'поставить',
+      заплачу: 'заплатить', заплатил: 'заплатить', заплатила: 'заплатить',
+      отправлю: 'отправить', отправил: 'отправить', отправила: 'отправить', пришлю: 'прислать', пришлет: 'прислать',
+      оплатил: 'оплатить', оплатила: 'оплатить', записал: 'записать', записала: 'записать', запишусь: 'записаться',
+      оставил: 'оставить', оставила: 'оставить', оставили: 'оставить', прошу: 'просить',
+      заказал: 'заказать', заказала: 'заказать', разменял: 'разменять', разменяла: 'разменять',
+      обменял: 'обменять', обменяла: 'обменять', проверил: 'проверить', проверю: 'проверить', проверим: 'проверить',
+      проведем: 'провести', проведен: 'провести', убирают: 'убирать', убрали: 'убрать', ждали: 'ждать', принимайте: 'принимать',
+      двух: 'два', две: 'два', трех: 'три', трем: 'три', четырех: 'четыре', пяти: 'пять', шести: 'шесть', семи: 'семь',
+      дня: 'день', дней: 'день', днем: 'день', люди: 'человек', людей: 'человек', детям: 'ребенок', детьми: 'ребенок', чаем: 'чай',
+      лучше: 'хороший', лучший: 'хороший', быстрее: 'быстрый', проще: 'простой', дешевле: 'дешевый', дороже: 'дорогой', длиннее: 'длинный', спокойнее: 'спокойный', удобнее: 'удобный', тише: 'тихий', чаще: 'часто', меньше: 'мало', больше: 'много'
+    },
+    uz: {
+      menga: 'men', meni: 'men', mening: 'men', sizga: 'siz', sizni: 'siz', sizning: 'siz', bizga: 'biz', bizni: 'biz', bizning: 'biz',
+      unga: 'u', uni: 'u', uning: 'u', ularga: 'ular', ularni: 'ular', bunga: 'bu', buni: 'bu', buning: 'bu',
+      ikkala: 'ikki', ikkita: 'ikki', ikkinçi: 'ikki', uçinçi: 'uç', uçdagi: 'uç', birinçi: 'bir', beşinçi: 'beş',
+      qilyapman: 'qil', qilaman: 'qil', qiladi: 'qil', qildim: 'qil', qildik: 'qil', qiliş: 'qil', qiling: 'qil', qilsak: 'qil', qilardim: 'qil',
+      böladimi: 'böl', böladi: 'böl', böldi: 'böl', bölsa: 'böl', bölgani: 'böl',
+      boraman: 'bor', boradi: 'bor', borar: 'bor', bordik: 'bor', kelaman: 'kel', keladi: 'kel', kela: 'kel', keldik: 'kel', ketaman: 'ket', ketdi: 'ket',
+      olaman: 'ol', oladi: 'ol', oldim: 'ol', olaylik: 'ol', olardik: 'ol', olganimda: 'ol', olganingizda: 'ol',
+      beraman: 'ber', beradi: 'ber', bering: 'ber', berişingiz: 'ber',
+      içaman: 'iç', içib: 'iç', içing: 'iç', yeyman: 'ye', yeb: 'ye', yemoq: 'ye', yuvib: 'yuv', yuryapman: 'yur', yuraman: 'yur',
+      oçaman: 'oç', oçing: 'oç', oçmoq: 'oç', oçiq: 'oç',
+      yubordim: 'yubor', yuboraman: 'yubor', yuboradi: 'yubor', yuboring: 'yubor',
+      qoldirdim: 'qoldir', qoldirildi: 'qoldir', qöyaman: 'qöy', qöydim: 'qöy', qöydik: 'qöy', qöygaç: 'qöy',
+      yozib: 'yoz', yozilaman: 'yoz', öqib: 'öqi', öqiyman: 'öqi', kördim: 'kör', körsak: 'kör', körsatadiki: 'körsat',
+      töladim: 'töla', tölanadi: 'töla', tekşiraman: 'tekşir', tekşiramiz: 'tekşir', topaman: 'top', bildim: 'bil',
+      tuşib: 'tuş', çiqdi: 'çiq', çiqqandan: 'çiq', çiqişimiz: 'çiq', yoğib: 'yoğ', yoğsa: 'yoğ', qaytamiz: 'qayt',
+      sotib: 'sot', uxlayapman: 'uxla', turib: 'tur', tugaydi: 'tuga', tugadi: 'tuga',
+      boşlanadi: 'boşla', boşlandi: 'boşla', yetib: 'yet', almaştirdim: 'almaştir', almaşişni: 'almaş',
+      tozalab: 'tozala', tozalandi: 'tozala', köçganimdan: 'köç', keçikkani: 'keçik', yötalayapman: 'yötal'
+    },
+    tr: {
+      bana: 'ben', beni: 'ben', benim: 'ben', sana: 'sen', seni: 'sen', bize: 'biz', bizi: 'biz', bizim: 'biz',
+      size: 'siz', sizi: 'siz', sizin: 'siz', ona: 'o', onu: 'o', onun: 'o', buna: 'bu', bunu: 'bu', üçteki: 'üç',
+      aldım: 'al', alacağım: 'al', alacağımızı: 'al', alalım: 'al', alın: 'al',
+      giderim: 'git', gideceğim: 'git', gider: 'git', gitti: 'git', gidiyorum: 'git',
+      gelirim: 'gel', gelecek: 'gel', gelemeyeceğim: 'gel', gelebilirim: 'gel', geliyor: 'gel',
+      içerim: 'iç', içip: 'iç', içiyorum: 'iç', yerim: 'ye', yer: 'ye',
+      yazdım: 'yaz', yazıyor: 'yaz', okuyun: 'oku', okuyorum: 'oku', okurken: 'oku',
+      gördüm: 'gör', gösteriyor: 'göster', koydum: 'koy', koyduk: 'koy', koyun: 'koy',
+      ödedim: 'öde', ödeyebilirsiniz: 'öde', verdim: 'ver', vereceğim: 'ver', veriyor: 'ver', vermeden: 'ver',
+      ettim: 'et', eder: 'et', edersek: 'et', edip: 'et', edildiği: 'et', ediyorum: 'et', ediyor: 'et',
+      olsa: 'ol', oluyor: 'ol', olursa: 'ol', oldu: 'ol', olduğu: 'ol', olduğunda: 'ol', olur: 'ol',
+      bitiyor: 'bit', bitti: 'bit', bitmek: 'bit', başladı: 'başla', başlıyor: 'başla',
+      bıraktım: 'bırak', bıraktı: 'bırak', asıldı: 'as', asıyor: 'as',
+      yıkayıp: 'yıka', yıkıyoruz: 'yıka', kalkıp: 'kalk', kalkarım: 'kalk', yürüyorum: 'yürü',
+      uyuyorum: 'uyu', döneriz: 'dön', açıp: 'aç', açtı: 'aç', açılacak: 'aç', açtığımda: 'aç', açıyorum: 'aç', açın: 'aç', açmak: 'aç',
+      ekledik: 'ekle', ekledim: 'ekle', eklersek: 'ekle', ekleyin: 'ekle', bulacağım: 'bul',
+      gönderdim: 'gönder', göndereceğim: 'gönder', gönderecek: 'gönder',
+      kuracağım: 'kur', kurulayacak: 'kurula', bozdurdum: 'boz',
+      dinlenirdik: 'dinlen', dinleneceğim: 'dinlen', kalırdık: 'kal', kalsa: 'kal',
+      temizleyip: 'temizle', temizlendi: 'temizle', yapıp: 'yap', yapıyor: 'yap',
+      imzaladıktan: 'imzala', uzatmamızı: 'uzat', çıkınca: 'çık', çıkıyor: 'çık', çıkarsa: 'çık', çıkarım: 'çık',
+      uzatabilirsiniz: 'uzat', tutuyor: 'tut', sakinleşti: 'sakin', onaylanmadı: 'onay', ertelemeden: 'ertele',
+      ulaşmadığı: 'ulaş', bindik: 'bin', bindim: 'bin'
+    },
+    ar: {
+      السوداء: 'اسود', البيضاء: 'ابيض', الحمراء: 'احمر', الزرقاء: 'ازرق', الخضراء: 'اخضر', الصفراء: 'اصفر',
+      ايام: 'يوم', ضيوف: 'ضيف', اطباق: 'طبق', اكواب: 'كوب', كتب: 'كتاب', جمل: 'جملة', فروع: 'فرع',
+      اشهر: 'شهر', اسابيع: 'اسبوع', دقائق: 'دقيقة', ساعات: 'ساعة', رسائل: 'رسالة', نتائج: 'نتيجة',
+      ارقام: 'رقم', خطوات: 'خطوة', اوقات: 'وقت', اسعار: 'سعر', اسباب: 'سبب', اراء: 'راي', قواميس: 'قاموس',
+      ضع: 'وضع', وضعنا: 'وضع', اترك: 'ترك', تركت: 'ترك', ردا: 'رد', رد: 'رد',
+      لانها: 'لان', لانني: 'لان', لانه: 'لان', لاننا: 'لان', لانك: 'لان'
+    }
+  };
+  const langStems = (w, lang) => {
     const out = new Set([w]);
-    if (enIrreg[w]) out.add(enIrreg[w]);
-    if (w.endsWith('ies') && w.length > 4) out.add(w.slice(0, -3) + 'y');
-    if (w.endsWith('ied') && w.length > 4) out.add(w.slice(0, -3) + 'y');
-    if (w.endsWith('ing') && w.length > 4) {
-      const b = w.slice(0, -3);
-      out.add(b); out.add(b + 'e');
-      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
+    if (irregInflections[lang]?.[w]) out.add(irregInflections[lang][w]);
+    if (lang === 'en') {
+      if (w.endsWith('ies') && w.length > 4) out.add(w.slice(0, -3) + 'y');
+      if (w.endsWith('ied') && w.length > 4) out.add(w.slice(0, -3) + 'y');
+      if (w.endsWith('ing') && w.length > 4) {
+        const b = w.slice(0, -3);
+        out.add(b); out.add(b + 'e');
+        if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
+      }
+      if (w.endsWith('ed') && w.length > 3) {
+        const b = w.slice(0, -2);
+        out.add(b); out.add(b + 'e');
+        if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
+      }
+      if (w.endsWith('es') && w.length > 3) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); }
+      if (w.endsWith('s') && w.length > 3) out.add(w.slice(0, -1));
+    } else if (lang === 'de') {
+      if (w.startsWith('ge') && w.length >= 6) {
+        const ng = w.slice(2).replace(/(?:ten|tet|en|et|t)$/u, '');
+        if (ng.length >= 3) out.add(ng);
+      }
+      if (w.length >= 4) {
+        for (const re of [
+          /(?:test|tet|ten|est|end|ern|eln|ere|eren|erem|eres|ste|sten|ster|stes)$/u,
+          /(?:en|er|es|em|et|te|st)$/u,
+          /(?:e|n|s|t)$/u
+        ]) {
+          const b = w.replace(re, '');
+          if (b.length >= 3) out.add(b);
+        }
+      }
+    } else if (lang === 'ru') {
+      if (w.length >= 4) {
+        for (const re of [
+          /(?:аться|иться|еться|овать|евать|ивать|ывать|ешься|ишься|ется|ится|ются|ятся|аешь|яешь|ает|яет|аем|яем|аете|яете|ают|яют|ами|ями|ого|его|ому|ему|ыми|ими)$/u,
+          /(?:ить|ать|еть|уть|ять|ешь|ишь|ете|ите|али|или|ели|ала|ила|ела|ало|ило|ело|аю|яю|ый|ий|ой|ей|ом|ем|ов|ев|ам|ям|ах|ях|ым|им|ых|их|ую|юю|ая|яя|ое|ее|ые|ие)$/u,
+          /(?:ет|ит|ут|ют|ат|ят|ал|ил|ел|ул|ла|ло|ли|ся|сь|ть|а|я|у|ю|е|и|ы|о|й|м|в|х|ь)$/u
+        ]) {
+          const b = w.replace(re, '');
+          if (b.length >= 3) out.add(b);
+        }
+      }
+    } else if (lang === 'uz') {
+      const queue = [w];
+      const seen = new Set([w]);
+      const patterns = [
+        /(?:laringiz|larimiz|laridan|lariga|larini|larda|lardan|larga|larni|lari|lar|niki|ingiz|imiz|dagi|tagi|ning|dan|tan|da|ta|ga|ka|qa|ni|si|miz|ngiz)$/u,
+        /(?:yapman|yapsan|yapti|yapmiz|yapsiz|ardim|arding|ardi|ardik|aman|asan|adi|amiz|asiz|adilar|yman|ysan|ydi|ymiz|ysiz|dim|ding|di|dik|dingiz|dilar|ganim|ganing|gani|gan|moqda|moq|sangiz|sam|sang|sak|sa|maydi|mayman|masa|mas|işi|işni|işda|işga|iş|roq|lik|li|ib|im|ing|ng|m|b|i|u|a)$/u,
+        /(?:m|ng|i|u|a)$/u
+      ];
+      for (let depth = 0; depth < 3; depth++) {
+        for (const cur of [...queue]) {
+          if (cur.length < 4) continue;
+          for (const re of patterns) {
+            const next = cur.replace(re, '');
+            if (next !== cur && next.length >= 3 && !seen.has(next)) {
+              seen.add(next); out.add(next); queue.push(next);
+            }
+          }
+        }
+      }
+    } else if (lang === 'tr') {
+      const clean = w.includes('’') ? w.split('’')[0] : w;
+      if (clean !== w && clean.length >= 2) { out.add(clean); if (irregInflections.tr[clean]) out.add(irregInflections.tr[clean]); }
+      const queue = [clean];
+      const seen = new Set([clean]);
+      const patterns = [
+        /(?:larından|lerinden|larına|lerine|larını|lerini|larda|lerde|lardan|lerden|lara|lere|ları|leri|lar|ler|ebiliriz|abiliriz|ebilir|abilir|eceğiz|acağız|eceğim|acağım|ecek|acak|dığımız|diğimiz|duğumuz|düğümüz|yorum|yorsun|yoruz|yorsunuz|ıyor|iyor|uyor|üyor|ırdım|irdim|urdum|ürdüm|ırsak|irsek|ursak|ürsek|dım|dim|dum|düm|tım|tim|tum|tüm|dık|dik|duk|dük|tık|tik|tuk|tük|mış|miş|muş|müş|dı|di|du|dü|tı|ti|tu|tü|ndan|nden|nda|nde|dan|den|tan|ten|daki|deki|taki|teki|da|de|ta|te|yla|yle|la|le|nın|nin|nun|nün|mız|miz|muz|müz|nız|niz|nuz|nüz|ımız|imiz|umuz|ümüz|ınız|iniz|unuz|ünüz|ım|im|um|üm|ın|in|un|ün|ız|iz|uz|üz|sı|si|su|sü|ya|ye|yı|yi|yu|yü|na|ne|nı|ni|nu|nü|mak|mek|ma|me|ar|er|ır|ir|ur|ür|sak|sek|sa|se|malı|meli|maz|mez|ıp|ip|up|üp|lı|li|lu|lü|sız|siz|suz|süz|lık|lik|luk|lük|ki)$/u,
+        /(?:a|e|ı|i|u|ü|m|n)$/u
+      ];
+      const soften = { b: 'p', c: 'ç', d: 't', ğ: 'k' };
+      for (let depth = 0; depth < 3; depth++) {
+        for (const cur of [...queue]) {
+          if (cur.length < 4) continue;
+          for (const re of patterns) {
+            const next = cur.replace(re, '');
+            if (next !== cur && next.length >= 3 && !seen.has(next)) {
+              seen.add(next); out.add(next); queue.push(next);
+              const hard = soften[next[next.length - 1]] ? next.slice(0, -1) + soften[next[next.length - 1]] : null;
+              if (hard && !seen.has(hard)) { seen.add(hard); out.add(hard); }
+            }
+          }
+        }
+      }
+    } else if (lang === 'ar') {
+      const variants = new Set([w]);
+      const base = w.replace(/^(?:وس|فس|وال|فال|بال|كال|لل|ال|و|ف|ب|ل|ك|س)/u, '');
+      if (base.length >= 2) variants.add(base);
+      const stripped = base.replace(/^(?:ال|ل)/u, '');
+      if (stripped.length >= 2) variants.add(stripped);
+      for (const v of [...variants]) {
+        out.add(v);
+        if (irregInflections.ar[v]) out.add(irregInflections.ar[v]);
+        const s2 = v.replace(/(?:ون|ين|ات|ها|هم|كم|نا|ني|ت|ك|ه|ة|ي|ا)$/u, '');
+        if (s2.length >= 3) {
+          out.add(s2);
+          if (irregInflections.ar[s2]) out.add(irregInflections.ar[s2]);
+          if (s2.endsWith('ت')) out.add(s2.slice(0, -1) + 'ة');
+        }
+        const tm = v.replace(/ت(?:ها|هم|كم|نا|ني|ك|ه|ي)$/u, 'ة');
+        if (tm !== v && tm.length >= 3) { out.add(tm); out.add(tm.slice(0, -1)); }
+        const m = /^[اتين](.{3,})$/u.exec(v);
+        if (m) {
+          const vs = m[1].replace(/(?:ون|ين|ني|ها|هم|كم|نا|ك|ه)$/u, '');
+          if (vs.length >= 3) out.add(vs);
+        }
+      }
     }
-    if (w.endsWith('ed') && w.length > 3) {
-      const b = w.slice(0, -2);
-      out.add(b); out.add(b + 'e');
-      if (b.length > 2 && b[b.length - 1] === b[b.length - 2]) out.add(b.slice(0, -1));
-    }
-    if (w.endsWith('es') && w.length > 3) { out.add(w.slice(0, -2)); out.add(w.slice(0, -1)); }
-    if (w.endsWith('s') && w.length > 3) out.add(w.slice(0, -1));
     return [...out];
   };
-  const enStop = new Set(['a', 'an', 'the', 'and', 'or', 'but', 'if', 'of', 'in', 'on', 'at', 'to', 'for', 'with',
-    'by', 'from', 'as', 'is', 'are', 'am', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does',
-    'did', 'will', 'would', 'can', 'could', 'may', 'might', 'must', 'shall', 'should', 'i', 'you', 'he', 'she', 'it',
-    'we', 'they', 'me', 'him', 'her', 'us', 'them', 'my', 'your', 'his', 'its', 'our', 'their', 'this', 'that',
-    'these', 'those', 'not', 'no', 'so', 'up', 'out', 'into', 'then', 'than', 'too', 'very', 'just', 'also', 'yet',
-    'still', 'even', 'all', 'both', 'each', 'every', 'some', 'any', 'more', 'most', 'much', 'many', 'few', 'other',
-    'another', 'when', 'where', 'who', 'what', 'which', 'how', 'why', 'while', 'though', 'although', 'because',
-    'since', 'before', 'after', 'until', 'during', 'without', 'within', 'about', 'over', 'under', 'through',
-    'between', 'there', 'here', 'don', 'doesn', 'didn', 'won', 'isn', 'aren', 'wasn', 'weren', 'haven', 'hasn',
-    'couldn', 'wouldn', 'shouldn', 'let']);
+  const firstLevelByLang = Object.fromEntries(codes.map(lang => [lang, new Map()]));
+  for (let level = 1; level <= 20; level++) {
+    for (const lang of codes) {
+      const firstLevel = firstLevelByLang[lang];
+      const addTaught = text => {
+        for (const w of langTokens(text, lang)) {
+          for (const f of langStems(w, lang)) {
+            if (!firstLevel.has(f)) firstLevel.set(f, level);
+          }
+        }
+      };
+      for (const u of units.filter(u => u.level === level)) {
+        for (const p of u.phrases) addTaught(p.text[lang]);
+        for (const ex of lessonExchanges(u)) { addTaught(ex.cue.text[lang]); addTaught(ex.reply.text[lang]); }
+      }
+      for (const w of words.filter(w => w.level === level)) addTaught(w.text[lang]);
+    }
+  }
   const untaughtTransfer = [];
   for (let level = 1; level <= 20; level++) {
-    const taught = new Set();
-    const addTaught = text => { for (const w of enTokens(text)) for (const f of enForms(w)) taught.add(f); };
-    for (const u of units.filter(u => u.level <= level)) for (const p of u.phrases) addTaught(p.text.en);
-    for (const w of words.filter(w => w.level <= level)) addTaught(w.text.en);
     for (const entry of checkpointTransfer[level]) {
-      for (const w of enTokens(entry.text.en)) {
-        if (enStop.has(w) || w.length <= 2) continue;
-        if (!enForms(w).some(f => taught.has(f))) untaughtTransfer.push(entry.id + ':' + w);
+      for (const lang of codes) {
+        const firstLevel = firstLevelByLang[lang];
+        for (const w of langTokens(entry.text[lang], lang)) {
+          if (w.length <= 1) continue;
+          if (!langStems(w, lang).some(f => (firstLevel.get(f) ?? 99) <= level)) {
+            untaughtTransfer.push(`${entry.id}:${lang}:${w}`);
+          }
+        }
       }
     }
   }
-  assert.deepEqual(untaughtTransfer, [], 'checkpoint transfer items use only taught English vocabulary');
+  assert.deepEqual(untaughtTransfer, [], 'checkpoint transfer items use only taught vocabulary and connectives in all 6 languages');
+  // Guardrail: untaught connectives and non-lesson synonyms would be caught by the 6-language check.
+  for (const [lvl, lang, word] of [
+    [1, 'en', 'and'], [1, 'de', 'und'], [1, 'uz', 'va'], [1, 'tr', 've'],
+    [5, 'en', 'so'], [5, 'de', 'deshalb'], [5, 'ru', 'поэтому'], [5, 'uz', 'şuning'],
+    [10, 'de', 'vorliegen'], [12, 'en', 'although'], [12, 'de', 'obwohl'],
+    [12, 'de', 'inbegriffen'], [14, 'ru', 'смету'], [16, 'ru', 'однако'],
+    [16, 'de', 'doch'], [19, 'de', 'Notfallplan']
+  ]) {
+    const caught = langTokens(word, lang).some(w => !langStems(w, lang).some(f => (firstLevelByLang[lang].get(f) ?? 99) <= lvl));
+    assert.equal(caught, true, `6-language check should flag untaught L${lvl} ${lang}:${word}`);
+  }
 
   // Checkpoint retries prefer untested transfer IDs until the level's 4-item pool is exhausted.
   for (let level = 1; level <= 20; level++) {
@@ -368,8 +604,11 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
   assert.equal(morphologicalContrastScore('أطلب', ['إذا', 'لم', 'يكن', 'متاحًا', 'فأطلب', 'استرداد'], 'ar'), -1);
   assert.equal(morphologicalContrastScore('نلتقي', ['إذًا', 'لنلتقِ', 'في', 'الساعة', 'العاشرة'], 'ar'), -1);
   assert.equal(morphologicalContrastScore('يمكننا', ['إذا', 'كانت', 'واعدة', 'فيمكننا', 'توسيعه'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('عن', ['هل', 'لديك', 'أيّ', 'أسئلة', 'حول', 'كيفية', 'تعاون', 'فريقنا'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('حول', ['هل', 'يمكنك', 'أن', 'تحدّثني', 'عن', 'مشروع'], 'ar'), -1);
+  assert.equal(morphologicalContrastScore('to', ['that', 'wording', 'sounds', 'abrupt', 'for', 'an', 'external', 'partner'], 'en', 'register-switching-4'), -1);
 
-  // Verify across 50 seeds that Level 8+ banks never offer interchangeable modal or valid-substitution distractors.
+  // Verify across 60 seeds that Level 8+ lesson banks and levelPool banks never offer interchangeable modal or valid-substitution distractors.
   const modalChecks = [
     ['hotel-6', 'en', ['can']],
     ['neighborhood-life-3', 'de', ['können']],
@@ -388,7 +627,19 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     ['changing-plans-5', 'ar', ['نلتقي']],
     ['decisions-6', 'ar', ['يمكننا']],
     ['appointment-1', 'en', ['for']],
-    ['synthesizing-viewpoints-1', 'en', ['about']]
+    ['synthesizing-viewpoints-1', 'en', ['about']],
+    ['at-the-pharmacy-3', 'en', ['for']],
+    ['returns-and-exchanges-1', 'de', ['in']],
+    ['dialogue-formal-requests-1', 'de', ['im']],
+    ['interviews-and-experience-1', 'ar', ['حول']],
+    ['interviews-and-experience-2', 'de', ['bei']],
+    ['interviews-and-experience-6', 'en', ['on']],
+    ['interviews-and-experience-6', 'ar', ['عن']],
+    ['trends-and-data-3', 'ru', ['за']],
+    ['trends-and-data-3', 'ar', ['خلال']],
+    ['register-switching-4', 'en', ['to']],
+    ['diplomatic-disagreement-4', 'ar', ['في']],
+    ['synthesizing-viewpoints-3', 'en', ['of']]
   ];
   for (const [id, lang, banned] of modalChecks) {
     let entry, unit;
@@ -398,10 +649,12 @@ test('Stage 6.2: Level 8+ word banks prioritize morphological minimal-pair distr
     }
     const step = path[unit.level - 1];
     for (let seed = 1; seed <= 60; seed++) {
-      const bank = makeWordBank(entry, lang, seededRandom(seed), unit.phrases, { levelPool: step.phrases });
-      const extras = bank.tray.filter(t => t.id.startsWith('x')).map(t => t.text.toLowerCase());
-      for (const word of banned) {
-        assert.equal(extras.includes(word), false, `${id} (${lang}) seed ${seed} offered interchangeable "${word}"`);
+      for (const [label, opts] of [['lesson', undefined], ['levelPool', { levelPool: step.phrases }]]) {
+        const bank = makeWordBank(entry, lang, seededRandom(seed), unit.phrases, opts);
+        const extras = bank.tray.filter(t => t.id.startsWith('x')).map(t => t.text.toLowerCase());
+        for (const word of banned) {
+          assert.equal(extras.includes(word), false, `${id} (${lang}, ${label}) seed ${seed} offered interchangeable "${word}"`);
+        }
       }
     }
   }

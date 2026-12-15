@@ -152,8 +152,23 @@ const interchangeableGroups = {
   ],
   ar: [
     ['يمكن', 'ممكن'],
-    ['يجب', 'ينبغي', 'لازم']
+    ['يجب', 'ينبغي', 'لازم'],
+    ['عن', 'حول']
   ]
+};
+
+// Reviewed sentence-specific extra tiles that would also form a natural,
+// acceptable sentence in that language (never offered in lesson or level banks).
+const excludedDistractors = {
+  'at-the-pharmacy-3': { en: ['for'] },
+  'returns-and-exchanges-1': { de: ['in'] },
+  'dialogue-formal-requests-1': { de: ['im'] },
+  'interviews-and-experience-2': { de: ['bei'] },
+  'interviews-and-experience-6': { en: ['on'] },
+  'trends-and-data-3': { ru: ['за'], ar: ['خلال'] },
+  'register-switching-4': { en: ['to'] },
+  'diplomatic-disagreement-4': { ar: ['في'] },
+  'synthesizing-viewpoints-3': { en: ['of'] }
 };
 
 // Coincidental prefix/root matches that are unrelated words, not inflections.
@@ -270,7 +285,7 @@ function commonPrefixLength(a, b) {
   return i;
 }
 
-function prepareContrastTarget(targetWords, target) {
+function prepareContrastTarget(targetWords, target, entryId = null) {
   const groups = groupIndexByLang[target];
   const blockedMap = blockedPartnersByLang[target];
   const norms = targetWords.map(word => morphNorm(word, target));
@@ -282,6 +297,8 @@ function prepareContrastTarget(targetWords, target) {
       if (partners) for (const partner of partners) blocked.add(partner);
     }
   }
+  const excluded = entryId ? excludedDistractors[entryId]?.[target] : null;
+  if (excluded) for (const word of excluded) blocked.add(morphNorm(word, target));
   const hasConditionalIf = target === 'en' && normSet.has('if');
   if (target === 'en') {
     if (normSet.has('agree') || normSet.has('agrees') || normSet.has('agreed')) {
@@ -355,8 +372,8 @@ function scoreCandidate(candidate, prepared, target) {
 // needed word in the target sentence (3 = shared-stem inflectional contrast,
 // 2 = closed-class preposition/determiner/auxiliary pair, 0 = unrelated,
 // -1 = duplicate or interchangeable modal/synonym to exclude).
-export function morphologicalContrastScore(candidate, targetWords, target) {
-  return scoreCandidate(candidate, prepareContrastTarget(targetWords, target), target);
+export function morphologicalContrastScore(candidate, targetWords, target, entryId = null) {
+  return scoreCandidate(candidate, prepareContrastTarget(targetWords, target, entryId), target);
 }
 
 function sameWords(first, second) {
@@ -396,13 +413,14 @@ export function makeWordBank(entry, target, random = Math.random, related = [], 
   // minimal-pair distractors (case ending, verb person/tense, or preposition) from
   // related phrases and the same level before falling back to random lesson words.
   const used = new Set(words.map(word => fold(word, target)));
+  for (const blocked of excludedDistractors[entry?.id]?.[target] ?? []) used.add(fold(blocked, target));
   const extras = [];
   const level = entry?.level ?? 0;
   if (level >= morphologicalLevel && related.length) {
     const relatedIds = new Set(related.map(item => item?.id).filter(Boolean));
     const relatedSet = new Set(related);
     const pool = [...related, ...(levelPool ?? []).filter(item => !relatedIds.has(item?.id))];
-    const prepared = prepareContrastTarget(words, target);
+    const prepared = prepareContrastTarget(words, target, entry?.id);
     const ranked = [];
     for (const other of shuffled(pool.filter(item => item !== entry && item?.id !== entry?.id && item?.text?.[target]), random)) {
       const inRelated = relatedSet.has(other) || (other.id && relatedIds.has(other.id));

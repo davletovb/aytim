@@ -795,7 +795,7 @@ export const listeningScenes = Object.freeze([
     ),
     turns: [
       turn('scene-repair-estimate', 1, 'f', role.voicemail,
-        'Siz xonadon egasining ovozli poçtasiga ulandingiz. Xabaringizni qoldiring.',
+        'Siz ijaraçining ovozli poçtasiga ulandingiz. Xabaringizni qoldiring.',
         'You’ve reached the tenant’s voicemail. Please leave your message.',
         'Вы позвонили на голосовой ящик арендатора. Оставьте сообщение.',
         'وصلت إلى البريد الصوتيّ للمستأجر. يرجى ترك رسالتك.',
@@ -821,7 +821,7 @@ export const listeningScenes = Object.freeze([
         phrase('Soat beşda', 'At five in the evening', 'В пять вечера', 'في الخامسة مساءً', 'Akşam beşte', 'Um fünf Uhr abends', 'Fī al-khāmisati masāʾan')
       ),
       question('inference',
-        phrase('Ta’mir boşlanişidan oldin xonadon egasi nima qilişi kerak?', 'What should the tenant do before the repair begins?', 'Что арендатору стоит сделать до начала ремонта?', 'ماذا ينبغي للمستأجر أن يفعل قبل بدء الإصلاح؟', 'Kiracı onarım başlamadan önce ne yapmalı?', 'Was sollte der Mieter tun, bevor die Reparatur beginnt?', 'Mādhā yanbaghī lil-mustaʾjiri an yafʿala qabla badʾi al-iṣlāḥ?'),
+        phrase('Ta’mir boşlanişidan oldin ijaraçi nima qilişi kerak?', 'What should the tenant do before the repair begins?', 'Что арендатору стоит сделать до начала ремонта?', 'ماذا ينبغي للمستأجر أن يفعل قبل بدء الإصلاح؟', 'Kiracı onarım başlamadan önce ne yapmalı?', 'Was sollte der Mieter tun, bevor die Reparatur beginnt?', 'Mādhā yanbaghī lil-mustaʾjiri an yafʿala qabla badʾi al-iṣlāḥ?'),
         phrase('Taxminiy xarajatni köriş uçun elektron poçtasini tekşirişi', 'Check their email to review the repair cost estimate', 'Проверить почту, чтобы посмотреть смету ремонта', 'مراجعة البريد الإلكترونيّ للاطّلاع على تقدير التكلفة', 'Tahmini onarım maliyetini görmek için e-postasını kontrol etmeli', 'Seine E-Mails prüfen, um den Kostenvoranschlag zu lesen', 'Murājaʿatu al-barīdi al-iliktrūniyyi lil-iṭṭilāʿi ʿalā taqdīri at-taklifa'),
         phrase('Ertagaça ehtiyot qismni özi sotib olişi', 'Buy the spare part themselves before tomorrow', 'Самостоятельно купить нужную запчасть до завтра', 'شراء القطعة المطلوبة بنفسه قبل الغد', 'Yarına kadar yedek parçayı kendisi satın almalı', 'Das Ersatzteil bis morgen selbst besorgen', 'Shirāʾu al-qiṭʿati al-maṭlūbati bi-nafsihi qabla al-ghad'),
         phrase('Nosozlikning yana bir suratini yuborişi', 'Send a second photo because the first was unclear', 'Прислать ещё одно фото, потому что первое нечёткое', 'إرسال صورة ثانية لأنّ الأولى لم تكن واضحة', 'İlk fotoğraf net olmadığı için ikinci bir fotoğraf göndermeli', 'Ein zweites Foto schicken, da das erste unklar war', 'Irsālu ṣūratin thāniyatin li-anna al-ūlā lam takun wāḍiḥa')
