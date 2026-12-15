@@ -5,17 +5,18 @@ import { lessonTopics } from './lesson-words.mjs';
 import { recordVocabularyAttempts } from './vocabulary-progress.mjs';
 import { reviewEntryPermitted } from './journey.mjs';
 import { curriculumVersion } from './curriculum-version.mjs';
+import { checkpointTransferEntries } from './checkpoint-transfer.mjs';
 
 export const defaultPair = { base: 'uz', target: 'en' };
 export const passingScore = 80; // Minimum percentage of correctly answered questions.
 const day = 24 * 60 * 60 * 1000;
 const reviewDays = [1, 3, 7, 14, 30];
-// Dialogue-only responses have stable IDs and must remain available for
-// spaced review after a reply exercise (otherwise practice writes orphan cards).
+// Dialogue-only responses and checkpoint-only transfer sentences have stable IDs and
+// must remain available for spaced review after practice or a level test.
 export const dialogueReviewEntries = units.flatMap(unit =>
   lessonExchanges(unit).map(({ reply }) => reply).filter(entry => entry.id.startsWith('dialogue-'))
 );
-const reviewEntries = [...phrases, ...words, ...dialogueReviewEntries];
+const reviewEntries = [...phrases, ...words, ...dialogueReviewEntries, ...checkpointTransferEntries];
 const unitByPhraseId = new Map(units.flatMap(unit => unit.phrases.map(entry => [entry.id, unit])));
 const teachingUnitByGroup = new Map(Object.entries(lessonTopics).flatMap(([unitId, groupIds]) => {
   const unit = units.find(candidate => candidate.id === unitId);

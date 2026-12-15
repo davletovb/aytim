@@ -1,11 +1,12 @@
 import { units } from './content.mjs';
+import { lessonExchanges } from './dialogues.mjs';
 import { path, accessibleLevel, workingLevel } from './journey.mjs';
 import { shuffled } from './engine.mjs';
-import { makeWordBank, reviewedWritingPhrases, writingPhrases } from './word-bank.mjs';
+import { makeWordBank, reviewedWritingPhrases, tileWords, writingPhrases } from './word-bank.mjs';
 import { uzbekSpelling } from './uzbek-spelling.mjs';
 import { usesLegacyAssessments } from './curriculum-version.mjs';
 
-// Skill practice is diagnostic, not a substitute for the eight level checkpoints.
+// Skill practice is diagnostic, not a substitute for level checkpoints.
 // None of these results can directly unlock a level.
 export const skillModes = Object.freeze({
   listening: { icon: 'volume', tone: 'peach' },
@@ -15,6 +16,7 @@ export const skillModes = Object.freeze({
 export const skillRoundSize = 5;
 const skillNames = Object.keys(skillModes);
 const openSpeakingLevel = units.find(unit => unit.id === 'directions').level;
+export const guidedResponseLevel = openSpeakingLevel;
 
 export function createSkillRound(skill, course, base, target, assessment = false, random = Math.random) {
   if (!skillNames.includes(skill) || base === target) throw new RangeError('Invalid skill or language pair');
@@ -24,16 +26,39 @@ export function createSkillRound(skill, course, base, target, assessment = false
   if (!step) throw new RangeError('Invalid skill level');
   // Five different lesson contexts in each round. All content is already level-tagged.
   const tasks = [];
+  const levelPool = level >= guidedResponseLevel ? step.phrases : null;
   for (const unit of shuffled(step.units, random)) {
+    if (skill === 'writing' && level >= guidedResponseLevel && tasks.length % 2 === 1) {
+      const exchanges = lessonExchanges(unit).filter(({ reply }) =>
+        reply?.text?.[base]?.trim() && reply?.text?.[target]?.trim() && tileWords(reply.text[target], target).length > 1
+      );
+      if (exchanges.length) {
+        const { cue, reply } = shuffled(exchanges, random)[0];
+        tasks.push({
+          task: 'respond',
+          cue,
+          entry: reply,
+          unitId: unit.id,
+          context: unit.description,
+          wordBank: makeWordBank(reply, target, random, unit.phrases, { levelPool }),
+          openEnded: false,
+          level
+        });
+        if (tasks.length === skillRoundSize) break;
+        continue;
+      }
+    }
     const candidates = skill === 'writing' ? reviewedWritingPhrases(unit.phrases, target)
       : skill === 'listening' ? writingPhrases(unit.phrases, target) : unit.phrases;
     if (skill === 'writing' && !candidates.length) continue;
     const entry = shuffled(candidates.length ? candidates : unit.phrases, random)[0];
     tasks.push({
+      ...(skill === 'writing' ? { task: 'write' } : {}),
       entry,
       unitId: unit.id,
       context: unit.description,
-      wordBank: skill === 'writing' || skill === 'listening' ? makeWordBank(entry, target, random, unit.phrases) : undefined,
+      wordBank: skill === 'writing' || skill === 'listening'
+        ? makeWordBank(entry, target, random, unit.phrases, levelPool ? { levelPool } : undefined) : undefined,
       openEnded: skill === 'speaking' && level >= openSpeakingLevel && tasks.length % 2 === 1,
       level
     });

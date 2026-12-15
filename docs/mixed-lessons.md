@@ -1,7 +1,7 @@
 # Mixed-skill lessons (Darslar)
 
-The 64 lessons share `dist/lesson-flow.mjs`. Starting a lesson opens a continuous
-mixed-skill sequence in one stable lesson panel.
+The 100 lessons across 20 numbered levels share `dist/lesson-flow.mjs`. Starting a
+lesson opens a continuous mixed-skill sequence in one stable lesson panel.
 
 The sequence previews **all six phrases**, with translations and audio.
 Every subsequent exercise is based on those familiar examples. There is no
@@ -52,12 +52,15 @@ Spaced review advances after the learner passes both translation and matching ch
   more target-language words are selected, and a meaningful choice task replaces
   a word bank when no such phrase exists. Writing uses the lesson's longest phrase
   (ties in lesson order); dictation uses the next one.
-- Word banks add two extra words from the same lesson that must be left out, so the
-  check button does not reveal the answer length. Tiles carry no punctuation, and
-  the first word is shown in lowercase unless it is always capitalized (names,
-  German nouns, formal *Sie*, English *I*). Writing and the meaning-based dictation
-  fallback accept the reviewed orders in `dist/word-orders.mjs`. Audio dictation
-  matches the recorded order.
+- Word banks add two extra words that must be left out, so the check button does not
+  reveal the answer length. At Level 8+, extra tiles prioritize morphological minimal
+  pairs (contrasting case endings, verb person/tense, prepositions, or determiners)
+  from the same level before falling back to other lesson words. Tiles carry no
+  punctuation, and the first word is shown in lowercase unless it is always
+  capitalized (names, German nouns, formal *Sie*, English *I*). Writing, guided
+  prompt-response tasks (`task: 'respond'` at Level 8+ in standalone Writing), and
+  the meaning-based dictation fallback accept the reviewed orders in
+  `dist/word-orders.mjs`. Audio dictation matches the recorded order.
 - When the same phrase is tested twice in one lesson, a miss on either question
   keeps it due for review.
 - An incorrect answer may add an unscored recovery card immediately after it,
@@ -77,7 +80,8 @@ about review cards or a separate two-phrase score. The personal best is stored
 as a percentage to handle eight- and nine-question lessons fairly.
 
 The next lesson unlocks sequentially on completion; an independently passed
-`Daraja testi` unlocks the next level at 10/12 (80%, rounded up). Lesson and vocabulary
+`Daraja testi` (6 lesson items, 2 unseen transfer items from `dist/checkpoint-transfer.mjs`,
+and 4 vocabulary items) unlocks the next level at 10/12 (80%, rounded up). Lesson and vocabulary
 items retain their explicit level metadata. An interrupted lesson in the same tab,
 whether reloaded or opened again from the home page or the path, resumes from its
 saved seed, sequence signature and answers (`restoreLesson` in

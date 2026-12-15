@@ -3076,5 +3076,115 @@ export const alternativeOrders = {
     ar: ['تفوق الفائدة التكلفة الإضافية حتّى في ظلّ افتراضات حذرة.'],
     tr: ['Fayda temkinli varsayımlarda bile ek maliyetten ağır basıyor.'],
     de: ['Der Nutzen überwiegt selbst bei vorsichtigen Annahmen die zusätzlichen Kosten.']
+  },
+  // Stage 6.2: Reviewed alternative orders for Level 8+ guided prompt-response replies (task: 'respond').
+  'dialogue-directions-1': {
+    ru: ['Нет, примерно пять минут пешком.'],
+    de: [
+      'Nein, es sind zu Fuß ungefähr fünf Minuten.',
+      'Nein, es sind ungefähr fünf Minuten zu Fuß.'
+    ]
+  },
+  'doctor-visit-6': {
+    uz: ['Iltimos, kelasi hafta yana keling.'],
+    en: ['Come back next week, please.'],
+    ru: [
+      'Пожалуйста, приходите снова на следующей неделе.',
+      'Приходите, пожалуйста, снова на следующей неделе.',
+      'На следующей неделе приходите снова, пожалуйста.'
+    ],
+    ar: ['من فضلك، عُد في الأسبوع المقبل.'],
+    tr: ['Gelecek hafta tekrar gelin lütfen.'],
+    de: ['Kommen Sie nächste Woche bitte wieder.']
+  },
+  'dialogue-healthy-habits-1': {
+    ru: [
+      'Давайте пройдёмся вместе завтра.',
+      'Давайте вместе пройдёмся завтра.'
+    ],
+    ar: ['لنتمشَّ غدًا معًا.']
+  },
+  'dialogue-shopping-1': {
+    ru: [
+      'Сейчас для вас проверю на складе.',
+      'Сейчас проверю на складе для вас.'
+    ],
+    de: ['Ich schaue für Sie gern im Lager nach.']
+  },
+  'dialogue-internet-and-devices-2': {
+    uz: [
+      'Albatta, hoziroq veb-manzilni elektron poçtangizga yuboraman.',
+      'Albatta, elektron poçtangizga veb-manzilni hoziroq yuboraman.'
+    ],
+    ru: [
+      'Конечно, сейчас отправлю вам на почту адрес сайта.',
+      'Конечно, сейчас вам на почту отправлю адрес сайта.'
+    ],
+    ar: ['بالطبع، سأرسل لك حالًا عنوان الموقع عبر البريد الإلكترونيّ.'],
+    tr: [
+      'Elbette, hemen web adresini e-postanıza gönderiyorum.',
+      'Elbette, web adresini e-postanıza hemen gönderiyorum.'
+    ],
+    de: ['Gern, ich schicke Ihnen sofort die Webadresse per E-Mail.']
+  },
+  'travel-options-6': {
+    uz: ['Vaqtni tejaş uçun men töğridan-töğri qatnovni tanlayman.'],
+    en: ['To save time, I will choose the direct service.'],
+    ru: ['Чтобы сэкономить время, я выберу прямой рейс.'],
+    ar: ['لتوفير الوقت، سأختار الرحلة المباشرة.'],
+    tr: ['Doğrudan seferi zamandan tasarruf etmek için seçeceğim.'],
+    de: ['Um Zeit zu sparen, wähle ich die Direktverbindung.']
+  },
+  'dialogue-story-1': {
+    ru: ['Ой, как вы добрались в итоге?'],
+    tr: ['Eyvah, oraya sonunda nasıl ulaştınız?']
+  },
+  'dialogue-describing-people-1': {
+    en: ['Yes, but once you get to know him, he opens up.'],
+    ru: ['Да, но он раскрывается, когда вы узнаете его получше.'],
+    de: ['Ja, aber sobald Sie ihn besser kennen, taut er auf.']
+  },
+  'dialogue-community-garden-1': {
+    ru: [
+      'Верно. Давайте завтра ещё раз проверим.',
+      'Верно. Давайте завтра проверим ещё раз.'
+    ]
+  },
+  'dialogue-learning-strategies-1': {
+    uz: ['Har bir xatboşini ovoz çiqarib öz sözlaringiz bilan qisqaça aytib köring.'],
+    en: ['Try summarizing each paragraph in your own words aloud.'],
+    ru: [
+      'Попробуйте пересказать каждый абзац вслух своими словами.',
+      'Попробуйте пересказать каждый абзац своими словами вслух.'
+    ],
+    ar: ['جرّب أن تلخّص كلّ فقرة بكلماتك الخاصّة بصوت عالٍ.'],
+    tr: ['Her paragrafı sesli olarak kendi sözlerinizle özetlemeyi deneyin.'],
+    de: ['Versuchen Sie, jeden Absatz in eigenen Worten laut zusammenzufassen.']
+  },
+  'dialogue-compare-1': {
+    ar: ['لاخترت الحافلة لأنّها أرخص لو كان لديّ وقت أطول.']
+  },
+  'dialogue-instructions-1': {
+    uz: ['Albatta, sizga buni bosqiçma-bosqiç körsatib beraman.'],
+    de: ['Gern, ich gehe es mit Ihnen Schritt für Schritt durch.']
+  },
+  'dialogue-formal-requests-1': {
+    uz: ['Hozir mahsulot omborda yöq.'],
+    ru: ['Товара сейчас нет на складе.'],
+    tr: ['Şu anda ürün stokta yok.'],
+    de: ['Derzeit ist der Artikel nicht auf Lager.']
+  },
+  'meeting-summary-3': {
+    uz: ['Tekşirib bölganimdan keyin hammaga yangilangan röyxatni yuboraman.'],
+    en: ['I’ll send everyone the updated list once I’ve checked.'],
+    ru: ['Разошлю всем обновлённый список, как только проверю.'],
+    ar: ['سأرسل القائمة المحدّثة إلى الجميع بعد أن أتحقّق.'],
+    de: ['Ich schicke allen die aktualisierte Liste, sobald ich das geprüft habe.']
+  },
+  'idiomatic-expressions-3': {
+    en: ['Before deciding, let’s take a step back and look at the bigger picture.'],
+    ru: ['Прежде чем решать, давайте сделаем шаг назад и посмотрим на картину целиком.'],
+    ar: ['قبل أن نقرّر، لنبتعد خطوة إلى الوراء وننظر إلى الصورة الكاملة.'],
+    de: ['Bevor wir entscheiden, treten wir einen Schritt zurück und betrachten das große Ganze.']
   }
 };

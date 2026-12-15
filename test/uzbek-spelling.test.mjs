@@ -15,6 +15,8 @@ import { vocabularyEntries } from '../dist/vocabulary.mjs';
 import { resolveAudio } from '../src/speech.mjs';
 import { chatLanguage } from '../src/telegram-navigation.mjs';
 import { stepDescriptions } from '../dist/v2-levels.mjs';
+import { checkpointTransferEntries } from '../dist/checkpoint-transfer.mjs';
+import { listeningScenes } from '../dist/listening-scenes.mjs';
 
 // Every string written in Uzbek: the innermost language key on its path is uz.
 function uzbekTexts(value, trail = [], found = [], seen = new Set()) {
@@ -63,7 +65,8 @@ test('all of Aytim’s Uzbek is written in the 2026 alphabet', () => {
   assert.equal(chatLanguage('uz', 'uz'), 'Özbekça');
   assert.equal(chatLanguage('ru', 'uz'), 'Rusça');
   const texts = uzbekTexts({
-    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders, stepDescriptions
+    content, words, stories, dialogueReviewEntries, copy, path, alternativeOrders, stepDescriptions,
+    checkpointTransferEntries, listeningScenes
   });
   assert.ok(texts.length > 2500, 'the walk reaches the 20-level catalog');
   const alphabetNote = languageNotes.uz.find(note => note.en.includes('alphabet reform'));
@@ -105,7 +108,9 @@ test('catalog Uzbek words have no unintended single-letter confusables across th
     dialogueReviewEntries,
     copy,
     path,
-    stepDescriptions
+    stepDescriptions,
+    checkpointTransferEntries,
+    listeningScenes
   });
   const known = new Map();
   for (const { path: label, text } of all) {

@@ -1,6 +1,6 @@
 # Curriculum catalog
 
-Aytim has eight numbered learning levels for all 30 directions between Uzbek,
+Aytim has twenty numbered learning levels for all 30 directions between Uzbek,
 English, Russian, Modern Standard Arabic, Turkish, and German. These are internal
 learning stages, not CEFR certifications.
 
@@ -15,140 +15,106 @@ Luğat search, typed bot words) accepts both, with any apostrophe glyph
 (`dist/uzbek-spelling.mjs`). `test/uzbek-spelling.test.mjs` fails if Uzbek in the
 earlier spelling returns to the catalog or the interface.
 
-The November 2026 expansion adds 16 lessons (96 phrases), 128 vocabulary entries,
-eight stories with 32 comprehension questions, and a repeatable 12-question test
-at every level, followed by 52 foundational Level 1–4 vocabulary entries (pronouns,
-object adjectives, personal items, expanded relatives, months, seasons, plans and
-frequency, and ordinals; with `weather` aligned to Level 2 `outdoors`). The complete
-catalog now contains 64 lessons, 384 lesson phrases, 541 vocabulary entries across
-75 word groups, and 31 stories.
+## Twenty-level catalog structure
 
-Vocabulary is taught no later than two levels after the lessons that use it:
-everyday school words, pronouns, basic feelings, weather and basic linking words
-(and, or, but, because, also) sit at Levels 1–2, while Levels 6–8 teach
-level-appropriate emotions, linking phrases and work vocabulary. No two entries at
-the same level share an answer in any language, every topic word group in
-`dist/lesson-words.mjs` stays globally unique across all six languages, every word
-group holds at least five entries for matching practice, and no lesson phrase is
-repeated. `npm test` checks these rules.
+The complete catalog contains **100 lessons** (5 per level), **600 lesson phrases**,
+**862 vocabulary entries** across **111 word groups** (5–7 groups per level, at least
+5 words per group), **42 stories** (at least 2 per level, including expanded upper-level
+stories and 2 Level 20 synthesis/register dossiers), **80 checkpoint-only unseen transfer
+sentences** (`dist/checkpoint-transfer.mjs`, 4 per level), and **20 multi-turn listening
+comprehension scenes** (`dist/listening-scenes.mjs`, 1 per level; data and pure question
+builders ready while multi-voice audio generation remains deferred and hidden in UI).
 
-| Level | New lessons | New vocabulary themes | New story |
-| --- | --- | --- | --- |
-| 1 | Please and thank you; My belongings | Everyday objects; Positions (plus In class) | The red notebook |
-| 2 | Chores at home; How do you feel? | Household chores; Body and rest (plus Mood and wellbeing, Basic linking words) | A quiet evening |
-| 3 | Asking about food; Having guests for dinner | Ingredients; At the table | Dinner together |
-| 4 | Services in town; Changing plans | Public services; Scheduling | A new meeting time |
-| 5 | Getting help at the airport; Travel choices | Airport; Booking conditions | The missing suitcase |
-| 6 | Memories and change; Reporting news | Memory and change; News and sources | The street in an old photo |
-| 7 | Making a formal request; Improving how you learn | Formal correspondence; Learning tools | A clear request |
-| 8 | Evaluating evidence; Negotiating priorities | Evidence and reasoning; Negotiation | A decision after a survey |
+Catalog modules are `dist/content.mjs`, `dist/more-lessons.mjs`, `dist/extra-lessons.mjs`,
+`dist/v2-lessons.mjs`, `dist/v2-levels.mjs`, `dist/words.mjs`, `dist/more-words.mjs`,
+`dist/lesson-words.mjs`, `dist/v2-words.mjs`, `dist/stories.mjs`, `dist/more-stories.mjs`,
+`dist/extended-stories.mjs`, `dist/v2-stories.mjs`, `dist/checkpoint-transfer.mjs`, and
+`dist/listening-scenes.mjs`; `dist/catalog.mjs` supplies their data factories. Every
+published lesson, word group, word, phrase, and story preserves its stable ID.
 
-Every level has eight lessons. The eighth of each comes from
-`dist/extra-lessons.mjs`, added so that a level holds forty-eight phrases rather
-than forty-two: positions, telling the time, food to go, finding a room in a
-building, paying, describing people, apologizing, and giving a short update.
-Other catalog modules are `dist/more-lessons.mjs`,
-`dist/more-words.mjs`, and `dist/more-stories.mjs`; `dist/catalog.mjs` supplies their
-data factories. Every lesson, vocabulary group, word, phrase, and story has one explicit numbered
-level. `dist/journey.mjs` groups them by level without maintaining a separate
-legacy vocabulary-level mapping. All existing lesson IDs remain unchanged.
-Arabic phrases, words, and story lines include Latin-script reading aids,
-written by hand because the script leaves short vowels out. A hyphen can separate
-adjacent consonants that look like a single sound in Latin script, as in
-`as-hal` (أسهل). Final case vowels can be omitted at a pause. Russian gets the
-same help without stored data: `dist/reading-aid.mjs` romanizes it letter for
-letter (BGN/PCGN) and marks lexical stress using `dist/russian-stress.mjs`. Both appear
-under the text, on word-bank tiles and on gap options, and **Settings** turns
-them off. The alphabet primer in `dist/alphabet.mjs`, language reference notes
-in `dist/language-notes.mjs`, and curriculum grammar hints in
-`dist/grammar-hints.mjs` are hidden in the app. The curriculum hints describe
-the planned 20 levels and selected lesson phrases in all six interface
-languages. Guidance for all 30 ordered language pairs is written in the
-learner's base language.
+Vocabulary is taught no later than four levels (`<= minUsed + 4`, 20 lessons across 20
+levels) after the lessons that use it. No two entries at the same level share an answer
+in any language, every topic word group in `dist/lesson-words.mjs` stays globally unique
+across all six languages, every word group holds at least five entries for matching
+practice, and no lesson phrase is repeated. `npm test` enforces all of these rules.
 
-Level tests are available immediately at the learner's current unlocked level,
-including before completing any lessons. A score of 10/12 or better (80%, rounded
-up, the same standard as a lesson) unlocks the next level directly. Lessons still unlock sequentially, and learners can follow
-that guided route and then pass the test; completion of lessons alone does not
-advance a level. Earlier levels remain available to revisit. Users may optionally take an
-onboarding placement assessment of up to 16 questions (two questions per level, drawn from
-any two of its lessons) to start at a higher level. A level is passed with both
-answers right; one slip in the whole assessment is forgiven if the next level is
-then answered perfectly. The assessment stops as soon as later answers could no
-longer change the result (`placementSettled` in `dist/journey.mjs`), so a beginner
-answers only a few questions. A placed learner can access every lower level. Placement
-is a separate operation and does not fabricate completed lesson scores.
+| Levels | Focus & progression | Stories & quiz-language band |
+| --- | --- | --- |
+| **1–7** | Foundations: greetings, classroom, numbers/time/weather, home & family, daily routines, shopping/bakery/cooking, cafes & dietary needs | 14 short stories; comprehension questions in `base` (Web and Telegram) |
+| **8–12** | Everyday navigation & services: city transit, library, scheduling/phone calls, symptoms/doctor/pharmacy/emergencies, shopping/returns/post/devices, travel & airport help | 12 stories (Bridge Band); Web asks Q1 in `base` and Q2+ in paraphrased `target`, Telegram asks in `base` |
+| **13–20** | Narrative, civic & professional fluency: memories/milestones, renting/maintenance/banking/neighbors, garden/news/traditions/learning strategies, opinions/trade-offs/instructions, work/updates/apologies/formal letters, meetings/feedback/interviews/debugging, data trends/risk/policy debate, register switching/diplomatic disagreement/idioms/synthesis | 16 stories including 4 expanded upper stories and 2 Level 20 long readings; 100% paraphrased `target`-language questions on both Web and Telegram |
 
-Levels 4 and 7 include the seven-line stories `pharmacy-queue` and
-`mistake-notebook`, each with four questions and a pass mark of three. Three
-extended readings at Levels 6–8 bring the catalog to 31 stories. They are also
-available in Telegram chat with one comprehension question per reading.
+Arabic phrases, words, story lines, target-language reading prompts, checkpoint transfer
+items, and listening-scene turns include manually aligned Latin-script reading aids
+(`dist/reading-aid.mjs`). Russian receives letter-for-letter BGN/PCGN romanization and
+lexical stress from `dist/russian-stress.mjs` with zero unstressed multisyllabic tokens.
+Both appear under the text, on word-bank tiles, and on gap options, and **Settings**
+turns them off. The alphabet primer in `dist/alphabet.mjs`, language reference notes in
+`dist/language-notes.mjs`, and curriculum grammar hints in `dist/grammar-hints.mjs`
+(covering all 20 levels, all 30 ordered pairs, and selected phrases across every level)
+remain hidden in the app UI.
 
-The beginner numbers lesson opens with a complete spoken phone number for
-practice. Its vocabulary includes zero, fifteen, and thirty.
+## Placement, earned access, and level checkpoints
 
-Each level's vocabulary is also shared out over its eight lessons, so the guided
-route teaches every word before the level test asks about it. See
+- **Two-stage bracketed placement (`dist/journey.mjs`, `dist/practice.mjs`):** Stage 1
+  probes coarse anchors at Levels 1, 5, 9, 13, and 17 (2 questions per anchor from 2
+  distinct lessons). Stage 2 binary-searches the resulting 3-level bracket. A single
+  one-slip tie-breaker asks 1 confirmation question from a third lesson of the probed
+  level. Across all 20 placements, placement settles in **at most 14 questions** without
+  a slip (**15 maximum** with the tie-breaker). Placement never fabricates lesson scores.
+- **Earned access (`dist/journey.mjs`):** Vocabulary (Luğat search, filters, and review),
+  stories, and practice generators only expose content at or below the learner's unlocked
+  level (or grandfathered items for returning pre-cutover learners via
+  `legacyUnlockedV1Level`). On the current level, `entryRevealed` reveals a lesson's
+  vocabulary once introduced or once the lesson is completed.
+- **Level checkpoints (`Daraja testi`):** Repeatable 12-question tests available
+  immediately at the learner's current unlocked level; passing requires **10/12**
+  (80%, rounded up). Each checkpoint samples:
+  - **6 lesson items** covering every lesson of the level (2 translation choices, 2
+    missing-word gap choices, and 2 word-bank sentence-building prompts);
+  - **2 unseen transfer items** drawn from `dist/checkpoint-transfer.mjs` (fresh
+    recombinations of the level's taught words and grammar, one `target → base` and one
+    `base → target`), sampling transfer without altering the `10/12` advancement mark;
+  - **4 POS-matched vocabulary items** from four distinct word groups of the level.
+  Best scores are stored per pair in `practiceBest['checkpoint-N']`. Missed items
+  (including unseen transfer items) enter spaced repetition. Passing Level 20 completes
+  the path.
+- **Curriculum cutover & rollback compatibility:** Stage 5 atomically migrates v1 saves
+  (`curriculumVersion: 2`), bumps browser keys to `v3` while retaining `v2` for Stage 2+
+  rollback safety, and guards `GET`/`PUT /api/progress` with `X-Aytim-Curriculum-Version: 2`
+  (`409 reloadRequired` before touching D1) without modifying `progressEpoch`.
+
+## Lessons, stories, and skills
+
+Each of the 100 lessons in **Darslar** runs a unified mixed-skill sequence (8 scored
+questions, 7/8 to pass; 9 when adaptive support adds 1 question, 8/9 to pass). See
 [mixed-lesson details](mixed-lessons.md).
 
-Vocabulary (including phrasebook search, filters, and review), stories, and all
-practice generators only access content at or below the learner's unlocked level.
-Luğat contains no locked-word previews or future-level word counts. On the
-learner's current level it shows a lesson's words and phrases once that lesson is
-finished, or once the learner has met them on a word card, in practice or in a
-test (`entryRevealed` in `dist/journey.mjs`); earlier levels show everything. The
-level test and practice still draw on the whole level. Access is
-per language-pair and is retained in the existing browser/D1 progress format.
+Stories require 2/3 (3-question stories) or 3/4 (4-question stories) to pass, with
+balanced option lengths across all six languages. They are also available in Telegram
+chat with one comprehension question per reading.
 
-Home and the learning path show eight lessons
-followed by the level test on one connected route: four stops per row on wider
-cards, a vertical trail on narrow cards. Test stops use an amber rounded square
-and flag, turning green with a check after passing. Lesson counts still exclude
-the test, whose best score is displayed on its own stop.
+In **Maşqlar**, listening, writing, speaking, translation, vocabulary, gap selection,
+listening comprehension, matching, reply, and the level checkpoint appear in one unified
+grid:
+- **Word-bank writing & morphological distractors:** Word banks mix in 2 extra tiles
+  that must be left out. At **Level 8+**, `dist/word-bank.mjs` prioritizes morphological
+  minimal-pair distractors (contrasting case endings, verb person/tense, prepositions,
+  or determiners) from the same level over random unrelated words.
+- **Guided prompt-response writing (`task: 'respond'`):** At **Level 8+**, standalone
+  Writing rounds (`dist/skill-lab.mjs`) alternate standard base-to-target sentence
+  building with target-language prompt-response tasks showing a conversational cue (with
+  audio) plus base-language intent, graded with the unified word-bank card and reviewed
+  alternative word orders in `dist/word-orders.mjs`.
+- **Multi-turn listening comprehension prep (`dist/listening-scenes.mjs`):** 20 scenes
+  (Levels 1–20, 2–4 turns with speaker role and `f`/`m` voice tags, plus 1 detail and 1
+  inference question following the Stage 4.3 quiz-language bands) are validated in
+  `test/listening-scenes.test.mjs` and kept excluded from `src/speech.mjs` and UI until
+  multi-voice SSML audio support is added.
 
-Each test samples all eight lessons, with eight
-phrase questions and four words from distinct groups. Phrase questions are four
-translation choices, two missing-word choices and two sentence-building word banks
-(the lesson's writing sentence, with extra tiles); no keyboard typing is required.
-Passing requires ten of twelve correct answers. Best scores
-are stored per language pair in `practiceBest['checkpoint-N']`, using the existing
-browser and D1 save format. Incorrect items enter spaced repetition. Passing a checkpoint unlocks the next
-level without manufacturing lesson completion scores. A failed checkpoint
-retains the current level. Passing the final Level 8 checkpoint completes the path.
+See [the skills document](skills.md) for skill diagnostics and saved progress fields.
 
-New story quizzes have four questions and require three correct answers for reading
-completion. Original three-question stories still require two. Wrong options are
-plausible and drawn from the story, and option length does not reveal the answer:
-in every language no length position (longest, middle, shortest) is right in more
-than 55% of questions, and within each level the longest option is right in at most
-60% (about a third in practice), which `npm test` checks. Arabic questions end with
-the Arabic question mark (؟). Story cards show
-their level; the existing guided flow continues to recommend reading adaptively.
-
-Each of the 64 lessons in **Darslar** now runs a unified mixed-skill activity
-sequence. Eight scored questions, including listening and word-bank writing,
-determine lesson completion (at least seven correct). Introductions, speaking and
-mistake-recovery cards are unscored. The lesson can be completed without a device
-voice or microphone: listening falls back to the transcript or the sentence's meaning. Task contexts use each lesson's existing translated phrases and
-descriptions for all 30 language directions. Extra formative practice is added
-when recent skill observations indicate difficulty. The standalone 12-question
-level test needs 10/12 and still bypasses incomplete lessons when passed;
-keyboard-based spelling questions have been replaced by selectable answers and word banks.
-
-See [mixed-lesson details](mixed-lessons.md) for scoring and fallbacks.
-
-In **Maşqlar**, listening, writing, speaking, translation, vocabulary, gap
-selection, listening comprehension, matching and the level checkpoint all appear
-in one unified grid. Each skill card offers practice and a diagnostic check,
-without altering checkpoint-based level advancement. The old keyboard-based
-Imlo testi was removed because a separate selectable missing-word exercise
-already exists. Standalone writing builds sentences from word tiles; higher
-levels can include original spoken responses. Listening uses device speech
-synthesis, so answers without usable audio are unscored, and speaking is
-self-reviewed.
-The limitations and the optional saved `skills` progress format are specified in
-[the skills document](skills.md).
-
-Run `npm test` to validate catalog completeness and exercise generation across all
-30 directions and eight levels, alongside the Worker and D1 integration tests.
-`npm run deploy:check` verifies the Cloudflare deployment bundle without publishing.
+Run `npm test` to validate catalog completeness and exercise generation across all 30
+directions and 20 levels, alongside Worker, D1, Telegram, cutover, and listening-scene
+tests. `npm run deploy:check` verifies the Cloudflare deployment bundle without
+publishing.

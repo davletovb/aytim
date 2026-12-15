@@ -1,8 +1,9 @@
 import { phrases } from './content.mjs';
+import { checkpointTransferEntries } from './checkpoint-transfer.mjs';
 
-// Lesson phrases whose Russian, Arabic or German wording depends on the
-// speaker's gender. The catalog stores the masculine form; these are the
-// feminine forms (with the Arabic reading aid where the Arabic changes).
+// Lesson phrases and checkpoint transfer sentences whose Russian, Arabic or German
+// wording depends on the speaker's gender. The catalog stores the masculine form;
+// these are the feminine forms (with the Arabic reading aid where the Arabic changes).
 export const speakerForms = ['m', 'f'];
 
 export const feminineForms = {
@@ -49,7 +50,31 @@ export const feminineForms = {
   'weighing-pros-and-cons-2': { ru: 'Я бы предпочла гибкий тариф, если бы ежемесячная плата была чуть ниже.' },
   'interviews-and-experience-2': { ru: 'На прежней должности я координировала графики трёх небольших команд.' },
   'interviews-and-experience-5': { ru: 'Всякий раз, когда срок сдвигался, я заранее предупреждала команду, чтобы все успели перестроиться.' },
-  'diplomatic-disagreement-5': { ru: 'Я бы не спешила брать обязательства по этому сроку до завершения технической проверки.' }
+  'diplomatic-disagreement-5': { ru: 'Я бы не спешила брать обязательства по этому сроку до завершения технической проверки.' },
+  'transfer-4-4': { ru: 'Сегодня я полила цветы, и теперь мы можем отдохнуть.' },
+  'transfer-5-2': {
+    ru: 'После работы я немного устала, поэтому выпью стакан воды и отдохну.',
+    ar: 'أنا متعبة قليلًا بعد العمل، لذلك سأشرب كوب ماء وأستريح.',
+    romanization: 'Anā mutʿabatun qalīlan baʿda al-ʿamal, li-dhālika sa-ashrabu kūba māʾin wa-astarīḥ.'
+  },
+  'transfer-6-2': { ru: 'В пекарне я взяла два круассана и полбагета в бумажном пакете.' },
+  'transfer-7-1': { ru: 'Я не ем мясо, поэтому заказала овощной суп и чай без сахара.' },
+  'transfer-7-3': { ru: 'Я попросила салат без лука и соус отдельно.' },
+  'transfer-7-4': { ru: 'Я взяла полпорции риса с собой и оплатила картой.' },
+  'transfer-9-3': { ru: 'Миры сейчас нет на месте, поэтому я оставила ей короткое сообщение.' },
+  'transfer-11-2': { ru: 'Я разменяла крупную купюру и оплатила почтовую пересылку картой.' },
+  'transfer-11-3': { ru: 'Я отправила посылку в Германию и сохранила номер отслеживания в электронной почте.' },
+  'transfer-11-4': { ru: 'Батарея ноутбука почти разрядилась, поэтому я подключила зарядное устройство у окна.' },
+  'transfer-12-2': { ru: 'Из-за задержки первого рейса я опоздала на пересадку и получила новый посадочный талон.' },
+  'transfer-12-3': { ru: 'Я забронировала в отеле номер с балконом на две ночи, и завтрак включён в стоимость.' },
+  'transfer-12-4': { ru: 'Поскольку поезд отменили, я обменяла билет на следующий рейс и напишу, когда приеду.' },
+  'transfer-13-2': { ru: 'Пока я училась в университете, мы каждое лето ездили в деревню и отдыхали у бабушки.' },
+  'transfer-13-3': { ru: 'С тех пор как я переехала в этот район, жизнь стала спокойнее, и я быстро привыкла к новому распорядку.' },
+  'transfer-13-4': { ru: 'Сначала мой коллега казался застенчивым, но потом я поняла, какой он дружелюбный.' },
+  'transfer-16-2': { ru: 'Если бы ежемесячная плата была чуть ниже, я бы выбрала гибкий тариф.' },
+  'transfer-17-2': { ru: 'Прошу прощения за поздний ответ, я приложила копию подтверждения оплаты.' },
+  'transfer-18-1': { ru: 'Всякий раз, когда я открываю общий файл, появляется та же ошибка, поэтому я отправила снимок экрана.' },
+  'transfer-18-3': { ru: 'На прежней должности, когда сдвигались сроки, я согласовывала графики и заранее предупреждала команду.' }
 };
 
 const masculine = new Map();
@@ -58,7 +83,7 @@ const masculine = new Map();
 // shared by lessons, practice, vocabulary and audio, so all of them follow.
 export function applySpeakerForms(form = 'm') {
   const feminine = form === 'f';
-  for (const entry of phrases) {
+  for (const entry of [...phrases, ...checkpointTransferEntries]) {
     const forms = feminineForms[entry.id];
     if (!forms) continue;
     if (!masculine.has(entry.id)) masculine.set(entry.id, { text: { ...entry.text }, romanization: entry.romanization });

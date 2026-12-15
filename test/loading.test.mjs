@@ -28,8 +28,8 @@ test('index.html preloads exactly the modules app.mjs imports, so they arrive in
   assert.equal(new Set(preloaded).size, preloaded.length, 'no module is listed twice');
   assert.deepEqual([...preloaded].sort(), [...reached].sort());
   const modules = readdirSync(root).filter(file => file.endsWith('.mjs') && file !== 'app.mjs');
-  assert.deepEqual(modules.filter(file => !reached.has(file)), ['grammar-hints.mjs'],
-    'the hidden grammar data is the only module outside the app dependency graph');
+  assert.deepEqual(modules.filter(file => !reached.has(file)).sort(), ['grammar-hints.mjs', 'listening-scenes.mjs'],
+    'hidden grammar hints and deferred listening scenes are the only modules outside the app dependency graph');
 });
 
 test('the page shows the mark while the modules load, and nothing of it without JavaScript', () => {

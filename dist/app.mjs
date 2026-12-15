@@ -43,6 +43,7 @@ import {
   defaultPair, preferredPair, pairWithBase, pairKey, newCourse, completed, lessonQuestions, seededRandom,
   saveLesson, recordPractice, reviewQueue, reviewStats, saveReview, dialogueReviewEntries
 } from './engine.mjs';
+import { checkpointTransferEntries } from './checkpoint-transfer.mjs';
 
 const icons = {
   plane: '<path d="m3 10 18-7-7 18-4-7-7-4Zm7 4L21 3"/>',
@@ -170,7 +171,7 @@ const timedPages = new Set(['quiz', 'reading', 'vocab-review', 'match', 'skill']
 // Screens built around a question card. On a phone they hide the tab bar (styles.css).
 const exercisePages = new Set(['quiz', 'vocab-review', 'match', 'skill']);
 const bridgeEntries = words.filter(entry => entry.level === 1).slice(0, 4);
-const audioEntries = new Map([...reviewable, ...storyLines, ...lessonExamples, ...lessonDistractors]
+const audioEntries = new Map([...reviewable, ...checkpointTransferEntries, ...storyLines, ...lessonExamples, ...lessonDistractors]
   .map(entry => [entry.id, entry]));
 
 function persist() {
@@ -1142,14 +1143,18 @@ function renderSkillSession() {
   const done = Boolean(outcome);
   const listening = skill === 'listening';
   const speaking = skill === 'speaking';
+  const responding = skill === 'writing' && task.task === 'respond' && Boolean(task.cue);
   const { base, target } = state;
-  const instruction = t(listening ? 'skillListenInstruction' : speaking ? (task.openEnded ? 'skillFreeSpeakInstruction' : 'lessonFlowSpeak') : 'skillWriteInstruction');
+  const instruction = t(listening ? 'skillListenInstruction'
+    : speaking ? (task.openEnded ? 'skillFreeSpeakInstruction' : 'lessonFlowSpeak')
+    : responding ? 'skillRespondInstruction' : 'skillWriteInstruction');
   if (!speaking && run.bankIndex !== run.index) { run.bankIndex = run.index; run.bankPlaced = []; }
   const reference = `<div id="skill-reference-preview" class="q-text is-long" ${run.revealed && !done ? '' : 'hidden'}>
     ${listening ? writingPrompt(entry, base) : phraseMarkup(entry, target)}</div>`;
   const prompt = listening ? audioPrompt('skill-listen', 'skill-audio-status', reference)
     : task.openEnded ? promptPanel({ body: `<div class="q-text is-long" lang="${base}" dir="${languages[base].direction ?? 'ltr'}">${h(task.context[base])}</div>`, extra: reference })
     : speaking ? promptPanel({ listen: listenPill(entry, target, { iconOnly: true }), body: promptText(entry, target) })
+    : responding ? promptPanel({ listen: listenPill(task.cue, target, { iconOnly: true }), body: promptText(task.cue, target), support: writingPrompt(entry, base) })
     : promptPanel({ body: promptText(entry, base, { writing: true }) });
   const result = done ? (outcome.referenceMatch ? 'is-correct' : 'is-wrong') : '';
   const answer = speaking ? (done ? '' : speakingInputs({ localReplay: task.openEnded }))

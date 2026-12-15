@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { phrases } from '../dist/content.mjs';
+import { checkpointTransferEntries } from '../dist/checkpoint-transfer.mjs';
 import { applySpeakerForms, feminineForms } from '../dist/speaker-forms.mjs';
 import { validateState } from '../dist/progress-data.mjs';
 import { buildLessonActivities } from '../dist/lesson-flow.mjs';
@@ -10,14 +11,15 @@ import { copy } from '../dist/copy.mjs';
 import { createPrivateExercise } from '../src/telegram-private-practice.mjs';
 import { dialogueExercise } from '../src/telegram-dialogues.mjs';
 
-const byId = new Map(phrases.map(entry => [entry.id, entry]));
+const genderedEntries = [...phrases, ...checkpointTransferEntries];
+const byId = new Map(genderedEntries.map(entry => [entry.id, entry]));
 
 test('feminine speaker forms replace only the gendered wording and switch back', () => {
-  const before = new Map(phrases.map(entry => [entry.id, JSON.stringify([entry.text, entry.romanization])]));
+  const before = new Map(genderedEntries.map(entry => [entry.id, JSON.stringify([entry.text, entry.romanization])]));
   assert.equal(applySpeakerForms('f'), 'f');
   for (const [id, forms] of Object.entries(feminineForms)) {
     const entry = byId.get(id);
-    assert.ok(entry, id + ' is not a lesson phrase');
+    assert.ok(entry, id + ' is not a lesson phrase or checkpoint transfer item');
     for (const [code, value] of Object.entries(forms)) {
       if (code === 'romanization') {
         assert.equal(entry.romanization, value);
@@ -42,7 +44,7 @@ test('feminine speaker forms replace only the gendered wording and switch back',
   assert.equal(dictation.entry.id, 'wellbeing-6');
   assert.ok(dictation.wordBank.expected.some(tile => tile.text === 'хотела'), 'word tiles use the feminine form');
   assert.equal(applySpeakerForms('m'), 'm');
-  for (const entry of phrases) assert.equal(JSON.stringify([entry.text, entry.romanization]), before.get(entry.id), entry.id);
+  for (const entry of genderedEntries) assert.equal(JSON.stringify([entry.text, entry.romanization]), before.get(entry.id), entry.id);
   assert.equal(applySpeakerForms(undefined), 'm');
 });
 

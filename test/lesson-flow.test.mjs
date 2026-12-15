@@ -505,9 +505,12 @@ test('an interrupted lesson resumes only for the learner who left it', () => {
 });
 
 test('German plural pronoun "they" carries sentence context in scored questions', () => {
-  const questions = checkpointQuestions(1, 'en', 'de', seededRandom(9));
-  const theyQuestion = questions.find(question => (question.studyEntry ?? question.entry)?.id === 'word-pronouns-5');
-  assert.ok(theyQuestion, 'expected word-pronouns-5 in seed 9 checkpoint');
+  let theyQuestion = null;
+  for (let seed = 1; seed <= 40 && !theyQuestion; seed++) {
+    const questions = checkpointQuestions(1, 'en', 'de', seededRandom(seed));
+    theyQuestion = questions.find(question => (question.studyEntry ?? question.entry)?.id === 'word-pronouns-5');
+  }
+  assert.ok(theyQuestion, 'expected word-pronouns-5 in a Level 1 checkpoint');
   assert.equal(theyQuestion.entry.text.de, 'sie (sie sind)');
   assert.notEqual(theyQuestion.entry.text.de, 'sie');
 });
@@ -554,9 +557,9 @@ test('lesson gaps have context and all phrase choices are previewed without reve
 });
 
 test('the greetings question and polite exclamation are graded against authored choices in lessons and checkpoints', () => {
-  for (const [unitId, punctuation, checkpointSeed] of [
-    ['greetings', 'question', 3],
-    ['polite-requests', 'exclamation', 2]
+  for (const [unitId, punctuation] of [
+    ['greetings', 'question'],
+    ['polite-requests', 'exclamation']
   ]) {
     const unit = units.find(item => item.id === unitId);
     const id = unitId + '-3';
@@ -566,7 +569,10 @@ test('the greetings question and polite exclamation are graded against authored 
       const isChoice = item => item.options && !item.gap && item.entry.id === id && item.to === target;
       const [preview, ...activities] = buildLessonActivities(unit, course, base, target, seededRandom(11));
       const lesson = activities.find(isChoice);
-      const checkpoint = checkpointQuestions(unit.level, base, target, seededRandom(checkpointSeed), course).find(isChoice);
+      let checkpoint = null;
+      for (let seed = 1; seed <= 80 && !checkpoint; seed++) {
+        checkpoint = checkpointQuestions(unit.level, base, target, seededRandom(seed), course).find(isChoice);
+      }
       assert.ok(lesson?.core, id + ' missing from graded lesson choices in ' + target);
       assert.ok(checkpoint, id + ' missing from checkpoint choices in ' + target);
       for (const item of [lesson, checkpoint]) {
