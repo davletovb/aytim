@@ -1507,6 +1507,166 @@ export const phraseGrammarHints = {
       'قد لا iddiayı yumuşatır. Dişil tekil تمثّل bu cümlede insan dışı çoğul نتائج ile uyumludur.',
       'قد لا schränkt die Behauptung ein. Das feminine Singularverb تمثّل stimmt hier mit dem nichtmenschlichen Plural نتائج überein.'
     )
+  },
+  'symptoms-and-pain-1': {
+    uz: text(
+      'Keçadan beri davom etayotgan holatning boşlaniş vaqtini bildiradi. Tomoğim sözidagi -im egalik qöşimçasi tana a’zosini egaga boğlaydi.',
+      'Keçadan beri marks the starting point of an ongoing symptom. In tomoğim, -im attaches first-person possession to the body part.',
+      'Keçadan beri указывает момент начала длящегося симптома. Суффикс -im в tomoğim выражает принадлежность части тела говорящему.',
+      'تحدّد keçadan beri بداية العَرَض المستمرّ. وتربط لاحقة الملكية -im في tomoğim عضو الجسد بالمتكلّم.',
+      'Keçadan beri süren belirtinin başlangıcını gösterir. Tomoğim sözcüğündeki -im vücut bölümüne iyelik katar.',
+      'Keçadan beri nennt den Beginn eines anhaltenden Symptoms. Das -im in tomoğim drückt Besitz am Körperteil aus.'
+    ),
+    en: text(
+      'Have had va since yesterday keça boşlanib, hali ham davom etayotgan alomatni bildiradi.',
+      'Have had with since yesterday describes a symptom that started yesterday and still continues now.',
+      'Have had с since yesterday описывает симптом, начавшийся вчера и продолжающийся до сих пор.',
+      'تعبّر have had مع since yesterday عن عَرَض بدأ أمس وما زال مستمرًّا الآن.',
+      'Since yesterday ile birlikte have had, dün başlayıp hâlâ süren bir belirtiyi anlatır.',
+      'Have had mit since yesterday beschreibt ein Symptom, das gestern begann und noch anhält.'
+    ),
+    de: text(
+      'Seit gestern bilan hozirgi zamon işlatiladi. Weh tun fe’li mir bilan dativda keladi, der Hals esa gapning egasidir.',
+      'German uses the present tense with seit gestern. The separable verb weh tun takes dative mir, while der Hals is the subject.',
+      'С seit gestern используется настоящее время. Глагол weh tun требует дательного mir, а der Hals — подлежащее.',
+      'تستعمل الألمانية المضارع مع seit gestern. يأخذ الفعل المنفصل weh tun الضمير mir في حالة المجرور، وder Hals هو الفاعل.',
+      'Seit gestern ile şimdiki zaman kullanılır. Ayrılabilen weh tun fiili yönelme hâlinde mir alır, der Hals öznedir.',
+      'Mit seit gestern steht das Präsens. Das trennbare Verb weh tun verlangt den Dativ mir, während der Hals das Subjekt ist.'
+    )
+  },
+  'returns-and-exchanges-4': {
+    tr: text(
+      'Kendi kutusunda birikmasi buyumning öz qutisini bildiradi. On dört gün içinde esa ruxsat etilgan muddatni çeklaydi.',
+      'Kendi kutusunda refers back to the item’s own box. On dört gün içinde sets the fourteen-day return window.',
+      'Kendi kutusunda отсылает к родной коробке товара. On dört gün içinde задаёт четырнадцатидневный срок возврата.',
+      'تشير kendi kutusunda إلى علبة السلعة نفسها. وتحدّد on dört gün içinde مهلة الإرجاع البالغة أربعة عشر يومًا.',
+      'Kendi kutusunda ürünün kendi kutusuna gönderme yapar. On dört gün içinde iade süresini sınırlar.',
+      'Kendi kutusunda verweist auf die eigene Schachtel des Artikels. On dört gün içinde nennt die vierzehntägige Frist.'
+    ),
+    de: text(
+      'Innerhalb von dativni talab qiladi, şuning uçun vierzehn Tagen şakli keladi. Können ... zurückgeben qavs tuzilmasini hosil qiladi.',
+      'Innerhalb von takes the dative, giving vierzehn Tagen. Können and zurückgeben frame the rest of the clause.',
+      'После innerhalb von требуется дательный падеж, поэтому vierzehn Tagen. Können и zurückgeben образуют глагольную рамку.',
+      'يأخذ innerhalb von حالة الجرّ فتأتي vierzehn Tagen. وتحيط können وzurückgeben بباقي عناصر الجملة.',
+      'Innerhalb von yönelme hâli ister, bu yüzden vierzehn Tagen olur. Können ve zurückgeben cümle çerçevesini kurar.',
+      'Innerhalb von verlangt den Dativ, daher vierzehn Tagen. Können und zurückgeben bilden die Satzklammer.'
+    )
+  },
+  'airport-help-4': {
+    ru: text(
+      'Из-за predlogi qaratqiç kelişigini talab qiladi: задержки первого рейса.',
+      'The preposition из-за requires the genitive case for the cause: задержки первого рейса.',
+      'Предлог из-за требует родительного падежа для причины: задержки первого рейса.',
+      'يقتضي حرف الجرّ из-за حالة الإضافة للسبب: задержки первого рейса.',
+      'Из-за edatı neden bildiren ögede tamlayan hâlini ister: задержки первого рейса.',
+      'Die Präposition из-за verlangt für den Grund den Genitiv: задержки первого рейса.'
+    ),
+    de: text(
+      'Wegen qaratqiç kelişigini oladi: der Verspätung des ersten Fluges. Bu birikma birinçi örinda turgani uçun habe ikkinçi öringa ötadi.',
+      'Wegen takes the genitive in der Verspätung des ersten Fluges. Because that phrase opens the sentence, habe stands second.',
+      'Wegen требует родительного падежа: der Verspätung des ersten Fluges. Поскольку оборот стоит в начале, habe занимает вторую позицию.',
+      'تأخذ wegen حالة الإضافة في der Verspätung des ersten Fluges. وبما أنّ العبارة تبدأ الجملة يأتي habe ثانيًا.',
+      'Wegen tamlayan hâlini alır: der Verspätung des ersten Fluges. Bu öbek başta olduğu için habe ikinci sırada yer alır.',
+      'Wegen steht mit dem Genitiv in der Verspätung des ersten Fluges. Da die Angabe im Vorfeld steht, folgt habe an zweiter Stelle.'
+    )
+  },
+  'renting-an-apartment-1': {
+    uz: text(
+      'Kiritilgan majhul sifatdoş sifatida suv va isitiş ijara haqiga qöşilganini bildiradi, -mi esa umumiy savol yasaydi.',
+      'Kiritilgan is a passive participle meaning included, and -mi turns the sentence into a yes–no question.',
+      'Страдательное причастие kiritilgan означает «включены», а частица -mi образует общий вопрос.',
+      'تفيد صيغة المفعول kiritilgan معنى «مشمول»، وتحوّل اللاحقة -mi الجملة إلى سؤال نعم أو لا.',
+      'Edilgen ortaç kiritilgan dâhil olma durumunu bildirir, -mi eki ise evet-hayır sorusu kurar.',
+      'Das Passivpartizip kiritilgan bedeutet „enthalten“, und -mi macht die Aussage zu einer Ja-Nein-Frage.'
+    ),
+    ar: text(
+      'الماء والتدفئة ikkita narsa bölgani uçun xabar ikkilik şaklida مشمولان deb moslaşadi.',
+      'Because الماء والتدفئة names two items, the predicate takes the masculine dual ending -ان in مشمولان.',
+      'Поскольку الماء والتدفئة называет два предмета, сказуемое مشمولان получает окончание двойственного числа -ان.',
+      'لأنّ الماء والتدفئة اثنان، يطابقهما الخبر مشمولان في التثنية بالألف والنون.',
+      'الماء والتدفئة iki ögeyi belirttiği için yüklem مشمولان ikil -ان ekini alır.',
+      'Da الماء والتدفئة zwei Dinge nennt, steht das Prädikat مشمولان mit der Dualendung -ان.'
+    )
+  },
+  'cultural-traditions-3': {
+    uz: text(
+      'Qança köp ... sari va şunça boğlanmasi ikki jarayon birga ösişini bildiradi.',
+      'The paired pattern qança köp ... sari, şunça ... links two changes that grow together.',
+      'Парная конструкция qança köp ... sari, şunça ... связывает два одновременно растущих изменения.',
+      'يربط التركيب المزدوج qança köp ... sari, şunça ... بين تغيّرين يزدادان معًا.',
+      'Qança köp ... sari, şunça ... kalıbı birlikte artan iki değişimi birbirine bağlar.',
+      'Das Paar qança köp ... sari, şunça ... verbindet zwei Veränderungen, die gemeinsam zunehmen.'
+    ),
+    ar: text(
+      'كلّما takrorlanuvçi şartni boşlaydi va ikkinçi qismdagi صار natijaning tobora ortişini körsatadi.',
+      'كلّما introduces a proportional condition, and صار in the main clause states the resulting change.',
+      'كلّما вводит соотносительное условие, а глагол صار в главном предложении выражает результат.',
+      'تفتتح كلّما شرطًا متلازمًا، ويبيّن الفعل صار في جواب الشرط النتيجة المترتّبة عليه.',
+      'كلّما orantılı koşulu başlatır, ana cümledeki صار ise ortaya çıkan değişimi bildirir.',
+      'كلّما leitet eine proportionale Bedingung ein, und صار im Hauptsatz nennt die daraus folgende Veränderung.'
+    ),
+    de: text(
+      'Je ... desto tuzilmasida je qismidagi fe’l oxirida (erfährt), desto qismidagi qiyosiy sifatdan keyin esa tuslangan fe’l (fühlt) keladi.',
+      'In je ... desto, the verb stands at the end of the je clause (erfährt), while the finite verb (fühlt) follows desto plus the comparative.',
+      'В конструкции je ... desto глагол в части с je стоит в конце (erfährt), а после desto со сравнительной степенью сразу идёт спрягаемый глагол (fühlt).',
+      'في تركيب je ... desto يأتي الفعل في آخر جملة je وهو erfährt، ويتبع desto وصيغة التفضيل الفعل المصرّف fühlt.',
+      'Je ... desto yapısında je yan cümlesinde fiil sondadır (erfährt), desto ve karşılaştırmadan hemen sonra çekimli fiil (fühlt) gelir.',
+      'Bei je ... desto steht das Verb im je-Satz am Ende (erfährt); nach desto plus Komparativ folgt sofort das finite Verb (fühlt).'
+    )
+  },
+  'technical-troubleshooting-4': {
+    en: text(
+      'Would be easier va if you sent ikkinçi şart gapida taklifni muloyim va ehtiyotkor qiladi.',
+      'Would be easier paired with if you sent uses the second conditional to frame the request politely.',
+      'Сочетание would be easier с if you sent оформляет просьбу вежливо через второе условное наклонение.',
+      'يجمع تركيب would be easier مع if you sent الشرط الافتراضي لتلطيف الطلب.',
+      'If you sent ile eşleşen would be easier, ikinci koşul yapısıyla ricayı yumuşatır.',
+      'Would be easier zusammen mit if you sent nutzt den zweiten Konditional für eine höfliche Bitte.'
+    ),
+    de: text(
+      'Ließe sich finden “topiş osonroq bölardi” ma’nosidagi yumşoq majhul ifodadir; wenn qismida würden + infinitiv oxirida keladi.',
+      'Ließe sich finden is a polite subjunctive passive substitute; in the wenn clause, schicken würden stands at the end.',
+      'Ließe sich finden — вежливая сослагательная замена пассива; в придаточном с wenn сочетание schicken würden стоит в конце.',
+      'تعبّر ließe sich finden عن مبني للمجهول لطيف في الصيغة الشرطية، وتأتي schicken würden في آخر جملة wenn.',
+      'Ließe sich finden kibar bir dilek edilgen yapısıdır; wenn yan cümlesinde schicken würden sonda yer alır.',
+      'Ließe sich finden ist eine höfliche Konjunktiv-II-Passivumschreibung; im wenn-Satz steht schicken würden am Ende.'
+    )
+  },
+  'diplomatic-disagreement-1': {
+    uz: text(
+      'Ekanini bilvosita fikrni tuşunaman fe’liga boğlaydi, biroq esa qarşi dalilni yumşoq kiritadi.',
+      'Ekanini turns the embedded why-clause into the object of tuşunaman, while biroq introduces the reservation diplomatically.',
+      'Форма ekanini связывает придаточный вопрос с глаголом tuşunaman, а biroq мягко вводит оговорку.',
+      'تربط صيغة ekanini الجملة الفرعية بالفعل tuşunaman، وتقدّم biroq التحفّظ بأسلوب دبلوماسيّ.',
+      'Ekanini yan cümleyi tuşunaman fiiline bağlar, biroq ise çekinceyi yumuşak biçimde açar.',
+      'Ekanini bindet den indirekten Nebensatz an tuşunaman an, während biroq den Vorbehalt behutsam einleitet.'
+    ),
+    ru: text(
+      'Привлекателен — qisqa sifat kesim vazifasida keladi, чем esa jozibadorlik sababini bildiradi; но qarşi mulohazani yumşoq qöşadi.',
+      'Привлекателен is a short-form predicate adjective with instrumental чем, and но introduces the counterpoint after acknowledging the idea.',
+      'Краткое прилагательное привлекателен служит сказуемым с творительным чем, а союз но вводит оговорку после признания идеи.',
+      'تأتي الصفة القصيرة привлекателен خبرًا مع чем، ويقدّم الحرف но التحفّظ بعد الاعتراف بقيمة الفكرة.',
+      'Kısa sıfat привлекателен yüklem görevindedir ve чем ile bağlanır; но ise fikri anladıktan sonra çekinceyi ekler.',
+      'Das Kurzadjektiv привлекателен steht prädikativ mit dem Instrumental чем, und но leitet nach der Zustimmung den Einwand ein.'
+    )
+  },
+  'register-switching-3': {
+    ar: text(
+      'Rasmiy xatda bir kişiga ham hurmat bilan إليكم köplik şakli işlatiladi, لطلب إعادة جدولة esa masdar zanjiri bilan maqsadni bildiradi.',
+      'Formal correspondence can address even one recipient with plural إليكم, followed by the verbal-noun chain لطلب إعادة جدولة.',
+      'В деловом письме к одному адресату обращаются вежливым множественным إليكم, а цель выражается цепочкой масдаров لطلب إعادة جدولة.',
+      'يمكن في المراسلة الرسمية مخاطبة فرد واحد بصيغة الجمع إليكم احترامًا، مع بيان الغرض بسلسلة المصادر لطلب إعادة جدولة.',
+      'Resmî yazışmada tek bir muhataba bile saygı için çoğul إليكم kullanılır; amaç لطلب إعادة جدولة mastar zinciriyle verilir.',
+      'In formellen Schreiben kann selbst eine Einzelperson mit dem Plural إليكم angeredet werden; لطلب إعادة جدولة nennt den Zweck als Substantivkette.'
+    ),
+    tr: text(
+      'Ertelenmesini rica etmek rasmiy iltimos qolipidir: harakat otga aylanib, rica etmek fe’liga tuşum kelişigida boğlanadi.',
+      'Ertelenmesini rica etmek is a formal request frame: the passive verb is nominalized and marked accusative before rica etmek.',
+      'Ertelenmesini rica etmek — официальная формула просьбы: страдательный глагол субстантивируется в винительном падеже перед rica etmek.',
+      'يمثّل ertelenmesini rica etmek قالبًا رسميًا للطلب؛ إذ يتحوّل الفعل المبني للمجهول إلى اسم منصوب قبل rica etmek.',
+      'Ertelenmesini rica etmek resmî bir rica kalıbıdır: edilgen fiil isimleşerek belirtme hâliyle rica etmek fiiline bağlanır.',
+      'Ertelenmesini rica etmek ist eine formelle Bitte: Das Passivverb wird nominalisiert und steht im Akkusativ vor rica etmek.'
+    )
   }
 };
 

@@ -1,8 +1,9 @@
 import { phrases } from './content.mjs';
+import { checkpointTransferEntries } from './checkpoint-transfer.mjs';
 
-// Lesson phrases whose Russian, Arabic or German wording depends on the
-// speaker's gender. The catalog stores the masculine form; these are the
-// feminine forms (with the Arabic reading aid where the Arabic changes).
+// Lesson phrases and checkpoint transfer sentences whose Russian, Arabic or German
+// wording depends on the speaker's gender. The catalog stores the masculine form;
+// these are the feminine forms (with the Arabic reading aid where the Arabic changes).
 export const speakerForms = ['m', 'f'];
 
 export const feminineForms = {
@@ -49,7 +50,28 @@ export const feminineForms = {
   'weighing-pros-and-cons-2': { ru: 'Я бы предпочла гибкий тариф, если бы ежемесячная плата была чуть ниже.' },
   'interviews-and-experience-2': { ru: 'На прежней должности я координировала графики трёх небольших команд.' },
   'interviews-and-experience-5': { ru: 'Всякий раз, когда срок сдвигался, я заранее предупреждала команду, чтобы все успели перестроиться.' },
-  'diplomatic-disagreement-5': { ru: 'Я бы не спешила брать обязательства по этому сроку до завершения технической проверки.' }
+  'diplomatic-disagreement-5': { ru: 'Я бы не спешила брать обязательства по этому сроку до завершения технической проверки.' },
+  'transfer-4-4': { ru: 'Сегодня я полила цветы. Теперь мы можем отдохнуть.' },
+  'transfer-5-2': {
+    ru: 'Я выпью стакан воды и отдохну, потому что после работы немного устала.',
+    ar: 'سأشرب كوب ماء وأستريح لأنّني متعبة قليلًا بعد العمل.',
+    romanization: 'Sa-ashrabu kūba māʾin wa-astarīḥu li-annanī mutʿabatun qalīlan baʿda al-ʿamal.'
+  },
+  'transfer-6-2': { ru: 'В пекарне я взяла два круассана и половину багета в бумажном пакете.' },
+  'transfer-7-1': { ru: 'Я заказала овощной суп и чай без сахара, потому что не ем мясо.' },
+  'transfer-7-3': { ru: 'Я просила салат без лука и соус отдельно.' },
+  'transfer-7-4': { ru: 'Я взяла полпорции риса с собой и заплатила картой.' },
+  'transfer-9-3': { ru: 'Я оставила Мире сообщение, потому что её сейчас нет на рабочем месте.' },
+  'transfer-11-2': { ru: 'Я разменяла купюру и оплатила отправку картой.' },
+  'transfer-11-3': { ru: 'Я отправила посылку в Германию и записала номер отслеживания.' },
+  'transfer-12-2': { ru: 'Из-за задержки первого рейса я опоздала на пересадку и получила новый посадочный талон.' },
+  'transfer-12-3': { ru: 'Я забронировала в гостинице номер с балконом на две ночи, и завтрак входит в стоимость.' },
+  'transfer-12-4': { ru: 'Я обменяла билет на следующий рейс, потому что поезд отменили, и напишу вам, когда приеду.' },
+  'transfer-13-2': { ru: 'Пока я училась в университете, мы каждое лето ездили в деревню и оставались у бабушки.' },
+  'transfer-13-3': { ru: 'С тех пор как я переехала в этот район, жизнь стала спокойнее, и я быстро привыкла к новому распорядку.' },
+  'transfer-13-4': { ru: 'Сначала мой коллега казался застенчивым, но потом я поняла, какой он дружелюбный.' },
+  'transfer-18-1': { ru: 'Всякий раз, когда я открываю общий файл, появляется та же ошибка, поэтому я отправила снимок экрана.' },
+  'transfer-18-3': { ru: 'На прежней должности, когда сдвигался срок, я координировала графики и заранее предупреждала команду.' }
 };
 
 const masculine = new Map();
@@ -58,7 +80,7 @@ const masculine = new Map();
 // shared by lessons, practice, vocabulary and audio, so all of them follow.
 export function applySpeakerForms(form = 'm') {
   const feminine = form === 'f';
-  for (const entry of phrases) {
+  for (const entry of [...phrases, ...checkpointTransferEntries]) {
     const forms = feminineForms[entry.id];
     if (!forms) continue;
     if (!masculine.has(entry.id)) masculine.set(entry.id, { text: { ...entry.text }, romanization: entry.romanization });

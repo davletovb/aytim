@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { codes, units } from '../dist/content.mjs';
-import { newCourse } from '../dist/engine.mjs';
+import { newCourse, dialogueReviewEntries } from '../dist/engine.mjs';
 import { buildLessonActivities } from '../dist/lesson-flow.mjs';
 import { createSkillRound } from '../dist/skill-lab.mjs';
 import { makeWordBank, wordBankMatches, wordBankSelection, tileWords, extraTileCount } from '../dist/word-bank.mjs';
@@ -204,11 +204,11 @@ test('tiles carry no punctuation or sentence-initial capital that reveals the or
 });
 
 test('valid alternative word orders are accepted for lesson sentences', () => {
-  const byId = new Map(phrases.map(entry => [entry.id, entry]));
+  const byId = new Map([...phrases, ...dialogueReviewEntries].map(entry => [entry.id, entry]));
   let count = 0;
   for (const [id, languages] of Object.entries(alternativeOrders)) {
     const entry = byId.get(id);
-    assert.ok(entry, id + ' is not a lesson phrase');
+    assert.ok(entry, id + ' is not a lesson phrase or dialogue reply');
     for (const [code, orders] of Object.entries(languages)) {
       assert.ok(codes.includes(code), id + ' ' + code);
       // Gender-specific alternatives apply to the matching speaker form only.
@@ -393,7 +393,7 @@ test('Turkish and Uzbek answers do not continue after the verb', () => {
   // "Teşekkür ederim" can also be the verb itself, so the plain last words are compared first.
   const sameEnd = (order, reference, code) =>
     order.at(-1) === reference.at(-1) || lastWord(order) === lastWord(reference) || symmetricClauseSwap(order, reference, code);
-  const byId = new Map(phrases.map(entry => [entry.id, entry]));
+  const byId = new Map([...phrases, ...dialogueReviewEntries].map(entry => [entry.id, entry]));
   let checked = 0;
   for (const code of ['tr', 'uz']) {
     for (const [id, languages] of Object.entries(alternativeOrders)) {

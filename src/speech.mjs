@@ -2,6 +2,7 @@ import { languages, lessonDistractors, lessonExamples, phrases } from '../dist/c
 import { words } from '../dist/words.mjs';
 import { storyLines } from '../dist/stories.mjs';
 import { dialogueReviewEntries } from '../dist/engine.mjs';
+import { checkpointTransferEntries } from '../dist/checkpoint-transfer.mjs';
 import { feminineForms } from '../dist/speaker-forms.mjs';
 import { audioTextVersion, speechText } from '../dist/browser-speech.mjs';
 import { hash, failure, json } from './http.mjs';
@@ -16,7 +17,7 @@ export const voicePairs = Object.freeze({
   de: { locale: 'de-DE', f: 'de-DE-KatjaNeural', m: 'de-DE-ConradNeural' }
 });
 
-const entries = new Map([...phrases, ...words, ...dialogueReviewEntries, ...storyLines, ...lessonExamples, ...lessonDistractors]
+const entries = new Map([...phrases, ...words, ...dialogueReviewEntries, ...checkpointTransferEntries, ...storyLines, ...lessonExamples, ...lessonDistractors]
   .map(entry => [entry.id, entry]));
 const format = 'audio-24khz-48kbitrate-mono-mp3';
 const revision = 'neural-v1-rate-minus-10';

@@ -136,7 +136,8 @@ test('level tests, new lessons, stories and adaptive activities work in all 30 d
       assert.equal(new Set(entries.map(entry => entry.id)).size, 12);
       assert.ok(step.units.every(unit => entries.some(entry => unit.phrases.includes(entry))), 'Every lesson must be sampled');
       assert.equal(entries.filter(entry => words.includes(entry)).length, 4);
-      assert.ok(entries.every(entry => step.phrases.includes(entry) || step.wordGroups.some(group => group.words.includes(entry))));
+      assert.equal(questions.filter(question => question.transfer).length, 2);
+      assert.ok(entries.every(entry => entry.transfer || step.phrases.includes(entry) || step.wordGroups.some(group => group.words.includes(entry))));
       assert.ok(questions.some(question => question.task === 'gap'));
       assert.ok(questions.every(question => question.task !== 'spelling'));
       const course = courseAt(step.level);
@@ -170,6 +171,11 @@ test('checkpoint choices include another lesson example and use only permitted e
       for (const base of codes) for (const target of codes.filter(code => code !== base)) {
         for (const question of checkpointQuestions(step.level, base, target, randomSource(4), course)) {
           if (!question.options || question.gap) continue;
+          if (question.transfer) {
+            assert.ok(question.options.every(option => option.transfer && option.level === step.level),
+              `Level ${step.level} transfer ${question.entry.id} leaked a non-transfer distractor`);
+            continue;
+          }
           const unit = teaching.get(question.entry.id);
           for (const option of question.options) {
             const teacher = teaching.get(option.id);

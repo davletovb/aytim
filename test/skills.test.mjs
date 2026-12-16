@@ -9,6 +9,8 @@ import { copy } from '../dist/copy.mjs';
 import { tileWords, wordBankMatches, writingPhrases } from '../dist/word-bank.mjs';
 import { reviewedWritingPromptIds } from '../dist/word-orders.mjs';
 
+import { lessonExchanges } from '../dist/dialogues.mjs';
+
 const makeCourse = level => {
   const current = newCourse();
   current.journey = { level, evidence: {}, recent: {}, lastActivity: null };
@@ -72,8 +74,9 @@ test('writing uses word banks at all levels; advanced speaking stays open-ended'
   }
 });
 
-test('writing practice and skill checks sample every reviewed multiword prompt', () => {
+test('writing practice and skill checks sample every reviewed multiword prompt and alternate Level 8+ guided responses', () => {
   const catalogIds = new Set(units.flatMap(unit => unit.phrases.map(entry => entry.id)));
+  const unitById = new Map(units.map(unit => [unit.id, unit]));
   for (const id of reviewedWritingPromptIds) assert.ok(catalogIds.has(id), id);
   for (const target of codes) {
     const base = target === 'uz' ? 'en' : 'uz';
@@ -86,14 +89,21 @@ test('writing practice and skill checks sample every reviewed multiword prompt',
     const expected = new Set([...prompts.values()].flat());
     for (const assessment of [false, true]) {
       const seen = new Set();
-      for (let seed = 1; seed <= 48; seed++) {
+      for (let seed = 1; seed <= 60; seed++) {
         for (let level = 1; level <= 20; level++) {
           const round = createSkillRound('writing', makeCourse(level), base, target, assessment, seededRandom(seed));
           assert.equal(round.tasks.length, skillRoundSize);
           for (const task of round.tasks) {
-            assert.ok(prompts.get(task.unitId).includes(task.entry), target + ': ' + task.entry.id);
+            if (task.task === 'respond') {
+              assert.ok(level >= 8, 'respond is Level 8+');
+              const exchanges = lessonExchanges(unitById.get(task.unitId));
+              assert.ok(exchanges.some(ex => ex.cue.id === task.cue?.id && ex.reply.id === task.entry.id),
+                target + ': ' + task.entry.id);
+            } else {
+              assert.ok(prompts.get(task.unitId).includes(task.entry), target + ': ' + task.entry.id);
+              seen.add(task.entry);
+            }
             assert.ok(task.wordBank.expected.length > 1, target + ': ' + task.entry.id);
-            seen.add(task.entry);
           }
         }
       }

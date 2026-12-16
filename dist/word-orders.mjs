@@ -45,6 +45,39 @@ export const reviewedWritingPromptIds = new Set([
   'making-a-case-1', 'making-a-case-4'
 ]);
 
+// Audited Level 8+ conversational replies eligible for guided prompt-response
+// writing (task: 'respond'), paired with reviewed word-order alternatives in
+// alternativeOrders (pending Gate 1 native-speaker sign-off).
+export const reviewedRespondReplyIds = new Set([
+  'dialogue-directions-1', 'city-transport-2', 'city-transport-4', 'inside-a-building-2',
+  'dialogue-inside-a-building-2', 'dialogue-city-services-1', 'dialogue-library-visit-1',
+  'plans-3', 'phone-call-2', 'phone-call-3', 'appointment-5', 'changing-plans-5',
+  'invitations-and-replies-2', 'invitations-and-replies-4',
+  'dialogue-symptoms-and-pain-1', 'doctor-visit-2', 'doctor-visit-6', 'at-the-pharmacy-3',
+  'emergencies-and-help-6', 'dialogue-healthy-habits-1',
+  'dialogue-shopping-1', 'dialogue-paying-for-things-1', 'returns-and-exchanges-2',
+  'returns-and-exchanges-4', 'dialogue-post-office-1', 'internet-and-devices-2',
+  'dialogue-internet-and-devices-2',
+  'travel-options-6', 'dialogue-coach-trip-1', 'dialogue-hotel-1', 'dialogue-airport-help-1',
+  'dialogue-travel-1',
+  'dialogue-story-1', 'dialogue-memories-1', 'dialogue-describing-change-1',
+  'dialogue-describing-people-1', 'dialogue-personal-milestones-1',
+  'renting-an-apartment-2', 'renting-an-apartment-4', 'dialogue-maintenance-1',
+  'dialogue-delivery-problem-1', 'banking-and-bills-3', 'neighborhood-life-4',
+  'dialogue-community-garden-1', 'news-reports-4', 'dialogue-cultural-traditions-1',
+  'dialogue-reflection-1', 'dialogue-learning-strategies-1',
+  'opinions-2', 'dialogue-compare-1', 'weighing-pros-and-cons-5', 'dialogue-instructions-1',
+  'dialogue-problems-1',
+  'dialogue-work-1', 'messages-6', 'dialogue-short-update-1', 'dialogue-apologising-1',
+  'dialogue-formal-requests-1',
+  'meeting-summary-3', 'dialogue-feedback-1', 'decisions-3', 'decisions-4',
+  'interviews-and-experience-2', 'technical-troubleshooting-2',
+  'evaluating-evidence-4', 'trends-and-data-2', 'negotiating-priorities-2', 'assessing-risk-2',
+  'policy-and-community-debate-2',
+  'register-switching-5', 'diplomatic-disagreement-4', 'idiomatic-expressions-3',
+  'synthesizing-viewpoints-4', 'making-a-case-4'
+]);
+
 // Natural alternatives for meaning-based word banks, keyed by phrase ID and
 // target language. Each alternative uses the reference tiles and preserves the
 // meaning, including the scope of negation and the relationships between clauses.
@@ -905,6 +938,7 @@ export const alternativeOrders = {
     uz: ['Hozir u iş joyida emas.'],
     ru: ['Сейчас её нет на рабочем месте.'],
     en: ['Right now she’s away from her desk.'],
+    ar: ['الآن ليست عند مكتبها.'],
     de: ['Gerade ist sie nicht an ihrem Platz.']
   },
   'delivery-problem-1': {
@@ -1133,7 +1167,19 @@ export const alternativeOrders = {
     de: ['Bitte ohne Zucker.']
   },
   'opinions-2': {
-    ru: ['Я с вами согласен в этом.', 'Я с вами согласна в этом.']
+    uz: ['Fikringizga bu masalada qöşilaman.'],
+    en: ['On this, I agree with you.'],
+    ru: [
+      'Я с вами согласен в этом.',
+      'Я в этом с вами согласен.',
+      'В этом я согласен с вами.',
+      'Я с вами согласна в этом.',
+      'Я в этом с вами согласна.',
+      'В этом я согласна с вами.'
+    ],
+    ar: ['في هذا الأمر أوافقك الرأي.'],
+    tr: ['Size bu konuda katılıyorum.'],
+    de: ['Ich stimme Ihnen da zu.']
   },
   'travel-5': { ru: ['На встречу я немного опоздаю.'] },
   'numbers-4': { ru: ['У вас какой номер телефона?'] },
@@ -1284,7 +1330,15 @@ export const alternativeOrders = {
     ],
     de: ['Wenn wir uns ein Taxi teilen, können wir Geld sparen.']
   },
-  'changing-plans-5': { ar: ['لنلتقِ إذًا في الساعة العاشرة.'] },
+  'changing-plans-5': {
+    en: ['Let us meet at ten then.'],
+    ru: ['Тогда в десять встретимся.'],
+    ar: ['لنلتقِ إذًا في الساعة العاشرة.'],
+    de: [
+      'Wir treffen uns dann um zehn.',
+      'Treffen wir uns dann um zehn.'
+    ]
+  },
   'directions-5': {
     uz: ['Markazga qaysi avtobus boradi?'],
     tr: ['Şehir merkezine hangi otobüs gider?'],
@@ -2159,6 +2213,7 @@ export const alternativeOrders = {
   },
   'invitations-and-replies-4': {
     en: ['Thank you for inviting me, but on Saturday I work.'],
+    ru: ['Спасибо за приглашение, но я работаю в субботу.'],
     ar: ['شكرًا على الدعوة، لكنّني يوم السبت أعمل.'],
     de: ['Danke für die Einladung, aber am Samstag arbeite ich.']
   },
@@ -2228,7 +2283,10 @@ export const alternativeOrders = {
       'Уже три дня я плохо себя чувствую.',
       'Я уже три дня себя плохо чувствую.',
       'Я себя плохо чувствую уже три дня.'
-    ]
+    ],
+    ar: ['منذ ثلاثة أيّام أشعر بالتوعّك.'],
+    tr: ['Kendimi üç gündür iyi hissetmiyorum.'],
+    de: ['Seit drei Tagen fühle ich mich unwohl.']
   },
   'doctor-visit-3': {
     ar: [
@@ -2549,6 +2607,8 @@ export const alternativeOrders = {
   'banking-and-bills-3': {
     uz: ['Keça ötkazma amalga oşirildi, şuning uçun qoldiq allaqaçon yangilangan.'],
     en: ['Yesterday, the transfer was processed, so the account total has already been updated.'],
+    ru: ['Вчера перевод был проведён, поэтому остаток уже обновился.'],
+    ar: ['أمس تمّ التحويل، ولذلك جرى تحديث الرصيد بالفعل.'],
     tr: ['Dün havale işlendi, bu yüzden bakiye çoktan güncellendi.'],
     de: ['Gestern wurde die Überweisung verbucht, sodass der Kontostand bereits aktualisiert ist.']
   },
@@ -2962,6 +3022,11 @@ export const alternativeOrders = {
     ]
   },
   'diplomatic-disagreement-4': {
+    en: [
+      'Rather than ruling out the idea, could we test it on a smaller scale first?',
+      'Rather than ruling the idea out, could we first test it on a smaller scale?',
+      'Rather than ruling out the idea, could we first test it on a smaller scale?'
+    ],
     ru: [
       'Вместо того чтобы полностью отвергать идею, не могли бы мы проверить её сначала в малом масштабе?',
       'Вместо того чтобы полностью отвергать идею, мы не могли бы сначала проверить её в малом масштабе?'
@@ -3076,5 +3141,260 @@ export const alternativeOrders = {
     ar: ['تفوق الفائدة التكلفة الإضافية حتّى في ظلّ افتراضات حذرة.'],
     tr: ['Fayda temkinli varsayımlarda bile ek maliyetten ağır basıyor.'],
     de: ['Der Nutzen überwiegt selbst bei vorsichtigen Annahmen die zusätzlichen Kosten.']
+  },
+  // Stage 6.2: Reviewed alternative orders for Level 8+ guided prompt-response replies (task: 'respond').
+  'dialogue-directions-1': {
+    ru: ['Нет, примерно пять минут пешком.'],
+    de: [
+      'Nein, es sind zu Fuß ungefähr fünf Minuten.',
+      'Nein, es sind ungefähr fünf Minuten zu Fuß.'
+    ]
+  },
+  'doctor-visit-6': {
+    uz: ['Iltimos, kelasi hafta yana keling.'],
+    en: ['Come back next week, please.'],
+    ru: [
+      'Пожалуйста, приходите снова на следующей неделе.',
+      'Приходите, пожалуйста, снова на следующей неделе.',
+      'На следующей неделе приходите снова, пожалуйста.'
+    ],
+    ar: ['من فضلك، عُد في الأسبوع المقبل.'],
+    tr: ['Gelecek hafta tekrar gelin lütfen.'],
+    de: ['Kommen Sie nächste Woche bitte wieder.']
+  },
+  'dialogue-healthy-habits-1': {
+    ru: [
+      'Давайте пройдёмся вместе завтра.',
+      'Давайте вместе пройдёмся завтра.'
+    ],
+    ar: ['لنتمشَّ غدًا معًا.']
+  },
+  'dialogue-shopping-1': {
+    uz: ['Ombordan siz uçun tekşirib köray.'],
+    en: ['Let me check for you in the back.'],
+    ru: [
+      'Сейчас для вас проверю на складе.',
+      'Сейчас проверю на складе для вас.'
+    ],
+    tr: ['Depoya sizin için bakayım.'],
+    de: ['Ich schaue für Sie gern im Lager nach.']
+  },
+  'dialogue-internet-and-devices-2': {
+    uz: [
+      'Albatta, hoziroq veb-manzilni elektron poçtangizga yuboraman.',
+      'Albatta, hoziroq elektron poçtangizga veb-manzilni yuboraman.',
+      'Albatta, elektron poçtangizga veb-manzilni hoziroq yuboraman.',
+      'Albatta, veb-manzilni elektron poçtangizga hoziroq yuboraman.'
+    ],
+    en: ['I’ll email you the web address right away, of course.'],
+    ru: [
+      'Конечно, сейчас отправлю вам на почту адрес сайта.',
+      'Конечно, сейчас вам на почту отправлю адрес сайта.'
+    ],
+    ar: ['بالطبع، سأرسل لك حالًا عنوان الموقع عبر البريد الإلكترونيّ.'],
+    tr: [
+      'Elbette, hemen web adresini e-postanıza gönderiyorum.',
+      'Elbette, hemen e-postanıza web adresini gönderiyorum.',
+      'Elbette, web adresini e-postanıza hemen gönderiyorum.'
+    ],
+    de: ['Gern, ich schicke Ihnen sofort die Webadresse per E-Mail.']
+  },
+  'travel-options-6': {
+    uz: ['Vaqtni tejaş uçun men töğridan-töğri qatnovni tanlayman.'],
+    en: ['To save time, I will choose the direct service.'],
+    ru: ['Чтобы сэкономить время, я выберу прямой рейс.'],
+    ar: ['لتوفير الوقت، سأختار الرحلة المباشرة.'],
+    tr: ['Doğrudan seferi zamandan tasarruf etmek için seçeceğim.'],
+    de: ['Um Zeit zu sparen, wähle ich die Direktverbindung.']
+  },
+  'dialogue-story-1': {
+    ru: ['Ой, как вы добрались в итоге?'],
+    tr: ['Eyvah, oraya sonunda nasıl ulaştınız?']
+  },
+  'dialogue-describing-people-1': {
+    en: ['Yes, but once you get to know him, he opens up.'],
+    ru: ['Да, но он раскрывается, когда вы узнаете его получше.'],
+    de: ['Ja, aber sobald Sie ihn besser kennen, taut er auf.']
+  },
+  'dialogue-community-garden-1': {
+    ru: [
+      'Верно. Давайте завтра ещё раз проверим.',
+      'Верно. Давайте завтра проверим ещё раз.'
+    ],
+    ar: ['هذا صحيح. لنتحقّق غدًا مجددًا.']
+  },
+  'dialogue-learning-strategies-1': {
+    uz: ['Har bir xatboşini ovoz çiqarib öz sözlaringiz bilan qisqaça aytib köring.'],
+    en: ['Try summarizing each paragraph in your own words aloud.'],
+    ru: [
+      'Попробуйте пересказать каждый абзац вслух своими словами.',
+      'Попробуйте пересказать каждый абзац своими словами вслух.'
+    ],
+    ar: ['جرّب أن تلخّص كلّ فقرة بكلماتك الخاصّة بصوت عالٍ.'],
+    tr: ['Her paragrafı sesli olarak kendi sözlerinizle özetlemeyi deneyin.'],
+    de: ['Versuchen Sie, jeden Absatz in eigenen Worten laut zusammenzufassen.']
+  },
+  'dialogue-instructions-1': {
+    uz: ['Albatta, sizga buni bosqiçma-bosqiç körsatib beraman.'],
+    ru: [
+      'Конечно, я всё покажу вам шаг за шагом.',
+      'Конечно, я всё вам покажу шаг за шагом.'
+    ],
+    ar: ['بالتأكيد، سأشرح ذلك لك خطوةً بخطوة.'],
+    tr: ['Tabii, adım adım size göstereyim.'],
+    de: ['Gern, ich gehe es mit Ihnen Schritt für Schritt durch.']
+  },
+  'dialogue-formal-requests-1': {
+    uz: ['Hozir mahsulot omborda yöq.'],
+    en: ['Currently, the item is out of stock.'],
+    ru: ['Товара сейчас нет на складе.'],
+    ar: ['حاليًا، المنتج غير متوفّر.'],
+    tr: ['Şu anda ürün stokta yok.'],
+    de: ['Derzeit ist der Artikel nicht auf Lager.']
+  },
+  'meeting-summary-3': {
+    uz: ['Tekşirib bölganimdan keyin hammaga yangilangan röyxatni yuboraman.'],
+    en: ['I’ll send everyone the updated list once I’ve checked.'],
+    ru: ['Разошлю всем обновлённый список, как только проверю.'],
+    ar: ['سأرسل القائمة المحدّثة إلى الجميع بعد أن أتحقّق.'],
+    tr: ['Kontrol ettikten sonra herkese güncellenmiş listeyi göndereceğim.'],
+    de: ['Ich schicke allen die aktualisierte Liste, sobald ich das geprüft habe.']
+  },
+  'idiomatic-expressions-3': {
+    en: ['Before deciding, let’s take a step back and look at the bigger picture.'],
+    ru: ['Прежде чем решать, давайте сделаем шаг назад и посмотрим на картину целиком.'],
+    ar: ['قبل أن نقرّر، لنبتعد خطوة إلى الوراء وننظر إلى الصورة الكاملة.'],
+    de: ['Bevor wir entscheiden, treten wir einen Schritt zurück und betrachten das große Ganze.']
+  },
+  'city-transport-2': {
+    ru: ['Да, на третьей остановке выходите.']
+  },
+  'dialogue-city-services-1': {
+    ru: [
+      'Нет, вы можете у стойки встать в очередь.',
+      'Нет, у стойки вы можете встать в очередь.'
+    ],
+    de: ['Nein, am Schalter können Sie anstehen.']
+  },
+  'dialogue-library-visit-1': {
+    ru: ['Да, через две недели можете вернуть.'],
+    ar: ['نعم، بعد أسبوعين يمكنك إعادته.'],
+    de: ['Ja, in zwei Wochen können Sie es zurückgeben.']
+  },
+  'phone-call-3': {
+    ru: ['Можно ей оставить сообщение?'],
+    ar: ['هل يمكنني أن أترك رسالة لها؟']
+  },
+  'invitations-and-replies-2': {
+    ru: ['Конечно, приду завтра.'],
+    ar: ['سأجيء غدًا بكلّ سرور.'],
+    de: ['Gern, morgen komme ich.']
+  },
+  'dialogue-symptoms-and-pain-1': {
+    ru: ['Я запишу, когда симптом появился.']
+  },
+  'dialogue-paying-for-things-1': {
+    ru: ['Да, картой можете оплатить.'],
+    de: ['Ja, mit Karte können Sie bezahlen.']
+  },
+  'dialogue-coach-trip-1': {
+    ru: ['Нет, не нужно доплачивать.']
+  },
+  'dialogue-hotel-1': {
+    ru: ['Да, с семи до десяти его подают.'],
+    de: ['Ja, von sieben bis zehn wird es serviert.']
+  },
+  'dialogue-airport-help-1': {
+    uz: ['Ertaga ertalab böş örinlari bor keyingi reys uçadi.'],
+    ru: [
+      'Завтра утром вылетает ближайший рейс со свободными местами.',
+      'Ближайший рейс со свободными местами завтра утром вылетает.'
+    ],
+    ar: [
+      'تقلع الرحلة التالية المتاحة صباح الغد.',
+      'صباح الغد تقلع الرحلة التالية المتاحة.'
+    ],
+    tr: ['Yarın sabah yer olan ilk uçuş kalkıyor.'],
+    de: ['Morgen früh startet der nächste Flug mit freien Plätzen.']
+  },
+  'dialogue-travel-1': {
+    de: ['Das tut mir leid. Um neun fährt der nächste Zug.']
+  },
+  'dialogue-memories-1': {
+    ru: ['Что больше всего изменилось?']
+  },
+  'dialogue-describing-change-1': {
+    ru: ['Приятно звучит.'],
+    ar: ['هذا يبدو جميلًا.']
+  },
+  'dialogue-personal-milestones-1': {
+    ru: [
+      'Сколько времени у вас ушло на то, чтобы освоиться там?',
+      'Сколько времени ушло у вас на то, чтобы там освоиться?',
+      'Сколько времени ушло у вас на то, чтобы освоиться там?'
+    ]
+  },
+  'renting-an-apartment-2': {
+    ru: [
+      'Вода включена, но отдельно оплачивается электричество.',
+      'Вода включена, но электричество отдельно оплачивается.'
+    ]
+  },
+  'renting-an-apartment-4': {
+    ru: ['Залог равен месячной аренде и при выезде возвращается.']
+  },
+  'neighborhood-life-4': {
+    ru: ['Конечно, мы проследим, чтобы она закрывалась плотно.']
+  },
+  'dialogue-cultural-traditions-1': {
+    uz: ['Qanday iliq odat ekan, qaysi çoy odatda damlanadi?'],
+    ru: ['Какой тёплый обычай, а какой чай подают обычно?'],
+    tr: ['Ne sıcak bir gelenek, hangi çay genelde ikram edilir?']
+  },
+  'dialogue-reflection-1': {
+    uz: ['Har kuni oz-ozdan maşq qiliş çindan ham bunga yordam beradi.'],
+    ru: [
+      'Ежедневная небольшая практика в этом действительно помогает.',
+      'Ежедневная небольшая практика действительно в этом помогает.',
+      'Небольшая ежедневная практика действительно помогает в этом.',
+      'Небольшая ежедневная практика в этом действительно помогает.'
+    ],
+    ar: [
+      'التدرّب كلّ يوم قليلًا يساعد فعلًا في ذلك.',
+      'التدرّب قليلًا كلّ يوم يساعد في ذلك فعلًا.'
+    ],
+    tr: ['Her gün biraz pratik yapmak gerçekten buna yardımcı olur.'],
+    de: ['Jeden Tag ein wenig zu üben hilft wirklich dabei.']
+  },
+  'dialogue-work-1': {
+    ru: [
+      'Нужно сдать к пятнице.',
+      'К пятнице нужно сдать.'
+    ],
+    de: ['Am Freitag endet die Frist.']
+  },
+  'dialogue-short-update-1': {
+    uz: ['Albatta, kun tartibiga xabaringizni qöşib qöyaman.'],
+    ru: [
+      'Конечно, я внесу в повестку дня ваше сообщение.',
+      'Конечно, ваше сообщение я внесу в повестку дня.'
+    ]
+  },
+  'dialogue-feedback-1': {
+    ar: ['نعم، ذلك سيجعل البنية أكثر وضوحًا بكثير.'],
+    de: ['Ja, der Aufbau wird dadurch viel klarer.']
+  },
+  'technical-troubleshooting-2': {
+    ru: ['Что если перезагрузить роутер и проверить соединение снова?']
+  },
+  'trends-and-data-2': {
+    ru: ['Снижение за один месяц не доказывает, что падает общий спрос.'],
+    ar: ['تراجع شهر واحد لا يثبت أنّ الطلب العامّ في انخفاض.']
+  },
+  'register-switching-5': {
+    ru: [
+      'Просьбу будет гораздо проще воспринять, если смягчить первую фразу.',
+      'Если смягчить первую фразу, будет гораздо проще воспринять просьбу.'
+    ]
   }
 };

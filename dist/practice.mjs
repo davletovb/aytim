@@ -3,6 +3,7 @@ import { checkpointQuestionCount, dueForLevel, journeyFor, path, placementState,
 import { makeWordBank, tileWords, writingPhrases } from './word-bank.mjs';
 import { readingAid, wordAid } from './reading-aid.mjs';
 import { lessonExchanges } from './dialogues.mjs';
+import { checkpointTransfer } from './checkpoint-transfer.mjs';
 
 export const modes = {
   translation: { icon: 'swap', tone: 'lilac' },
@@ -206,17 +207,25 @@ function gapQuestion(entry, group, index, base, target, random = Math.random, co
   };
 }
 
+// Map every reviewable entry ID to its eligible distractor pool.
+// Checkpoint transfer entries use their level's ordinary lesson phrases so
+// unencountered checkpoint sentences never leak into mixed practice distractors.
 const questionGroups = new Map(path.flatMap(step => [
-  ...step.units.map(unit => unit.phrases),
-  ...step.wordGroups.map(group => group.words)
-]).flatMap(entries => entries.map(entry => [entry.id, entries])));
+  ...step.units.flatMap(unit => unit.phrases.map(entry => [entry.id, unit.phrases])),
+  ...step.units.flatMap(unit => lessonExchanges(unit)
+    .map(({ reply }) => reply)
+    .filter(entry => entry.id.startsWith('dialogue-'))
+    .map(entry => [entry.id, unit.phrases])),
+  ...step.wordGroups.flatMap(group => group.words.map(entry => [entry.id, group.words])),
+  ...(checkpointTransfer[step.level] ?? []).map(entry => [entry.id, step.phrases])
+]));
 
 export function practiceSkill(mode) {
   if (mode === 'listen') return 'listening';
   return 'recognition';
 }
 
-export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id), context = {}) {
+export function practiceQuestion(mode, entry, index, base, target, random, group = questionGroups.get(entry.id) ?? path[(entry?.level ?? 1) - 1]?.phrases, context = {}) {
   if (!['translation', 'words', 'gap', 'listen'].includes(mode)) {
     throw new RangeError('Unknown practice question mode');
   }
@@ -295,18 +304,24 @@ export function placementQuestions(base, target, random = Math.random) {
 }
 
 // Sentence building from the base-language meaning, as in a lesson's writing task.
-export function writingQuestion(unit, entry, base, target, random = Math.random) {
-  return { task: 'write', entry, from: base, to: target, wordBank: makeWordBank(entry, target, random, unit.phrases) };
+export function writingQuestion(unit, entry, base, target, random = Math.random, levelPool = null) {
+  return {
+    task: 'write', entry, from: base, to: target,
+    wordBank: makeWordBank(entry, target, random, unit.phrases, levelPool ? { levelPool } : undefined)
+  };
 }
 
-// One phrase from every lesson, plus a second pass and vocabulary from four
-// different groups. Two lessons are tested by building their writing sentence
-// from word tiles. Tests stay at the chosen level and vary on each attempt.
+// Six lesson items covering every lesson (two translation, two gap, two word-bank
+// writing), two unseen transfer items from the level's checkpoint recombination pool,
+// and four POS-matched vocabulary items from distinct groups (12 total, 10/12 to pass).
 export function checkpointQuestions(level, base, target, random = Math.random, course = null) {
   const step = path[level - 1];
   if (!Number.isInteger(level) || !step) throw new RangeError('Invalid test level');
   const context = { course: course ?? newCourse() };
-  const tasks = ['translation', 'gap', 'write', 'translation', 'translation', 'gap', 'write', 'translation'];
+  const transferPool = checkpointTransfer[level] ?? [];
+  const transferCount = Math.min(2, transferPool.length);
+  const allTasks = ['translation', 'gap', 'write', 'translation', 'gap', 'write', 'translation', 'translation'];
+  const tasks = allTasks.slice(0, 8 - transferCount);
   const lessons = shuffled(step.units, random);
   const extraTasks = tasks.slice(lessons.length);
   const writingFor = unit => writingPhrases(unit.phrases, target)[0];
@@ -335,9 +350,22 @@ export function checkpointQuestions(level, base, target, random = Math.random, c
       task: candidate ? task : 'translation' });
     extraPhrases.splice(extraPhrases.indexOf(entry), 1);
   }
+  const levelPool = level >= 8 ? step.phrases : null;
   const questions = plan.map(({ unit, entry, task }, index) => task === 'write'
-    ? writingQuestion(unit, entry, base, target, random)
+    ? writingQuestion(unit, entry, base, target, random, levelPool)
     : practiceQuestion(task, entry, index, base, target, random, unit.phrases, context));
+  // Prefer untested checkpoint transfer sentences on retries until the level pool is exhausted.
+  const seenTransfer = course?.cards ?? {};
+  const chosenTransfer = [
+    ...shuffled(transferPool.filter(entry => !seenTransfer[entry.id]), random),
+    ...shuffled(transferPool.filter(entry => seenTransfer[entry.id]), random)
+  ].slice(0, transferCount);
+  for (const [transferIndex, entry] of chosenTransfer.entries()) {
+    questions.push({
+      ...practiceQuestion('translation', entry, transferIndex, base, target, random, transferPool, context),
+      transfer: true
+    });
+  }
   for (const group of shuffled(step.wordGroups, random).slice(0, 4)) {
     questions.push(makeQuestion(group.words, randomItem(group.words, random), questions.length, base, target, random, context));
   }
